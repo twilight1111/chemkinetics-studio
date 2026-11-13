@@ -84,7 +84,7 @@ export default function ModelComparison() {
   ];
 
   return (
-    <Space direction="vertical" size={16} style={{ width: '100%' }}>
+    <Space orientation="vertical" size={16} style={{ width: '100%' }}>
       <Typography.Paragraph type="secondary" style={{ margin: 0 }}>
         P1-D：A → B 单参数（k）有界最小二乘拟合。预测由 DOPRI5
         从已确认初始状态数值积分得到；统计假设：观测噪声独立、等权（A 与 B
@@ -106,7 +106,7 @@ export default function ModelComparison() {
       {dataset && model && (
         <>
           <Card size="small" title="拟合配置">
-            <Space direction="vertical" style={{ width: '100%' }}>
+            <Space orientation="vertical" style={{ width: '100%' }}>
               <Space wrap>
                 <Typography.Text>数据集：{dataset.name}</Typography.Text>
                 {dataset.synthetic && <Tag color="purple">模拟数据</Tag>}
@@ -139,7 +139,7 @@ export default function ModelComparison() {
                 <Alert
                   type="info"
                   showIcon
-                  message="A → B → C 的拟合入口未实现（阶段 2：多参数反演）；其求解预览可在数据分析页使用。"
+                  title="A → B → C 的拟合入口未实现（阶段 2：多参数反演）；其求解预览可在数据分析页使用。"
                 />
               )}
               <Space wrap>
@@ -156,7 +156,7 @@ export default function ModelComparison() {
           <InitialStatePanel model={model} />
 
           {fitError && (
-            <Alert type="error" showIcon message="拟合失败" description={describeError(fitError)} />
+            <Alert type="error" showIcon title="拟合失败" description={describeError(fitError)} />
           )}
 
           {fitResult && (
