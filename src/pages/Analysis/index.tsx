@@ -109,11 +109,11 @@ export default function Analysis() {
   };
 
   return (
-    <Space direction="vertical" size={16} style={{ width: '100%' }}>
+    <Space orientation="vertical" size={16} style={{ width: '100%' }}>
       {contextHolder}
 
       <Card size="small" title="数据导入">
-        <Space direction="vertical" style={{ width: '100%' }}>
+        <Space orientation="vertical" style={{ width: '100%' }}>
           <Space wrap>
             <Upload
               accept=".csv,text/csv"
@@ -154,7 +154,7 @@ export default function Analysis() {
             <Alert
               type="error"
               showIcon
-              message="导入失败（文件未被接受，原数据未改动）"
+              title="导入失败（文件未被接受，原数据未改动）"
               description={describeError(importError)}
             />
           )}
@@ -176,7 +176,7 @@ export default function Analysis() {
               type="warning"
               showIcon
               style={{ marginBottom: 12 }}
-              message="当前为模拟示例数据（synthetic=true），仅用于演示与验证，非真实实验测量。"
+              title="当前为模拟示例数据（synthetic=true），仅用于演示与验证，非真实实验测量。"
             />
           )}
           <Descriptions
@@ -257,12 +257,12 @@ export default function Analysis() {
             type="error"
             showIcon
             style={{ marginBottom: 12 }}
-            message="无法计算预览曲线"
+            title="无法计算预览曲线"
             description={describeError(previewError)}
           />
         )}
         {dataset ? (
-          <Space direction="vertical" style={{ width: '100%' }}>
+          <Space orientation="vertical" style={{ width: '100%' }}>
             <ConcentrationChart dataset={dataset} overlay={overlay} />
             {preview && (
               <Typography.Text type="secondary">

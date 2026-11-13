@@ -43,9 +43,9 @@ export default function InitialStatePanel({ model }: Props) {
         type="info"
         showIcon
         style={{ marginBottom: 12 }}
-        message="初始条件必须由用户显式指定并确认；系统不会自动把第一条观测当作 t=0 的精确初始值。"
+        title="初始条件必须由用户显式指定并确认；系统不会自动把第一条观测当作 t=0 的精确初始值。"
       />
-      <Space direction="vertical" style={{ width: '100%' }}>
+      <Space orientation="vertical" style={{ width: '100%' }}>
         <Space wrap>
           <Typography.Text>t₀ (s)</Typography.Text>
           <InputNumber

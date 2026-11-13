@@ -37,7 +37,7 @@ export default function DataTable({ dataset }: Props) {
   return (
     <Table<DataPoint>
       size="small"
-      rowKey={(_, index) => String(index)}
+      rowKey={(p) => String(p.t)}
       columns={columns}
       dataSource={dataset.points}
       pagination={{

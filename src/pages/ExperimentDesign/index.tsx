@@ -5,7 +5,7 @@ export default function ExperimentDesign() {
   return (
     <div>
       <Typography.Title level={4}>实验设计</Typography.Title>
-      <Space direction="vertical" style={{ width: '100%' }} size="middle">
+      <Space orientation="vertical" style={{ width: '100%' }} size="middle">
         <NotImplemented feature="不确定度展示（参数置信区间 / 预测带）" phase={3} />
         <NotImplemented feature="采样时间优化（D-最优设计）" phase={4} />
       </Space>

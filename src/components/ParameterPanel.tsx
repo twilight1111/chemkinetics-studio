@@ -13,7 +13,7 @@ export default function ParameterPanel({ model }: Props) {
 
   return (
     <Card size="small" title="参数设置（用于曲线预览）">
-      <Space direction="vertical" style={{ width: '100%' }}>
+      <Space orientation="vertical" style={{ width: '100%' }}>
         {model.parameters.map((p) => {
           const [lo, hi] = bounds[p.id] ?? [p.lower, p.upper];
           return (
