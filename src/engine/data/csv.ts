@@ -95,6 +95,10 @@ export function parseCsv(text: string, options: CsvImportOptions): EngineResult<
   if (header.some((h) => h === '')) {
     return err('DATA_INVALID', 'Header contains an empty column name', { header });
   }
+  const lowerHeader = header.map((h) => h.toLowerCase());
+  if (new Set(lowerHeader).size !== lowerHeader.length) {
+    return err('DATA_INVALID', 'Duplicate column names in header (case-insensitive)', { header });
+  }
   const timeIdx = header.findIndex((h) => h.toLowerCase() === 'time');
   if (timeIdx === -1) {
     return err('DATA_MISSING_TIME_COLUMN', 'Header must contain a "time" column', { header });
@@ -106,9 +110,6 @@ export function parseCsv(text: string, options: CsvImportOptions): EngineResult<
     return err('DATA_NO_SPECIES', 'No species columns found besides time');
   }
   const names = speciesCols.map((c) => c.name);
-  if (new Set(names).size !== names.length) {
-    return err('DATA_INVALID', 'Duplicate species column names', { species: names });
-  }
 
   const invalidRows: number[] = [];
   const negTimeRows: number[] = [];
