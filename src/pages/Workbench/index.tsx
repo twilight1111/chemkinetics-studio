@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import { Alert, Button, Card, Col, Descriptions, Empty, Row, Space, Tag, Typography } from 'antd';
 import { useNavigate } from 'react-router-dom';
-import { getModel } from '@/engine';
+import { getModel, type EngineError } from '@/engine';
+import { describeError } from '@/lib/errorMessages';
 import { DEMO_DATASET, PRESET_DATASETS, type PresetDataset } from '@/presets/datasets';
 import { loadPreset, runOneClickDemo } from '@/stores/actions';
 import { useDatasetStore } from '@/stores/datasetStore';
@@ -13,6 +15,7 @@ export default function Workbench() {
   const selectedModelId = useModelStore((s) => s.selectedModelId);
   const confirmed = useModelStore((s) => s.initialState.confirmed);
   const preview = useResultsStore((s) => s.preview);
+  const [demoError, setDemoError] = useState<EngineError | null>(null);
 
   const modelRes = getModel(selectedModelId);
   const modelName = modelRes.ok ? modelRes.value.name : selectedModelId;
@@ -22,8 +25,9 @@ export default function Workbench() {
     navigate('/analysis');
   };
   const handleDemo = () => {
-    runOneClickDemo(DEMO_DATASET);
-    navigate('/analysis');
+    const error = runOneClickDemo(DEMO_DATASET);
+    setDemoError(error);
+    if (!error) navigate('/comparison');
   };
 
   return (
@@ -34,6 +38,17 @@ export default function Workbench() {
         title="P1 阶段：数据导入、浓度曲线预览、A→B 单参数拟合与导出已可用。"
         description="所有示例数据均为模拟数据（synthetic=true），仅用于演示与数值验证，不是真实实验测量。"
       />
+
+      {demoError && (
+        <Alert
+          type="error"
+          showIcon
+          closable
+          onClose={() => setDemoError(null)}
+          title="一键模拟实验失败（未跳转，数据与错误详情如下）"
+          description={describeError(demoError)}
+        />
+      )}
 
       <Typography.Title level={5} style={{ margin: 0 }}>
         预设反应与示例数据

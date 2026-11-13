@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseCsv } from './csv';
+import { datasetToCsv } from './export';
 
 const opts = { name: 'test', timeUnit: 's' as const, concentrationUnit: 'mol/L' as const };
 const VALID = 'time,A,B\n0,1,0\n10,0.9,0.1\n20,0.8,0.2\n';
@@ -85,5 +86,129 @@ describe('parseCsv rejects invalid input with typed errors', () => {
     expect(res.ok).toBe(false);
     if (res.ok) return;
     expect(res.error.details?.rows).toEqual([4]);
+  });
+});
+
+describe('R1-01: structural integrity (no silent truncation / padding / ignoring)', () => {
+  it('rejects a row with extra fields instead of ignoring them', () => {
+    const res = parseCsv('time,A\n0,1\n10,0.9,0.1\n20,0.8\n', opts);
+    expect(res.ok).toBe(false);
+    if (res.ok) return;
+    expect(res.error.code).toBe('DATA_INVALID');
+    expect(res.error.details?.rows).toEqual([3]);
+    expect(res.error.details?.expectedFields).toBe(2);
+  });
+
+  it('rejects a row with missing trailing fields instead of treating them as missing values', () => {
+    const res = parseCsv('time,A,B\n0,1,0\n10,0.9\n20,0.8,0.2\n', opts);
+    expect(res.ok).toBe(false);
+    if (res.ok) return;
+    expect(res.error.code).toBe('DATA_INVALID');
+    expect(res.error.details?.rows).toEqual([3]);
+  });
+
+  it('still accepts empty cells inside a complete row as missing values', () => {
+    const res = parseCsv('time,A,B\n0,1,\n10,,0.1\n20,0.8,0.2\n', opts);
+    expect(res.ok).toBe(true);
+  });
+
+  it('rejects an empty header column name instead of silently ignoring the column', () => {
+    const res = parseCsv('time,A,\n0,1,0\n10,0.9,0.1\n', opts);
+    expect(res.ok).toBe(false);
+    if (res.ok) return;
+    expect(res.error.code).toBe('DATA_INVALID');
+  });
+
+  it('rejects malformed quoting (unterminated quote) reported by the parser', () => {
+    const res = parseCsv('time,A\n0,1\n10,"0.9\n20,0.8\n', opts);
+    expect(res.ok).toBe(false);
+    if (res.ok) return;
+    expect(res.error.code).toBe('DATA_INVALID');
+    expect(Array.isArray(res.error.details?.messages)).toBe(true);
+  });
+
+  it('reports original file row numbers for field-count mismatches after comments', () => {
+    const res = parseCsv('# comment\ntime,A\n0,1\n10,0.9,0.1\n', opts);
+    expect(res.ok).toBe(false);
+    if (res.ok) return;
+    expect(res.error.details?.rows).toEqual([4]);
+  });
+});
+
+describe('R1-03: unit metadata is enforced, never silently converted', () => {
+  it('round-trips an exported file (metadata + values + synthetic flag)', () => {
+    const first = parseCsv('# synthetic=true\n' + VALID, opts);
+    expect(first.ok).toBe(true);
+    if (!first.ok) return;
+    const text = datasetToCsv(first.value);
+    const second = parseCsv(text, opts);
+    expect(second.ok).toBe(true);
+    if (!second.ok) return;
+    expect(second.value.points).toEqual(first.value.points);
+    expect(second.value.species).toEqual(first.value.species);
+    expect(second.value.synthetic).toBe(true);
+    expect(second.value.units).toEqual({ time: 's', concentration: 'mol/L' });
+  });
+
+  it('round-trips missing values through export and re-import', () => {
+    const first = parseCsv('time,A,B\n0,1,\n10,,0.1\n20,0.8,0.2\n', opts);
+    expect(first.ok).toBe(true);
+    if (!first.ok) return;
+    const second = parseCsv(datasetToCsv(first.value), opts);
+    expect(second.ok).toBe(true);
+    if (!second.ok) return;
+    expect(second.value.points).toEqual(first.value.points);
+  });
+
+  it('blocks import when file time_unit conflicts with the selected unit', () => {
+    const res = parseCsv('# time_unit=s\n# concentration_unit=mol/L\n' + VALID, {
+      name: 'conflict',
+      timeUnit: 'min',
+      concentrationUnit: 'mol/L',
+    });
+    expect(res.ok).toBe(false);
+    if (res.ok) return;
+    expect(res.error.code).toBe('DATA_UNIT_CONFLICT');
+    expect(res.error.details?.fileTimeUnit).toBe('s');
+    expect(res.error.details?.selectedTimeUnit).toBe('min');
+  });
+
+  it('blocks import when file concentration_unit conflicts with the selected unit', () => {
+    const res = parseCsv('# concentration_unit=mmol/L\ntime,A\n0,1000\n1,500\n', opts);
+    expect(res.ok).toBe(false);
+    if (res.ok) return;
+    expect(res.error.code).toBe('DATA_UNIT_CONFLICT');
+    expect(res.error.details?.fileConcentrationUnit).toBe('mmol/L');
+    expect(res.error.details?.selectedConcentrationUnit).toBe('mol/L');
+  });
+
+  it('blocks an unknown unit declared in metadata', () => {
+    const res = parseCsv('# time_unit=fortnight\ntime,A\n0,1\n1,0.9\n', opts);
+    expect(res.ok).toBe(false);
+    if (res.ok) return;
+    expect(res.error.code).toBe('DATA_UNIT_CONFLICT');
+  });
+
+  it('accepts matching metadata and converts with the declared units', () => {
+    const res = parseCsv('# time_unit=min\n# concentration_unit=mmol/L\ntime,A\n0,1000\n1,500\n', {
+      name: 'match',
+      timeUnit: 'min',
+      concentrationUnit: 'mmol/L',
+    });
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    expect(res.value.points[1].t).toBe(60);
+    expect(res.value.points[0].concentrations.A).toBeCloseTo(1, 12);
+  });
+
+  it('an exported canonical file cannot be re-imported with different units', () => {
+    const first = parseCsv(VALID, opts);
+    expect(first.ok).toBe(true);
+    if (!first.ok) return;
+    const text = datasetToCsv(first.value);
+    const res = parseCsv(text, { name: 'x', timeUnit: 'h', concentrationUnit: 'mmol/L' });
+    expect(res.ok).toBe(false);
+    if (res.ok) return;
+    expect(res.error.code).toBe('DATA_UNIT_CONFLICT');
   });
 });

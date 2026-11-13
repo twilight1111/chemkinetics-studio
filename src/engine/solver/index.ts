@@ -25,17 +25,29 @@ export function solveOde(problem: OdeProblem, options: SolverOptions): EngineRes
   if (!Number.isFinite(t0) || y0.length === 0 || !isFiniteArray(y0) || !isFiniteArray(params)) {
     return err('SOLVER_INVALID_OPTIONS', 'Problem must have finite t0, non-empty finite y0 and finite params');
   }
+  if (y0.some((v) => v < 0)) {
+    return err('SOLVER_INVALID_OPTIONS', 'Initial concentrations must be non-negative (zero is allowed)', {
+      y0,
+    });
+  }
 
   const method = options.method ?? 'dopri5';
   const rtol = options.rtol ?? DEFAULT_RTOL;
   const atol = options.atol ?? DEFAULT_ATOL;
   const maxSteps = options.maxSteps ?? DEFAULT_MAX_STEPS;
-  if (!(rtol > 0) || !(atol >= 0) || !(maxSteps > 0) || !Number.isInteger(maxSteps)) {
-    return err('SOLVER_INVALID_OPTIONS', 'Require rtol > 0, atol >= 0 and positive integer maxSteps', {
-      rtol,
-      atol,
-      maxSteps,
-    });
+  if (
+    !Number.isFinite(rtol) ||
+    !(rtol > 0) ||
+    !Number.isFinite(atol) ||
+    !(atol >= 0) ||
+    !(maxSteps > 0) ||
+    !Number.isInteger(maxSteps)
+  ) {
+    return err(
+      'SOLVER_INVALID_OPTIONS',
+      'Require finite rtol > 0, finite atol >= 0 and positive integer maxSteps',
+      { rtol, atol, maxSteps },
+    );
   }
 
   let tEval: number[];

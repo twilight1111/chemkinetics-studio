@@ -23,9 +23,13 @@ function parseCell(raw: string | undefined): Cell {
 
 /**
  * All-or-nothing import: any invalid row rejects the whole file with row-level
- * details. No row is silently dropped or altered. Rows are sorted ascending by
- * time (recorded in meta). '#' comment lines carry metadata and are skipped.
- * Missing cells stay missing. Units are converted to canonical s / mol/L.
+ * details. No row is silently dropped, padded or altered. Parser errors (e.g.
+ * unterminated quotes), per-row field-count mismatches and empty header names
+ * are explicit errors. Rows are sorted ascending by time (recorded in meta).
+ * '#' comment lines carry metadata and are skipped; declared time_unit /
+ * concentration_unit metadata must match the selected import units, otherwise
+ * the file is rejected (no silent conversion). Missing cells stay missing.
+ * Units are converted to canonical s / mol/L.
  */
 export function parseCsv(text: string, options: CsvImportOptions): EngineResult<ExperimentDataset> {
   const lines = text.replace(/^\uFEFF/, '').split(/\r\n|\n|\r/);
@@ -48,7 +52,38 @@ export function parseCsv(text: string, options: CsvImportOptions): EngineResult<
   if (dataLines.length === 0) {
     return err('DATA_EMPTY', 'CSV file contains no data');
   }
-  const parsed = Papa.parse<string[]>(dataLines.join('\n'), { skipEmptyLines: 'greedy' });
+
+  const fileTimeUnit = meta.time_unit;
+  const fileConcUnit = meta.concentration_unit;
+  if (
+    (fileTimeUnit !== undefined && fileTimeUnit !== options.timeUnit) ||
+    (fileConcUnit !== undefined && fileConcUnit !== options.concentrationUnit)
+  ) {
+    return err(
+      'DATA_UNIT_CONFLICT',
+      'CSV metadata units differ from the selected import units; import blocked without any conversion',
+      {
+        fileTimeUnit: fileTimeUnit ?? null,
+        selectedTimeUnit: options.timeUnit,
+        fileConcentrationUnit: fileConcUnit ?? null,
+        selectedConcentrationUnit: options.concentrationUnit,
+      },
+    );
+  }
+
+  const parsed = Papa.parse<string[]>(dataLines.join('\n'), {
+    skipEmptyLines: 'greedy',
+    delimiter: ',',
+  });
+  if (parsed.errors.length > 0) {
+    const rows = parsed.errors
+      .map((e) => (e.row !== undefined ? (keptRows[e.row] ?? e.row + 1) : undefined))
+      .filter((r): r is number => r !== undefined);
+    return err('DATA_INVALID', 'CSV parse error (e.g. unterminated quoted field); file rejected', {
+      rows,
+      messages: parsed.errors.slice(0, 5).map((e) => e.message),
+    });
+  }
   const rows = parsed.data;
   if (rows.length < 3) {
     return err('DATA_EMPTY', 'CSV requires a header and at least 2 data rows', {
@@ -57,6 +92,9 @@ export function parseCsv(text: string, options: CsvImportOptions): EngineResult<
   }
 
   const header = rows[0].map((h) => h.trim());
+  if (header.some((h) => h === '')) {
+    return err('DATA_INVALID', 'Header contains an empty column name', { header });
+  }
   const timeIdx = header.findIndex((h) => h.toLowerCase() === 'time');
   if (timeIdx === -1) {
     return err('DATA_MISSING_TIME_COLUMN', 'Header must contain a "time" column', { header });
@@ -75,11 +113,16 @@ export function parseCsv(text: string, options: CsvImportOptions): EngineResult<
   const invalidRows: number[] = [];
   const negTimeRows: number[] = [];
   const negConcRows: number[] = [];
+  const columnMismatch: { row: number; fields: number }[] = [];
   const entries: { point: DataPoint; fileRow: number }[] = [];
 
   for (let r = 1; r < rows.length; r++) {
     const row = rows[r];
     const fileRow = keptRows[r];
+    if (row.length !== header.length) {
+      columnMismatch.push({ row: fileRow, fields: row.length });
+      continue;
+    }
     const tCell = parseCell(row[timeIdx]);
     if (tCell.kind !== 'value') {
       invalidRows.push(fileRow);
@@ -109,6 +152,17 @@ export function parseCsv(text: string, options: CsvImportOptions): EngineResult<
     entries.push({ point: { t, concentrations }, fileRow });
   }
 
+  if (columnMismatch.length > 0) {
+    return err(
+      'DATA_INVALID',
+      'Row field count does not match the header; no rows were dropped or padded',
+      {
+        rows: columnMismatch.map((m) => m.row),
+        expectedFields: header.length,
+        mismatches: columnMismatch,
+      },
+    );
+  }
   if (invalidRows.length > 0) {
     return err('DATA_INVALID', 'Non-numeric cells or missing time values', { rows: invalidRows });
   }

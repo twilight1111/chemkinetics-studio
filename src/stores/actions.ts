@@ -90,8 +90,12 @@ export function loadPreset(preset: PresetDataset): void {
   ms.prefillFromData(preset.dataset);
 }
 
-/** One-click simulated experiment: known-truth IC and parameters, preview curve, then fit. */
-export function runOneClickDemo(preset: PresetDataset): void {
+/**
+ * One-click simulated experiment: known-truth IC and parameters, preview curve,
+ * then fit. Returns null on full success, or the concrete error that blocked it
+ * (the caller decides whether to navigate).
+ */
+export function runOneClickDemo(preset: PresetDataset): EngineError | null {
   useResultsStore.getState().clear();
   useDatasetStore.getState().setDataset(preset.dataset);
   const ms = useModelStore.getState();
@@ -100,6 +104,8 @@ export function runOneClickDemo(preset: PresetDataset): void {
   ms.setConfirmedInitialState(preset.initialState);
   runPreview();
   runFit();
+  const { previewError, fitError } = useResultsStore.getState();
+  return fitError ?? previewError ?? null;
 }
 
 /** Bounded single-parameter fit (P1-D). Requires a user-confirmed initial state. */

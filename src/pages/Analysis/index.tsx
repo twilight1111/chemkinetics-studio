@@ -146,9 +146,11 @@ export default function Analysis() {
             />
           </Space>
           <Typography.Text type="secondary">
-            单位选择仅作用于新导入的 CSV，导入后统一换算为 s / mol/L。CSV 需含 time
-            列与至少一个物种列（如 A,B），支持 # 注释行，缺失值留空。导入为全有或全无：
-            任何非法行都会拒绝整个文件并给出行号，不会静默删除或修改数据。
+            单位选择仅作用于新导入的 CSV，导入后统一换算为 s / mol/L。若文件含 # time_unit / #
+            concentration_unit 元数据，必须与所选单位一致，否则拒绝导入（不做静默换算）。CSV 需含
+            time 列与至少一个物种列（如 A,B），每行字段数必须与表头一致，支持 #
+            注释行，缺失值留空。导入为全有或全无：任何非法行都会拒绝整个文件并给出行号，
+            不会静默删除、补齐或修改数据。
           </Typography.Text>
           {importError && (
             <Alert

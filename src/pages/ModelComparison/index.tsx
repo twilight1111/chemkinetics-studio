@@ -88,8 +88,11 @@ export default function ModelComparison() {
       <Typography.Paragraph type="secondary" style={{ margin: 0 }}>
         P1-D：A → B 单参数（k）有界最小二乘拟合。预测由 DOPRI5
         从已确认初始状态数值积分得到；统计假设：观测噪声独立、等权（A 与 B
-        同权），AIC/AICc/BIC 基于高斯似然。多参数拟合与多模型比较（一致观测集 +
-        可辨识性诊断）见阶段 2。
+        同权），AIC/AICc/BIC 基于高斯似然。注意：内置模拟数据使用相对噪声（σ
+        正比于浓度），与等权最小二乘的同方差绝对误差假设不一致——低浓度点被相对高权重，
+        估计仍一致但非最优加权，解释 RMSE/AIC 时需谨慎。数据对 k
+        无辨识能力时（A₀=0、仅初始时刻观测等）会显式拒绝拟合；收敛不代表可辨识。
+        多参数拟合与多模型比较（一致观测集 + 可辨识性诊断）见阶段 2。
       </Typography.Paragraph>
 
       {!dataset && (

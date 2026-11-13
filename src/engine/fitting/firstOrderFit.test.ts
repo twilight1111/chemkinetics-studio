@@ -167,13 +167,76 @@ describe('fitFirstOrderDecay', () => {
     if (!res.ok) expect(res.error.code).toBe('FIT_NO_VALID_OBSERVATIONS');
   });
 
-  it('caps evaluations under a tiny budget', () => {
+  it('caps total objective evaluations under a valid budget', () => {
     const ds = makeDataset(0.1, 0.01, 42);
-    const res = fitFirstOrderDecay(ds, { ...config(), maxEvaluations: 3 });
+    const res = fitFirstOrderDecay(ds, { ...config(), maxEvaluations: 70 });
     expect(res.ok).toBe(true);
     if (!res.ok) return;
-    expect(res.value.evaluations).toBeLessThanOrEqual(64 + 4 + 1);
+    expect(res.value.evaluations).toBeLessThanOrEqual(70);
     expect(typeof res.value.converged).toBe('boolean');
+  });
+
+  it('uses at most the default budget of 266 evaluations', () => {
+    const ds = makeDataset(0.1, 0.01, 42);
+    const res = fitFirstOrderDecay(ds, config());
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    expect(res.value.evaluations).toBeLessThanOrEqual(266);
+  });
+
+  it('rejects invalid evaluation budgets instead of silently reinterpreting them', () => {
+    const ds = makeDataset(0.1, 0, 1);
+    for (const maxEvaluations of [3, 66, 0, -1, 1.5, Number.NaN, Number.POSITIVE_INFINITY]) {
+      const res = fitFirstOrderDecay(ds, { ...config(), maxEvaluations });
+      expect(res.ok).toBe(false);
+      if (!res.ok) expect(res.error.code).toBe('FIT_CONFIG_INVALID');
+    }
+  });
+
+  it('rejects invalid tolerance', () => {
+    const ds = makeDataset(0.1, 0, 1);
+    for (const tolerance of [0, -1, Number.NaN, Number.POSITIVE_INFINITY]) {
+      const res = fitFirstOrderDecay(ds, { ...config(), tolerance });
+      expect(res.ok).toBe(false);
+      if (!res.ok) expect(res.error.code).toBe('FIT_CONFIG_INVALID');
+    }
+  });
+});
+
+describe('R1-02: identifiability (convergence is not identifiability)', () => {
+  it('rejects A0 = 0: predictions are independent of k', () => {
+    const ic: InitialState = { t0: 0, values: { A: 0, B: 1 } };
+    const ds = makeDataset(0.1, 0, 1, ic);
+    const res = fitFirstOrderDecay(ds, config(ic));
+    expect(res.ok).toBe(false);
+    if (res.ok) return;
+    expect(res.error.code).toBe('FIT_NOT_IDENTIFIABLE');
+  });
+
+  it('rejects A0 = 0 even with noisy B observations', () => {
+    const ic: InitialState = { t0: 0, values: { A: 0, B: 1 } };
+    const ds = makeDataset(0.1, 0.01, 42, ic);
+    const res = fitFirstOrderDecay(ds, config(ic));
+    expect(res.ok).toBe(false);
+    if (res.ok) return;
+    expect(res.error.code).toBe('FIT_NOT_IDENTIFIABLE');
+  });
+
+  it('rejects data whose only valid observations are at t0', () => {
+    const ds = makeDataset(0.1, 0, 1);
+    ds.points.forEach((p) => {
+      if (p.t > 0) p.concentrations = {};
+    });
+    const res = fitFirstOrderDecay(ds, config());
+    expect(res.ok).toBe(false);
+    if (res.ok) return;
+    expect(res.error.code).toBe('FIT_NOT_IDENTIFIABLE');
+  });
+
+  it('still fits normally when observations extend beyond t0', () => {
+    const ds = makeDataset(0.1, 0, 1);
+    const res = fitFirstOrderDecay(ds, config());
+    expect(res.ok).toBe(true);
   });
 });
 
