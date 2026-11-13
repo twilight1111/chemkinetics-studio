@@ -1,0 +1,89 @@
+import { describe, expect, it } from 'vitest';
+import { parseCsv } from './csv';
+
+const opts = { name: 'test', timeUnit: 's' as const, concentrationUnit: 'mol/L' as const };
+const VALID = 'time,A,B\n0,1,0\n10,0.9,0.1\n20,0.8,0.2\n';
+
+describe('parseCsv happy path', () => {
+  it('parses a valid CSV', () => {
+    const res = parseCsv(VALID, opts);
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    expect(res.value.species).toEqual(['A', 'B']);
+    expect(res.value.points.length).toBe(3);
+    expect(res.value.points[1].concentrations.A).toBeCloseTo(0.9);
+    expect(res.value.synthetic).toBe(false);
+    expect(res.value.source).toBe('csv-import');
+  });
+
+  it('converts declared units to canonical s / mol/L', () => {
+    const res = parseCsv('time,A\n0,1000\n1,500\n', {
+      name: 'u',
+      timeUnit: 'min',
+      concentrationUnit: 'mmol/L',
+    });
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    expect(res.value.points[1].t).toBe(60);
+    expect(res.value.points[0].concentrations.A).toBeCloseTo(1, 12);
+  });
+
+  it('keeps missing cells missing (no silent fill)', () => {
+    const res = parseCsv('time,A,B\n0,1,\n10,,0.1\n20,0.8,0.2\n', opts);
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    expect(res.value.points[0].concentrations.B).toBeUndefined();
+    expect(res.value.points[1].concentrations.A).toBeUndefined();
+  });
+
+  it('skips # comments and preserves the synthetic flag', () => {
+    const res = parseCsv('# synthetic=true\n# name=demo\n' + VALID, opts);
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    expect(res.value.synthetic).toBe(true);
+    expect(res.value.points.length).toBe(3);
+  });
+
+  it('sorts rows ascending by time', () => {
+    const res = parseCsv('time,A\n20,0.8\n0,1\n10,0.9\n', opts);
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    expect(res.value.points.map((p) => p.t)).toEqual([0, 10, 20]);
+  });
+
+  it('handles BOM and CRLF', () => {
+    const res = parseCsv('\uFEFFtime,A,B\r\n0,1,0\r\n10,0.9,0.1\r\n', opts);
+    expect(res.ok).toBe(true);
+  });
+});
+
+describe('parseCsv rejects invalid input with typed errors', () => {
+  const cases: [string, string, string][] = [
+    ['empty file', '', 'DATA_EMPTY'],
+    ['header only', 'time,A\n', 'DATA_EMPTY'],
+    ['single data row', 'time,A\n0,1\n', 'DATA_EMPTY'],
+    ['missing time column', 't,A\n0,1\n1,0.9\n', 'DATA_MISSING_TIME_COLUMN'],
+    ['no species column', 'time\n0\n1\n', 'DATA_NO_SPECIES'],
+    ['non-numeric cell', 'time,A\n0,1\n10,abc\n', 'DATA_INVALID'],
+    ['missing time value', 'time,A\n0,1\n,0.9\n', 'DATA_INVALID'],
+    ['negative time', 'time,A\n0,1\n-5,0.9\n', 'DATA_NEGATIVE_TIME'],
+    ['duplicate time', 'time,A\n0,1\n10,0.9\n10,0.8\n', 'DATA_DUPLICATE_TIME'],
+    ['negative concentration', 'time,A\n0,1\n10,-0.2\n', 'DATA_NEGATIVE_CONCENTRATION'],
+    ['duplicate species headers', 'time,A,A\n0,1,1\n10,0.9,0.1\n', 'DATA_INVALID'],
+  ];
+  for (const [label, text, code] of cases) {
+    it(`rejects ${label} with ${code}`, () => {
+      const res = parseCsv(text, opts);
+      expect(res.ok).toBe(false);
+      if (res.ok) return;
+      expect(res.error.code).toBe(code);
+    });
+  }
+
+  it('reports original file row numbers for non-numeric cells', () => {
+    const res = parseCsv('# comment\ntime,A\n0,1\n10,abc\n', opts);
+    expect(res.ok).toBe(false);
+    if (res.ok) return;
+    expect(res.error.details?.rows).toEqual([4]);
+  });
+});

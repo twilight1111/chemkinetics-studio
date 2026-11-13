@@ -12,3 +12,14 @@ export { listModels, getModel } from './models/registry';
 export { firstOrderDecay } from './models/firstOrderDecay';
 export { consecutiveFirstOrder } from './models/consecutiveFirstOrder';
 export { mulberry32, gaussian } from './random/mulberry32';
+
+export {
+  timeToSeconds,
+  secondsToTime,
+  concentrationToMolar,
+  molarToConcentration,
+} from './data/units';
+export { validateDataset, validateInitialState, checkObservationsForModel } from './data/validate';
+export { parseCsv, type CsvImportOptions } from './data/csv';
+export { generateSyntheticDataset, type SyntheticOptions } from './data/synthetic';
+export { datasetToCsv, fitResultToJson, fitResidualsToCsv } from './data/export';
