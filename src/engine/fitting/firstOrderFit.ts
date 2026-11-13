@@ -8,11 +8,16 @@ import { minimizeBrent } from './brent';
 import { computeMetrics } from './metrics';
 
 const COARSE_POINTS = 64;
+/** 64 coarse scans + 1 Brent seed evaluation + 1 final evaluation + >= 1 iteration. */
+const MIN_EVALUATIONS = COARSE_POINTS + 3;
+const DEFAULT_MAX_EVALUATIONS = 266;
 
 /**
  * Single free parameter k of A -> B, bounded, equal-weight least squares on all
  * non-missing observations of model species. Predictions come from DOPRI5 with
  * the user-confirmed initial state; missing values are excluded and counted.
+ * Numerical convergence is not identifiability: data that cannot inform k
+ * (A0 = 0, observations only at t0, flat objective) are explicitly rejected.
  */
 export function fitFirstOrderDecay(
   dataset: ExperimentDataset,
@@ -52,6 +57,35 @@ export function fitFirstOrderDecay(
     });
   }
 
+  if (ic.values.A === 0) {
+    return err(
+      'FIT_NOT_IDENTIFIABLE',
+      'A0 = 0: predictions are A(t) = 0 and B(t) = B0 for every k, so the data cannot inform k',
+      { A0: ic.values.A },
+    );
+  }
+  const uniqueObsTimes = new Set(observations.map((ob) => ob.t));
+  if (uniqueObsTimes.size === 1 && observations[0].t === ic.t0) {
+    return err(
+      'FIT_NOT_IDENTIFIABLE',
+      'All valid observations are at t0, where predictions equal the initial state for every k',
+      { t0: ic.t0, observations: observations.length },
+    );
+  }
+
+  const maxEvaluations = config.maxEvaluations ?? DEFAULT_MAX_EVALUATIONS;
+  if (!Number.isInteger(maxEvaluations) || maxEvaluations < MIN_EVALUATIONS) {
+    return err(
+      'FIT_CONFIG_INVALID',
+      `maxEvaluations must be an integer >= ${MIN_EVALUATIONS} (64 coarse + Brent seed + final + >= 1 iteration)`,
+      { maxEvaluations, minimum: MIN_EVALUATIONS },
+    );
+  }
+  const tolerance = config.tolerance ?? 1e-12;
+  if (!Number.isFinite(tolerance) || tolerance <= 0) {
+    return err('FIT_CONFIG_INVALID', 'tolerance must be finite and > 0', { tolerance });
+  }
+
   const rtol = config.solver?.rtol ?? 1e-10;
   const atol = config.solver?.atol ?? 1e-12;
   const maxSteps = config.solver?.maxSteps ?? 100000;
@@ -82,6 +116,7 @@ export function fitFirstOrderDecay(
   const coarse: number[] = [];
   let bestI = 0;
   let bestSse = Number.POSITIVE_INFINITY;
+  let worstSse = Number.NEGATIVE_INFINITY;
   for (let i = 0; i < COARSE_POINTS; i++) {
     const k = Math.exp(logLo + (logSpan * i) / (COARSE_POINTS - 1));
     coarse.push(k);
@@ -90,18 +125,26 @@ export function fitFirstOrderDecay(
       bestSse = s;
       bestI = i;
     }
+    if (s > worstSse) worstSse = s;
   }
   if (!Number.isFinite(bestSse)) {
     return err('FIT_NOT_CONVERGED', 'All trial solves failed; cannot evaluate the objective', {
       evaluations,
     });
   }
+  if (worstSse - bestSse <= 1e-12 * Math.max(1, Math.abs(bestSse))) {
+    return err(
+      'FIT_NOT_IDENTIFIABLE',
+      'Objective is flat across the whole bound range: the data carry no information about k',
+      { sseMin: bestSse, sseMax: worstSse, evaluations },
+    );
+  }
 
   const bracketLo = coarse[Math.max(0, bestI - 1)];
   const bracketHi = coarse[Math.min(COARSE_POINTS - 1, bestI + 1)];
   const brent = minimizeBrent(sseAt, bracketLo, bracketHi, {
-    tolerance: config.tolerance ?? 1e-12,
-    maxIterations: config.maxEvaluations ?? 200,
+    tolerance,
+    maxIterations: maxEvaluations - COARSE_POINTS - 2,
   });
   const kBest = brent.x;
 

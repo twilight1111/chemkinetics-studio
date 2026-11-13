@@ -8,7 +8,12 @@ export interface FitConfig {
   /** Defaults to the model ParameterSpec bounds. */
   bounds?: Record<string, [number, number]>;
   solver?: Partial<SolverOptions>;
+  /**
+   * Total objective-evaluation budget: 64-point coarse scan + Brent + 1 final
+   * evaluation. Integer >= 67; default 266. The fitted-curve solve is not counted.
+   */
   maxEvaluations?: number;
+  /** Absolute tolerance on k for Brent; finite and > 0, default 1e-12. */
   tolerance?: number;
 }
 
@@ -43,6 +48,7 @@ export interface FitResult {
   metrics: FitMetrics;
   /** Explicit counts; missing observations are never silently dropped. */
   observations: { used: number; excludedMissing: number };
+  /** Objective evaluations actually used (coarse scan + Brent + final). */
   evaluations: number;
   converged: boolean;
 }
