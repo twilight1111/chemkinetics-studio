@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { getModel, type ExperimentDataset, type InitialState, type SpeciesId } from '@/engine';
+import { useResultsStore } from './resultsStore';
 
 export interface InitialStateDraft {
   t0: number;
@@ -19,6 +20,11 @@ function paramDefaults(modelId: string) {
     }
   }
   return { params, bounds };
+}
+
+/** Any change to model/params/bounds/IC invalidates previously computed curves and fits. */
+function invalidateResults() {
+  useResultsStore.getState().clear();
 }
 
 interface ModelState {
@@ -41,16 +47,28 @@ export const useModelStore = create<ModelState>((set) => ({
   selectedModelId: 'first-order-decay',
   ...paramDefaults('first-order-decay'),
   initialState: { t0: 0, values: {}, confirmed: false },
-  selectModel: (selectedModelId) =>
+  selectModel: (selectedModelId) => {
+    invalidateResults();
     set((s) => ({
       selectedModelId,
       ...paramDefaults(selectedModelId),
       initialState: { ...s.initialState, confirmed: false },
-    })),
-  setParam: (paramId, value) => set((s) => ({ params: { ...s.params, [paramId]: value } })),
-  setParams: (params) => set({ params: { ...params } }),
-  setBound: (paramId, bound) => set((s) => ({ bounds: { ...s.bounds, [paramId]: bound } })),
+    }));
+  },
+  setParam: (paramId, value) => {
+    invalidateResults();
+    set((s) => ({ params: { ...s.params, [paramId]: value } }));
+  },
+  setParams: (params) => {
+    invalidateResults();
+    set({ params: { ...params } });
+  },
+  setBound: (paramId, bound) => {
+    invalidateResults();
+    set((s) => ({ bounds: { ...s.bounds, [paramId]: bound } }));
+  },
   prefillFromData: (dataset) => {
+    invalidateResults();
     const first = dataset.points[0];
     const values: Record<SpeciesId, number> = {};
     for (const sp of dataset.species) {
@@ -58,15 +76,20 @@ export const useModelStore = create<ModelState>((set) => ({
     }
     set({ initialState: { t0: first?.t ?? 0, values, confirmed: false } });
   },
-  setInitialValue: (species, value) =>
+  setInitialValue: (species, value) => {
+    invalidateResults();
     set((s) => ({
       initialState: {
         ...s.initialState,
         values: { ...s.initialState.values, [species]: value },
         confirmed: false,
       },
-    })),
-  setT0: (t0) => set((s) => ({ initialState: { ...s.initialState, t0, confirmed: false } })),
+    }));
+  },
+  setT0: (t0) => {
+    invalidateResults();
+    set((s) => ({ initialState: { ...s.initialState, t0, confirmed: false } }));
+  },
   confirmInitialState: () =>
     set((s) => ({ initialState: { ...s.initialState, confirmed: true } })),
   setConfirmedInitialState: (ic) =>

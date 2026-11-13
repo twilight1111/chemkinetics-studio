@@ -1,5 +1,6 @@
 import {
   checkObservationsForModel,
+  fitModel,
   getModel,
   solveOde,
   validateInitialState,
@@ -89,7 +90,7 @@ export function loadPreset(preset: PresetDataset): void {
   ms.prefillFromData(preset.dataset);
 }
 
-/** One-click simulated experiment: known-truth IC and parameters, then preview curve. */
+/** One-click simulated experiment: known-truth IC and parameters, preview curve, then fit. */
 export function runOneClickDemo(preset: PresetDataset): void {
   useResultsStore.getState().clear();
   useDatasetStore.getState().setDataset(preset.dataset);
@@ -98,4 +99,31 @@ export function runOneClickDemo(preset: PresetDataset): void {
   ms.setParams(preset.trueParams);
   ms.setConfirmedInitialState(preset.initialState);
   runPreview();
+  runFit();
+}
+
+/** Bounded single-parameter fit (P1-D). Requires a user-confirmed initial state. */
+export function runFit(): void {
+  const { dataset } = useDatasetStore.getState();
+  const { selectedModelId, initialState, bounds } = useModelStore.getState();
+  const { setFitResult } = useResultsStore.getState();
+
+  if (!dataset) {
+    setFitResult(null, uiError('DATA_EMPTY', '请先导入 CSV 或选择示例数据'));
+    return;
+  }
+  if (!initialState.confirmed) {
+    setFitResult(
+      null,
+      uiError('INITIAL_STATE_INVALID', '请先在初始状态面板显式确认 t₀ 与各物种初始浓度'),
+    );
+    return;
+  }
+  const res = fitModel(dataset, {
+    modelId: selectedModelId,
+    initialState: { t0: initialState.t0, values: initialState.values },
+    bounds,
+  });
+  if (res.ok) setFitResult(res.value, null);
+  else setFitResult(null, res.error);
 }
