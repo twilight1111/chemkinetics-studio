@@ -14,6 +14,9 @@ export interface PresetDataset {
   description: string;
   modelId: string;
   dataset: ExperimentDataset;
+  /** Known truth of the simulation; used by the one-click demo, never inferred from data. */
+  initialState: InitialState;
+  trueParams: Record<string, number>;
 }
 
 function mustGenerate(
@@ -41,6 +44,8 @@ export const DEMO_DATASET: PresetDataset = {
   description:
     'k=0.1 s⁻¹，A₀=1 mol/L，t=0–60 s，1% 相对高斯噪声（seed=42）。模拟示例数据，非真实实验。',
   modelId: 'first-order-decay',
+  initialState: DEMO_INITIAL_STATE,
+  trueParams: { k: DEMO_TRUE_K },
   dataset: mustGenerate(firstOrderDecay, DEMO_INITIAL_STATE, [DEMO_TRUE_K], {
     name: 'A→B 演示数据',
     tGrid: demoGrid,
@@ -56,6 +61,8 @@ export const PRESET_DATASETS: PresetDataset[] = [
     label: 'A → B 无噪声数据',
     description: 'k=0.1 s⁻¹ 解析解采样，无噪声，用于验证拟合精度。模拟示例数据，非真实实验。',
     modelId: 'first-order-decay',
+    initialState: DEMO_INITIAL_STATE,
+    trueParams: { k: DEMO_TRUE_K },
     dataset: mustGenerate(firstOrderDecay, DEMO_INITIAL_STATE, [DEMO_TRUE_K], {
       name: 'A→B 无噪声数据',
       tGrid: demoGrid,
@@ -69,6 +76,8 @@ export const PRESET_DATASETS: PresetDataset[] = [
     description:
       'k₁=0.1 s⁻¹、k₂=0.05 s⁻¹，t=0–100 s，1% 相对噪声（seed=7）。模拟示例数据，非真实实验。',
     modelId: 'consecutive-first-order',
+    initialState: { t0: 0, values: { A: 1, B: 0, C: 0 } },
+    trueParams: { k1: 0.1, k2: 0.05 },
     dataset: mustGenerate(
       consecutiveFirstOrder,
       { t0: 0, values: { A: 1, B: 0, C: 0 } },

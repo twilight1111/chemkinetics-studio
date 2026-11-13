@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { ExperimentDataset, SpeciesId } from '@/engine';
+import { getModel, type ExperimentDataset, type InitialState, type SpeciesId } from '@/engine';
 
 export interface InitialStateDraft {
   t0: number;
@@ -8,27 +8,47 @@ export interface InitialStateDraft {
   confirmed: boolean;
 }
 
+function paramDefaults(modelId: string) {
+  const params: Record<string, number> = {};
+  const bounds: Record<string, [number, number]> = {};
+  const res = getModel(modelId);
+  if (res.ok) {
+    for (const p of res.value.parameters) {
+      params[p.id] = p.initial;
+      bounds[p.id] = [p.lower, p.upper];
+    }
+  }
+  return { params, bounds };
+}
+
 interface ModelState {
   selectedModelId: string;
+  params: Record<string, number>;
   bounds: Record<string, [number, number]>;
   initialState: InitialStateDraft;
   selectModel: (id: string) => void;
+  setParam: (paramId: string, value: number) => void;
+  setParams: (params: Record<string, number>) => void;
   setBound: (paramId: string, bound: [number, number]) => void;
   prefillFromData: (dataset: ExperimentDataset) => void;
   setInitialValue: (species: SpeciesId, value: number) => void;
   setT0: (t0: number) => void;
   confirmInitialState: () => void;
+  setConfirmedInitialState: (ic: InitialState) => void;
 }
 
 export const useModelStore = create<ModelState>((set) => ({
   selectedModelId: 'first-order-decay',
-  bounds: {},
+  ...paramDefaults('first-order-decay'),
   initialState: { t0: 0, values: {}, confirmed: false },
   selectModel: (selectedModelId) =>
     set((s) => ({
       selectedModelId,
+      ...paramDefaults(selectedModelId),
       initialState: { ...s.initialState, confirmed: false },
     })),
+  setParam: (paramId, value) => set((s) => ({ params: { ...s.params, [paramId]: value } })),
+  setParams: (params) => set({ params: { ...params } }),
   setBound: (paramId, bound) => set((s) => ({ bounds: { ...s.bounds, [paramId]: bound } })),
   prefillFromData: (dataset) => {
     const first = dataset.points[0];
@@ -49,4 +69,6 @@ export const useModelStore = create<ModelState>((set) => ({
   setT0: (t0) => set((s) => ({ initialState: { ...s.initialState, t0, confirmed: false } })),
   confirmInitialState: () =>
     set((s) => ({ initialState: { ...s.initialState, confirmed: true } })),
+  setConfirmedInitialState: (ic) =>
+    set({ initialState: { t0: ic.t0, values: { ...ic.values }, confirmed: true } }),
 }));
