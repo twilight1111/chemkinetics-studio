@@ -23,3 +23,19 @@ export { validateDataset, validateInitialState, checkObservationsForModel } from
 export { parseCsv, type CsvImportOptions } from './data/csv';
 export { generateSyntheticDataset, type SyntheticOptions } from './data/synthetic';
 export { datasetToCsv, fitResultToJson, fitResidualsToCsv } from './data/export';
+
+export {
+  fitModel,
+  fitFirstOrderDecay,
+  fitMultiParameterLM,
+  minimizeBrent,
+  computeMetrics,
+  type BrentOptions,
+  type BrentResult,
+} from './fitting';
+export { bootstrapUncertainty } from './uncertainty/bootstrap';
+export {
+  optimizeSampling,
+  type SamplingDesignConfig,
+  type SamplingDesignResult,
+} from './design/sampling';

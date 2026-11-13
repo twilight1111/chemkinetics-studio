@@ -31,7 +31,7 @@ export default function Workbench() {
       <Alert
         type="info"
         showIcon
-        message="P1 阶段：数据导入、浓度曲线预览与导出已可用；A→B 单参数拟合在 P1-D 提供。"
+        message="P1 阶段：数据导入、浓度曲线预览、A→B 单参数拟合与导出已可用。"
         description="所有示例数据均为模拟数据（synthetic=true），仅用于演示与数值验证，不是真实实验测量。"
       />
 

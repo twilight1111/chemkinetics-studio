@@ -1,14 +1,269 @@
-import { Typography } from 'antd';
+import { useMemo } from 'react';
+import {
+  Alert,
+  Button,
+  Card,
+  Col,
+  Descriptions,
+  Empty,
+  InputNumber,
+  Row,
+  Space,
+  Table,
+  Tag,
+  Typography,
+} from 'antd';
+import type { TableProps } from 'antd';
+import { Link } from 'react-router-dom';
+import { fitResidualsToCsv, fitResultToJson, getModel, type ResidualPoint } from '@/engine';
+import ConcentrationChart, { type CurveOverlay } from '@/components/charts/ConcentrationChart';
+import ResidualChart from '@/components/charts/ResidualChart';
+import InitialStatePanel from '@/components/InitialStatePanel';
 import NotImplemented from '@/components/NotImplemented';
+import { describeError } from '@/lib/errorMessages';
+import { downloadTextFile } from '@/lib/download';
+import { runFit } from '@/stores/actions';
+import { useDatasetStore } from '@/stores/datasetStore';
+import { useModelStore } from '@/stores/modelStore';
+import { useResultsStore } from '@/stores/resultsStore';
+
+function fmt(v: number | null | undefined, digits = 4): string {
+  if (v === null || v === undefined) return '—';
+  if (!Number.isFinite(v)) return String(v);
+  return v.toPrecision(digits);
+}
 
 export default function ModelComparison() {
+  const dataset = useDatasetStore((s) => s.dataset);
+  const selectedModelId = useModelStore((s) => s.selectedModelId);
+  const bounds = useModelStore((s) => s.bounds);
+  const setBound = useModelStore((s) => s.setBound);
+  const confirmed = useModelStore((s) => s.initialState.confirmed);
+  const fitResult = useResultsStore((s) => s.fitResult);
+  const fitError = useResultsStore((s) => s.fitError);
+
+  const modelRes = getModel(selectedModelId);
+  const model = modelRes.ok ? modelRes.value : null;
+  const fittable = selectedModelId === 'first-order-decay';
+  const canFit = Boolean(dataset) && fittable && confirmed;
+
+  const overlay = useMemo<CurveOverlay | null>(
+    () =>
+      fitResult && model
+        ? {
+            t: fitResult.fittedCurve.t,
+            y: fitResult.fittedCurve.y,
+            species: model.species,
+            label: '拟合',
+          }
+        : null,
+    [fitResult, model],
+  );
+
+  const residualColumns: NonNullable<TableProps<ResidualPoint>['columns']> = [
+    { title: 't (s)', dataIndex: 't', key: 't', render: (v: number) => v.toPrecision(6) },
+    { title: '物种', dataIndex: 'species', key: 'species' },
+    {
+      title: '观测值 (mol/L)',
+      dataIndex: 'observed',
+      key: 'observed',
+      render: (v: number) => v.toPrecision(6),
+    },
+    {
+      title: '预测值 (mol/L)',
+      dataIndex: 'predicted',
+      key: 'predicted',
+      render: (v: number) => v.toPrecision(6),
+    },
+    {
+      title: '残差 (mol/L)',
+      dataIndex: 'residual',
+      key: 'residual',
+      render: (v: number) => v.toPrecision(4),
+    },
+  ];
+
   return (
-    <div>
-      <Typography.Title level={4}>模型比较</Typography.Title>
-      <Typography.Paragraph type="secondary">
-        A→B 单参数拟合（拟合曲线、残差、RMSE、导出）将在 P1-D 阶段实现。
+    <Space direction="vertical" size={16} style={{ width: '100%' }}>
+      <Typography.Paragraph type="secondary" style={{ margin: 0 }}>
+        P1-D：A → B 单参数（k）有界最小二乘拟合。预测由 DOPRI5
+        从已确认初始状态数值积分得到；统计假设：观测噪声独立、等权（A 与 B
+        同权），AIC/AICc/BIC 基于高斯似然。多参数拟合与多模型比较（一致观测集 +
+        可辨识性诊断）见阶段 2。
       </Typography.Paragraph>
-      <NotImplemented feature="多参数拟合与多模型比较" phase={2} />
-    </div>
+
+      {!dataset && (
+        <Empty
+          description={
+            <>
+              尚未载入数据，请先前往 <Link to="/analysis">数据分析</Link> 导入 CSV
+              或选择示例数据
+            </>
+          }
+        />
+      )}
+
+      {dataset && model && (
+        <>
+          <Card size="small" title="拟合配置">
+            <Space direction="vertical" style={{ width: '100%' }}>
+              <Space wrap>
+                <Typography.Text>数据集：{dataset.name}</Typography.Text>
+                {dataset.synthetic && <Tag color="purple">模拟数据</Tag>}
+                <Typography.Text>模型：{model.name}</Typography.Text>
+              </Space>
+              {fittable ? (
+                <Space wrap>
+                  {model.parameters.map((p) => {
+                    const [lo, hi] = bounds[p.id] ?? [p.lower, p.upper];
+                    return (
+                      <Space key={p.id} wrap>
+                        <Typography.Text>{p.label} 下界</Typography.Text>
+                        <InputNumber
+                          value={lo}
+                          onChange={(v) => v !== null && setBound(p.id, [v, hi])}
+                        />
+                        <Typography.Text>上界</Typography.Text>
+                        <InputNumber
+                          value={hi}
+                          onChange={(v) => v !== null && setBound(p.id, [lo, v])}
+                        />
+                        <Typography.Text type="secondary">
+                          单位 {p.unit}（默认 [{p.lower}, {p.upper}]）
+                        </Typography.Text>
+                      </Space>
+                    );
+                  })}
+                </Space>
+              ) : (
+                <Alert
+                  type="info"
+                  showIcon
+                  message="A → B → C 的拟合入口未实现（阶段 2：多参数反演）；其求解预览可在数据分析页使用。"
+                />
+              )}
+              <Space wrap>
+                <Button type="primary" disabled={!canFit} onClick={runFit}>
+                  运行拟合
+                </Button>
+                {!confirmed && (
+                  <Typography.Text type="warning">需先在下方确认初始状态</Typography.Text>
+                )}
+              </Space>
+            </Space>
+          </Card>
+
+          <InitialStatePanel model={model} />
+
+          {fitError && (
+            <Alert type="error" showIcon message="拟合失败" description={describeError(fitError)} />
+          )}
+
+          {fitResult && (
+            <>
+              <Card size="small" title="拟合结果">
+                <Descriptions
+                  size="small"
+                  column={{ xs: 1, sm: 2, lg: 3 }}
+                  items={[
+                    {
+                      key: 'k',
+                      label: `k（${fitResult.paramUnits.k}）`,
+                      children: (
+                        <Typography.Text strong>{fitResult.params.k.toPrecision(8)}</Typography.Text>
+                      ),
+                    },
+                    {
+                      key: 'converged',
+                      label: '收敛状态',
+                      children: fitResult.converged ? (
+                        <Tag color="green">已收敛</Tag>
+                      ) : (
+                        <Tag color="red">未收敛（结果仅供参考）</Tag>
+                      ),
+                    },
+                    { key: 'rmse', label: 'RMSE (mol/L)', children: fmt(fitResult.metrics.rmse) },
+                    { key: 'sse', label: 'SSE', children: fmt(fitResult.metrics.sse) },
+                    { key: 'r2', label: 'R²', children: fmt(fitResult.metrics.r2) },
+                    { key: 'aic', label: 'AIC', children: fmt(fitResult.metrics.aic) },
+                    { key: 'aicc', label: 'AICc', children: fmt(fitResult.metrics.aicc) },
+                    { key: 'bic', label: 'BIC', children: fmt(fitResult.metrics.bic) },
+                    {
+                      key: 'np',
+                      label: '观测数 n / 参数数 p',
+                      children: `${fitResult.metrics.n} / ${fitResult.metrics.p}`,
+                    },
+                    {
+                      key: 'missing',
+                      label: '缺失剔除（显式计数）',
+                      children: fitResult.observations.excludedMissing,
+                    },
+                    { key: 'evals', label: '目标函数评估次数', children: fitResult.evaluations },
+                    {
+                      key: 'bounds',
+                      label: '使用边界',
+                      children: `[${fitResult.boundsUsed.k[0]}, ${fitResult.boundsUsed.k[1]}]`,
+                    },
+                  ]}
+                />
+                <Space style={{ marginTop: 12 }} wrap>
+                  <Button
+                    size="small"
+                    onClick={() =>
+                      downloadTextFile(
+                        'fit-result.json',
+                        fitResultToJson(fitResult, dataset),
+                        'application/json',
+                      )
+                    }
+                  >
+                    导出结果 JSON
+                  </Button>
+                  <Button
+                    size="small"
+                    onClick={() =>
+                      downloadTextFile(
+                        'fit-residuals.csv',
+                        `\uFEFF${fitResidualsToCsv(fitResult)}`,
+                        'text/csv',
+                      )
+                    }
+                  >
+                    导出残差 CSV
+                  </Button>
+                </Space>
+              </Card>
+
+              <Card size="small" title="拟合曲线与观测">
+                <ConcentrationChart dataset={dataset} overlay={overlay} />
+              </Card>
+
+              <Row gutter={[16, 16]}>
+                <Col xs={24} lg={12}>
+                  <Card size="small" title="残差图">
+                    <ResidualChart residuals={fitResult.residuals} />
+                  </Card>
+                </Col>
+                <Col xs={24} lg={12}>
+                  <Card size="small" title="残差表">
+                    <Table<ResidualPoint>
+                      size="small"
+                      rowKey={(r) => `${r.t}-${r.species}`}
+                      columns={residualColumns}
+                      dataSource={fitResult.residuals}
+                      pagination={{ pageSize: 8, showTotal: (t) => `共 ${t} 条残差` }}
+                      scroll={{ x: 'max-content' }}
+                    />
+                  </Card>
+                </Col>
+              </Row>
+            </>
+          )}
+        </>
+      )}
+
+      <NotImplemented feature="多参数拟合与多模型比较（一致观测集 + 可辨识性诊断）" phase={2} />
+      <NotImplemented feature="Bootstrap 不确定度（参数 CI、预测带）" phase={3} />
+    </Space>
   );
 }
