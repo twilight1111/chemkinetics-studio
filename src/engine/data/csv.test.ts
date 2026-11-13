@@ -212,3 +212,33 @@ describe('R1-03: unit metadata is enforced, never silently converted', () => {
     expect(res.error.code).toBe('DATA_UNIT_CONFLICT');
   });
 });
+
+describe('R2-02: whole-header uniqueness (duplicate time columns rejected)', () => {
+  it('rejects a duplicated time column instead of treating it as a species', () => {
+    const res = parseCsv('time,time\n0,1\n10,0.9\n', opts);
+    expect(res.ok).toBe(false);
+    if (res.ok) return;
+    expect(res.error.code).toBe('DATA_INVALID');
+  });
+
+  it('rejects case-variant duplicate time columns', () => {
+    const res = parseCsv('time,Time,A\n0,1,1\n10,0.9,0.1\n', opts);
+    expect(res.ok).toBe(false);
+    if (res.ok) return;
+    expect(res.error.code).toBe('DATA_INVALID');
+  });
+
+  it('rejects duplicate species headers regardless of case', () => {
+    const res = parseCsv('time,A,a\n0,1,1\n10,0.9,0.1\n', opts);
+    expect(res.ok).toBe(false);
+    if (res.ok) return;
+    expect(res.error.code).toBe('DATA_INVALID');
+  });
+
+  it('still accepts a single time column with any casing', () => {
+    const res = parseCsv('TIME,A\n0,1\n10,0.9\n', opts);
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    expect(res.value.species).toEqual(['A']);
+  });
+});

@@ -72,6 +72,10 @@ export function fitFirstOrderDecay(
       { t0: ic.t0, observations: observations.length },
     );
   }
+  // Concentration scale for the flatness backstop below: SSE lives on the scale
+  // of squared concentrations, so an absolute threshold would misjudge dilute
+  // (but perfectly identifiable) experiments as unidentifiable.
+  const obsScale = observations.reduce((m, ob) => Math.max(m, ob.observed * ob.observed), 0);
 
   const maxEvaluations = config.maxEvaluations ?? DEFAULT_MAX_EVALUATIONS;
   if (!Number.isInteger(maxEvaluations) || maxEvaluations < MIN_EVALUATIONS) {
@@ -132,11 +136,15 @@ export function fitFirstOrderDecay(
       evaluations,
     });
   }
-  if (worstSse - bestSse <= 1e-12 * Math.max(1, Math.abs(bestSse))) {
+  // Structural unidentifiability is rejected above (A0 = 0, t0-only data).
+  // This backstop only catches numerically zero sensitivity: variation below
+  // 1e-12 of the observation scale cannot be resolved in double precision.
+  // Weak-but-nonzero sensitivity (statistical precision) is NOT rejected here.
+  if (worstSse - bestSse <= 1e-12 * obsScale) {
     return err(
       'FIT_NOT_IDENTIFIABLE',
-      'Objective is flat across the whole bound range: the data carry no information about k',
-      { sseMin: bestSse, sseMax: worstSse, evaluations },
+      'Objective is flat across the whole bound range relative to the observation scale: the data carry no information about k',
+      { sseMin: bestSse, sseMax: worstSse, observationScale: obsScale, evaluations },
     );
   }
 

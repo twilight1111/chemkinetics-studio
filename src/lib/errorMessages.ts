@@ -3,7 +3,7 @@ import type { EngineError, EngineErrorCode } from '@/engine';
 const CODE_MESSAGES: Record<EngineErrorCode, string> = {
   DATA_EMPTY: '数据为空或观测点不足（至少需要 2 个观测点）',
   DATA_INVALID:
-    'CSV 结构或数值非法（引号未闭合、行字段数与表头不一致、空表头列名、非法时间/浓度数值等）',
+    'CSV 结构或数值非法（引号未闭合、行字段数与表头不一致、空表头列名、重复列名（含 time，大小写不敏感）、非法时间/浓度数值等）',
   DATA_MISSING_TIME_COLUMN: 'CSV 缺少 time 时间列',
   DATA_DUPLICATE_TIME: '存在重复的时间点',
   DATA_NEGATIVE_TIME: '存在负的时间值',

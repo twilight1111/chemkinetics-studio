@@ -240,6 +240,28 @@ describe('R1-02: identifiability (convergence is not identifiability)', () => {
   });
 });
 
+describe('R2-01: low-concentration data remains identifiable (scale-aware flatness)', () => {
+  it('recovers k from noiseless A0 = 1e-7 mol/L data (review counterexample)', () => {
+    const ic: InitialState = { t0: 0, values: { A: 1e-7, B: 0 } };
+    const ds = makeDataset(0.1, 0, 1, ic);
+    const res = fitFirstOrderDecay(ds, config(ic));
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    expect(Math.abs(res.value.params.k - 0.1)).toBeLessThanOrEqual(1e-6);
+    expect(res.value.converged).toBe(true);
+    expect(res.value.metrics.n).toBe(62);
+  });
+
+  it('recovers k from noiseless A0 = 1e-4 mol/L data with non-zero B0', () => {
+    const ic: InitialState = { t0: 0, values: { A: 1e-4, B: 2e-5 } };
+    const ds = makeDataset(0.3, 0, 1, ic);
+    const res = fitFirstOrderDecay(ds, config(ic));
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    expect(Math.abs(res.value.params.k - 0.3)).toBeLessThanOrEqual(1e-6);
+  });
+});
+
 describe('fitModel dispatch', () => {
   it('fits first-order decay and rejects unknown / unsupported models', () => {
     const ds = makeDataset(0.1, 0, 1);
