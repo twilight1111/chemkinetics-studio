@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   concentrationToMolar,
+  describeUnitConversion,
   molarToConcentration,
   secondsToTime,
   timeToSeconds,
@@ -29,5 +30,22 @@ describe('units', () => {
     for (const unit of ['mol/L', 'mmol/L'] as const) {
       expect(molarToConcentration(concentrationToMolar(0.123, unit), unit)).toBeCloseTo(0.123, 12);
     }
+  });
+});
+
+describe('describeUnitConversion', () => {
+  it('records the one-time factors matching the converters', () => {
+    const note = describeUnitConversion('min', 'mmol/L');
+    expect(note).toContain('min → s（×60）');
+    expect(note).toContain('mmol/L → mol/L（×0.001）');
+  });
+
+  it('states no conversion when already canonical', () => {
+    const note = describeUnitConversion('s', 'mol/L');
+    expect(note).toContain('无需换算');
+  });
+
+  it('covers hours', () => {
+    expect(describeUnitConversion('h', 'mol/L')).toContain('h → s（×3600）');
   });
 });

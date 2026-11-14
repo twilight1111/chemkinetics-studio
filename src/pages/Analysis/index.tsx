@@ -16,6 +16,7 @@ import {
 } from 'antd';
 import {
   datasetToCsv,
+  describeUnitConversion,
   getModel,
   listModels,
   parseCsv,
@@ -61,6 +62,12 @@ export default function Analysis() {
 
   const modelRes = getModel(selectedModelId);
   const model = modelRes.ok ? modelRes.value : null;
+
+  // Changing the import-unit selection never reinterprets already-loaded data;
+  // surface an explicit reminder when the selection drifts from the loaded file.
+  const unitSelectionDiffers =
+    dataset !== null &&
+    (timeUnit !== dataset.units.time || concUnit !== dataset.units.concentration);
 
   const overlay = useMemo<CurveOverlay | null>(
     () =>
@@ -181,6 +188,15 @@ export default function Analysis() {
               title="当前为模拟示例数据（synthetic=true），仅用于演示与验证，非真实实验测量。"
             />
           )}
+          {unitSelectionDiffers && (
+            <Alert
+              type="info"
+              showIcon
+              style={{ marginBottom: 12 }}
+              title="导入单位选择已更改，但不会重新解释已载入的数据"
+              description={`当前选择为 ${timeUnit} / ${concUnit}，已载入数据声明单位为 ${dataset.units.time} / ${dataset.units.concentration}（内部已统一为 s / mol/L）。单位选择仅对下一次导入生效；如需按新单位导入，请重新选择 CSV 文件。`}
+            />
+          )}
           <Descriptions
             size="small"
             column={{ xs: 1, sm: 2, lg: 3 }}
@@ -207,6 +223,16 @@ export default function Analysis() {
                 key: 'units',
                 label: '声明单位',
                 children: `${dataset.units.time} / ${dataset.units.concentration}`,
+              },
+              {
+                key: 'internalUnits',
+                label: '内部计算单位',
+                children: 's / mol/L（速率常数 s⁻¹）',
+              },
+              {
+                key: 'conversion',
+                label: '已完成换算',
+                children: describeUnitConversion(dataset.units.time, dataset.units.concentration),
               },
               ...(dataset.meta?.seed !== undefined
                 ? [
