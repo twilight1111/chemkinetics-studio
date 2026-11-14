@@ -27,6 +27,8 @@ const CODE_MESSAGES: Record<EngineErrorCode, string> = {
   FIT_NOT_IDENTIFIABLE:
     '数据对参数 k 无辨识能力（如 A₀=0、仅有初始时刻观测或目标函数在界内平坦）：数值收敛不代表参数可估计，已拒绝拟合',
   FIT_CONFIG_INVALID: '拟合配置非法：评估预算 maxEvaluations 需为 ≥67 的整数，容差需为有限正数',
+  FIT_WEIGHTS_INVALID:
+    '观测权重配置非法：σ 须由用户声明且为有限正数（不得用残差估计），WLS 需覆盖全部观测物种，自定义权重须为有限正数且不重复',
   NOT_IMPLEMENTED: '该功能尚未实现',
 };
 

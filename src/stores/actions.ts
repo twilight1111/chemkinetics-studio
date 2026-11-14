@@ -4,10 +4,12 @@ import {
   getModel,
   solveOde,
   type EngineError,
+  type SpeciesErrorModel,
+  type WeightConfig,
 } from '@/engine';
 import type { PresetDataset } from '@/presets/datasets';
 import { useDatasetStore } from './datasetStore';
-import { useModelStore } from './modelStore';
+import { DEFAULT_SIGMA, useModelStore } from './modelStore';
 import { useResultsStore } from './resultsStore';
 
 function uiError(code: EngineError['code'], message: string): EngineError {
@@ -101,10 +103,10 @@ export function runOneClickDemo(preset: PresetDataset): EngineError | null {
   return fitError ?? previewError ?? null;
 }
 
-/** Bounded single-parameter fit (P1-D). Requires a user-confirmed initial state. */
+/** Bounded least-squares fit (OLS or user-declared WLS). Requires a confirmed IC. */
 export function runFit(): void {
   const { dataset } = useDatasetStore.getState();
-  const { selectedModelId, bounds } = useModelStore.getState();
+  const { selectedModelId, bounds, weightMode, speciesSigma } = useModelStore.getState();
   const { setFitResult } = useResultsStore.getState();
 
   if (!dataset) {
@@ -119,10 +121,25 @@ export function runFit(): void {
     );
     return;
   }
+  let weights: WeightConfig | undefined;
+  if (weightMode === 'wls') {
+    const modelRes = getModel(selectedModelId);
+    if (!modelRes.ok) {
+      setFitResult(null, modelRes.error);
+      return;
+    }
+    const bySpecies: Record<string, SpeciesErrorModel> = {};
+    for (const sp of modelRes.value.species) {
+      if (!dataset.species.includes(sp)) continue;
+      bySpecies[sp] = { kind: 'absolute', sigma: speciesSigma[sp] ?? DEFAULT_SIGMA };
+    }
+    weights = { mode: 'wls', bySpecies };
+  }
   const res = fitModel(dataset, {
     modelId: selectedModelId,
     initialState: ic,
     bounds,
+    weights,
   });
   if (res.ok) setFitResult(res.value, null);
   else setFitResult(null, res.error);

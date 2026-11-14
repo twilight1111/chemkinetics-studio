@@ -34,10 +34,16 @@ interface ModelState {
   params: Record<string, number>;
   bounds: Record<string, [number, number]>;
   initialState: InitialStateDraft;
+  /** Observation weighting for fitting; OLS (unit weights) by default. */
+  weightMode: 'ols' | 'wls';
+  /** User-declared absolute measurement sigma (mol/L) per species for WLS. */
+  speciesSigma: Record<SpeciesId, number>;
   selectModel: (id: string) => void;
   setParam: (paramId: string, value: number) => void;
   setParams: (params: Record<string, number>) => void;
   setBound: (paramId: string, bound: [number, number]) => void;
+  setWeightMode: (mode: 'ols' | 'wls') => void;
+  setSpeciesSigma: (species: SpeciesId, sigma: number) => void;
   prefillFromData: (dataset: ExperimentDataset) => void;
   setInitialValue: (species: SpeciesId, value: number | null) => void;
   setT0: (t0: number | null) => void;
@@ -47,16 +53,23 @@ interface ModelState {
   getConfirmedInitialState: () => InitialState | null;
 }
 
+/** Fallback sigma (mol/L) offered in the UI when the user has not declared one. */
+export const DEFAULT_SIGMA = 0.01;
+
 export const useModelStore = create<ModelState>((set, get) => ({
   selectedModelId: 'first-order-decay',
   ...paramDefaults('first-order-decay'),
   initialState: { t0: 0, values: {}, confirmed: false },
+  weightMode: 'ols',
+  speciesSigma: {},
   selectModel: (selectedModelId) => {
     invalidateResults();
     set((s) => ({
       selectedModelId,
       ...paramDefaults(selectedModelId),
       initialState: { ...s.initialState, confirmed: false },
+      weightMode: 'ols',
+      speciesSigma: {},
     }));
   },
   setParam: (paramId, value) => {
@@ -70,6 +83,14 @@ export const useModelStore = create<ModelState>((set, get) => ({
   setBound: (paramId, bound) => {
     invalidateResults();
     set((s) => ({ bounds: { ...s.bounds, [paramId]: bound } }));
+  },
+  setWeightMode: (weightMode) => {
+    invalidateResults();
+    set({ weightMode });
+  },
+  setSpeciesSigma: (species, sigma) => {
+    invalidateResults();
+    set((s) => ({ speciesSigma: { ...s.speciesSigma, [species]: sigma } }));
   },
   prefillFromData: (dataset) => {
     invalidateResults();

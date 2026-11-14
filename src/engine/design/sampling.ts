@@ -6,6 +6,8 @@ export interface SamplingDesignConfig {
   tRange: [number, number];
   /** Number of sampling times to allocate. */
   budget: number;
+  /** Reserved optimality criterion; only 'D-optimal' is planned (phase 4). */
+  criterion?: 'D-optimal';
 }
 
 export interface SamplingDesignResult {
