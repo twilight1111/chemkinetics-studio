@@ -165,10 +165,38 @@ export default function ModelComparison() {
           {fitResult && (
             <>
               <Card size="small" title="拟合结果">
+                {fitResult.warnings.length > 0 && (
+                  <Alert
+                    type="warning"
+                    showIcon
+                    style={{ marginBottom: 12 }}
+                    title="拟合结果存在科学性问题（收敛不代表正确）"
+                    description={
+                      <ul style={{ margin: 0, paddingLeft: 18 }}>
+                        {fitResult.warnings.map((w, i) => (
+                          <li key={i}>{w}</li>
+                        ))}
+                      </ul>
+                    }
+                  />
+                )}
                 <Descriptions
                   size="small"
                   column={{ xs: 1, sm: 2, lg: 3 }}
                   items={[
+                    {
+                      key: 'ic',
+                      label: '拟合所用初始状态',
+                      children: (
+                        <Typography.Text>
+                          {`t₀=${fitResult.initialState.t0} s；` +
+                            Object.entries(fitResult.initialState.values)
+                              .map(([sp, v]) => `${sp}₀=${v}`)
+                              .join('，') +
+                            ' mol/L'}
+                        </Typography.Text>
+                      ),
+                    },
                     {
                       key: 'k',
                       label: `k（${fitResult.paramUnits.k}）`,

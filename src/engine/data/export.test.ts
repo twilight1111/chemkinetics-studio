@@ -41,6 +41,7 @@ const fitFixture: FitResult = {
   observations: { used: 2, excludedMissing: 0 },
   evaluations: 30,
   converged: true,
+  warnings: [],
 };
 
 describe('export', () => {

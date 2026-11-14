@@ -51,4 +51,10 @@ export interface FitResult {
   /** Objective evaluations actually used (coarse scan + Brent + final). */
   evaluations: number;
   converged: boolean;
+  /**
+   * Non-fatal scientific cautions (e.g. confirmed initial state grossly
+   * inconsistent with the data scale, or R² < 0). A converged fit can still
+   * carry warnings; empty when nothing is questionable.
+   */
+  warnings: string[];
 }
