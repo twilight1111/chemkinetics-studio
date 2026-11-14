@@ -31,10 +31,18 @@ export {
   fitMultiParameterLM,
   minimizeBrent,
   computeMetrics,
+  computeDiagnostics,
+  modelJacobian,
+  numericalJacobian,
+  computeFitUncertainty,
+  uncertaintyWarnings,
+  type JacobianFn,
   type BrentOptions,
   type BrentResult,
 } from './fitting';
 export { bootstrapUncertainty } from './uncertainty/bootstrap';
+export { profileLikelihood } from './uncertainty/profile';
+export { fisherInformation } from './uncertainty/fisher';
 export {
   optimizeSampling,
   type SamplingDesignConfig,

@@ -33,4 +33,10 @@ export const firstOrderDecay: KineticModel = {
     const b = b0 + a0 * -Math.expm1(-k * t);
     return [a, b];
   },
+  // dA/dk = -t*A(t), dB/dk = t*A(t); mass conservation gives dA/dk + dB/dk = 0.
+  jacobian: (t, y0, p) => {
+    const a = y0[0] * Math.exp(-p[0] * t);
+    const dA = -t * a;
+    return [[dA], [-dA]];
+  },
 };

@@ -263,7 +263,7 @@ describe('R2-01: low-concentration data remains identifiable (scale-aware flatne
 });
 
 describe('fitModel dispatch', () => {
-  it('fits first-order decay and rejects unknown / unsupported models', () => {
+  it('fits first-order decay and rejects unknown models', () => {
     const ds = makeDataset(0.1, 0, 1);
     const okRes = fitModel(ds, config());
     expect(okRes.ok).toBe(true);
@@ -271,9 +271,37 @@ describe('fitModel dispatch', () => {
     const unknown = fitModel(ds, { ...config(), modelId: 'nope' });
     expect(unknown.ok).toBe(false);
     if (!unknown.ok) expect(unknown.error.code).toBe('MODEL_UNKNOWN');
+  });
 
-    const abc = fitModel(ds, { ...config(), modelId: 'consecutive-first-order' });
-    expect(abc.ok).toBe(false);
-    if (!abc.ok) expect(abc.error.code).toBe('NOT_IMPLEMENTED');
+  it('routes consecutive-first-order to the general LM (observed species only)', () => {
+    const ds = makeDataset(0.1, 0, 1);
+    // A,B data (no C column) is fit from the observed species, like A-only
+    // data in the Brent path; dispatch must reach LM, not the old stub.
+    const abc = fitModel(ds, {
+      ...config(),
+      modelId: 'consecutive-first-order',
+      initialState: { t0: 0, values: { A: 1, B: 0, C: 0 } },
+    });
+    expect(abc.ok).toBe(true);
+    if (!abc.ok) return;
+    expect(abc.value.optimization.method).toBe('lm');
+  });
+
+  it('rejects dataset species unknown to the model', () => {
+    const ds = makeDataset(0.1, 0, 1);
+    const bad = fitModel({ ...ds, species: ['X'] }, {
+      ...config(),
+      modelId: 'consecutive-first-order',
+      initialState: { t0: 0, values: { A: 1, B: 0, C: 0 } },
+    });
+    expect(bad.ok).toBe(false);
+    if (!bad.ok) expect(bad.error.code).toBe('DATA_SPECIES_MISMATCH');
+  });
+
+  it('reserves the TRR interface as NOT_IMPLEMENTED', () => {
+    const ds = makeDataset(0.1, 0, 1);
+    const trr = fitModel(ds, { ...config(), optimizer: { method: 'trr' } });
+    expect(trr.ok).toBe(false);
+    if (!trr.ok) expect(trr.error.code).toBe('NOT_IMPLEMENTED');
   });
 });

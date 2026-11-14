@@ -14,6 +14,12 @@ describe('computeMetrics', () => {
     expect(m.p).toBe(1);
   });
 
+  it('computes MAE as the mean absolute residual', () => {
+    const m = computeMetrics(residuals, observed, 1);
+    expect(m.mae).toBeCloseTo((1 + 1 + 2 + 2) / 4, 12);
+    expect(computeMetrics([], [], 1).mae).toBe(0);
+  });
+
   it('computes AIC / AICc / BIC under the Gaussian least-squares assumption', () => {
     const m = computeMetrics(residuals, observed, 1);
     const base = 4 * Math.log(2.5);

@@ -22,6 +22,7 @@ export type EngineErrorCode =
   | 'FIT_SINGULAR_JACOBIAN'
   | 'FIT_NOT_IDENTIFIABLE'
   | 'FIT_CONFIG_INVALID'
+  | 'FIT_WEIGHTS_INVALID'
   | 'NOT_IMPLEMENTED';
 
 export interface EngineError {

@@ -28,4 +28,11 @@ export interface KineticModel {
   rhs: RhsFunction;
   /** Exact solution when available; used for validation and synthetic data. */
   analytical?: (t: number, y0: readonly number[], params: readonly number[]) => number[];
+  /**
+   * Parameter sensitivity of the exact solution, dy_i/dparam_j, evaluated at
+   * elapsed time t since the initial state (same convention as `analytical`).
+   * Rows follow species order, columns follow parameters order. When absent,
+   * the fitter falls back to central differences (see fitting/jacobian.ts).
+   */
+  jacobian?: (t: number, y0: readonly number[], params: readonly number[]) => number[][];
 }

@@ -31,6 +31,7 @@ const fitFixture: FitResult = {
   metrics: {
     sse: 1.69e-6,
     rmse: 0.0013,
+    mae: 0.00065,
     r2: 0.999,
     aic: -20,
     aicc: null,
@@ -38,10 +39,29 @@ const fitFixture: FitResult = {
     n: 2,
     p: 1,
   },
+  diagnostics: {
+    overall: { n: 2, sse: 1.69e-6, rmse: 0.0013, mae: 0.00065, r2: 0.999, mean: 0.00065, std: 0.00092, autocorrelationLag1: null },
+    bySpecies: {
+      A: { n: 2, sse: 1.69e-6, rmse: 0.0013, mae: 0.00065, r2: 0.999, mean: 0.00065, std: 0.00092, autocorrelationLag1: null },
+    },
+  },
+  uncertainty: {
+    params: { k: { standardError: 0.001, ci95: [0.098, 0.102] } },
+    conditionNumber: 1,
+    rank: 1,
+    nFree: 1,
+    identifiable: true,
+    residualVariance: 1.69e-6,
+    assumptions: 'fixture',
+  },
   observations: { used: 2, excludedMissing: 0 },
   evaluations: 30,
   converged: true,
   quality: { status: 'ok', trustworthy: true, reasons: [] },
+  weightMode: 'ols',
+  weightsUsed: [1, 1],
+  objectiveValue: 1.69e-6,
+  optimization: { method: 'brent', iterations: 30, starts: 1, termination: 'converged' },
   warnings: [],
 };
 
@@ -72,6 +92,12 @@ describe('export', () => {
     expect(json.converged).toBe(true);
     // 1.4: scientific quality travels with the result, distinct from convergence.
     expect(json.quality).toEqual({ status: 'ok', trustworthy: true, reasons: [] });
+    expect(json.weightMode).toBe('ols');
+    expect(json.weightsUsed).toEqual([1, 1]);
+    expect(json.objectiveValue).toBe(1.69e-6);
+    expect(json.uncertainty.params.k.standardError).toBe(0.001);
+    expect(json.uncertainty.identifiable).toBe(true);
+    expect(json.optimization.termination).toBe('converged');
   });
 
   it('fitResidualsToCsv has a header and one row per residual', () => {

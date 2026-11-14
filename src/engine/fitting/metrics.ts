@@ -12,11 +12,16 @@ export function computeMetrics(
 ): FitMetrics {
   const n = residuals.length;
   if (n === 0) {
-    return { sse: 0, rmse: 0, r2: null, aic: NaN, aicc: null, bic: NaN, n: 0, p };
+    return { sse: 0, rmse: 0, mae: 0, r2: null, aic: NaN, aicc: null, bic: NaN, n: 0, p };
   }
   let sse = 0;
-  for (const r of residuals) sse += r * r;
+  let absSum = 0;
+  for (const r of residuals) {
+    sse += r * r;
+    absSum += Math.abs(r);
+  }
   const rmse = Math.sqrt(sse / n);
+  const mae = absSum / n;
 
   const mean = observed.reduce((s, y) => s + y, 0) / n;
   let sst = 0;
@@ -28,5 +33,5 @@ export function computeMetrics(
   const aicc = n - p - 1 > 0 ? aic + (2 * p * (p + 1)) / (n - p - 1) : null;
   const bic = logTerm + p * Math.log(n);
 
-  return { sse, rmse, r2, aic, aicc, bic, n, p };
+  return { sse, rmse, mae, r2, aic, aicc, bic, n, p };
 }
