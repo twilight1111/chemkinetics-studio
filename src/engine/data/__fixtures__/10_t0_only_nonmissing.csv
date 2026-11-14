@@ -1,0 +1,7 @@
+# name=10_t0_only_nonmissing
+# time_unit=s
+# concentration_unit=mol/L
+time,A,B
+0,1,0
+10,,
+20,,

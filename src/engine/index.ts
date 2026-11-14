@@ -18,6 +18,7 @@ export {
   secondsToTime,
   concentrationToMolar,
   molarToConcentration,
+  describeUnitConversion,
 } from './data/units';
 export { validateDataset, validateInitialState, checkObservationsForModel } from './data/validate';
 export { parseCsv, type CsvImportOptions } from './data/csv';

@@ -64,6 +64,8 @@ describe('export', () => {
     expect(json.initialState.values.A).toBe(1);
     expect(json.boundsUsed.k).toEqual([1e-6, 1e3]);
     expect(json.dataset.synthetic).toBe(true);
+    // C.5: the original declared units are recorded alongside canonical params.
+    expect(json.dataset.units).toEqual({ time: 's', concentration: 'mol/L' });
     expect(json.observations.used).toBe(2);
     expect(json.residuals.length).toBe(2);
     expect(json.converged).toBe(true);
@@ -71,6 +73,9 @@ describe('export', () => {
 
   it('fitResidualsToCsv has a header and one row per residual', () => {
     const csv = fitResidualsToCsv(fitFixture);
+    // C.4: residual export is labelled in canonical internal units.
+    expect(csv).toContain('# time_unit=s');
+    expect(csv).toContain('# concentration_unit=mol/L');
     const lines = csv
       .trim()
       .split('\n')

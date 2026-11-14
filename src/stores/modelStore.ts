@@ -72,7 +72,10 @@ export const useModelStore = create<ModelState>((set) => ({
     const first = dataset.points[0];
     const values: Record<SpeciesId, number> = {};
     for (const sp of dataset.species) {
-      values[sp] = first?.concentrations[sp] ?? 0;
+      const v = first?.concentrations[sp];
+      // A species missing at t0 is left absent (never zero-filled): the user must
+      // explicitly provide its initial concentration before confirmation passes.
+      if (v !== undefined) values[sp] = v;
     }
     set({ initialState: { t0: first?.t ?? 0, values, confirmed: false } });
   },
