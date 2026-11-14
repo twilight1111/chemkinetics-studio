@@ -44,6 +44,7 @@ export function fitResultToJson(result: FitResult, dataset: ExperimentDataset): 
       observations: result.observations,
       evaluations: result.evaluations,
       converged: result.converged,
+      warnings: result.warnings,
       residuals: result.residuals,
     },
     null,
@@ -52,7 +53,24 @@ export function fitResultToJson(result: FitResult, dataset: ExperimentDataset): 
 }
 
 export function fitResidualsToCsv(result: FitResult): string {
-  const metaLines = ['# time_unit=s', '# concentration_unit=mol/L', `# model=${result.modelId}`];
+  // Provenance: the predictions honour the confirmed initial state (independent
+  // of the data by design), so the export records the IC, fitted parameter and
+  // metrics that produced every row. This makes the file self-auditable instead
+  // of leaving the reader to guess which initial state was used.
+  const metaLines = [
+    '# time_unit=s',
+    '# concentration_unit=mol/L',
+    `# model=${result.modelId}`,
+    `# initial_t0=${result.initialState.t0}`,
+    ...Object.entries(result.initialState.values).map(([sp, v]) => `# initial_${sp}=${v}`),
+    ...Object.entries(result.params).map(([p, v]) => `# param_${p}=${v}`),
+    `# converged=${result.converged}`,
+    `# sse=${result.metrics.sse}`,
+    `# rmse=${result.metrics.rmse}`,
+    `# r2=${result.metrics.r2}`,
+    `# n=${result.metrics.n}`,
+    ...result.warnings.map((w, i) => `# warning_${i}=${w}`),
+  ];
   const header = 't,species,observed,predicted,residual';
   const rows = result.residuals.map((r) =>
     [r.t, r.species, r.observed, r.predicted, r.residual].join(','),

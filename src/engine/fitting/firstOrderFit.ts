@@ -11,6 +11,8 @@ const COARSE_POINTS = 64;
 /** 64 coarse scans + 1 Brent seed evaluation + 1 final evaluation + >= 1 iteration. */
 const MIN_EVALUATIONS = COARSE_POINTS + 3;
 const DEFAULT_MAX_EVALUATIONS = 266;
+/** Confirmed IC vs observed concentration scale ratio that warrants a caution. */
+const IC_SCALE_MISMATCH_FACTOR = 1e3;
 
 /**
  * Single free parameter k of A -> B, bounded, equal-weight least squares on all
@@ -40,16 +42,18 @@ export function fitFirstOrderDecay(
   }
 
   const times = dataset.points.map((pt) => pt.t);
-  const speciesIndex = new Map(model.species.map((sp, j) => [sp, j]));
-  const observedSpecies = model.species.filter((sp) => dataset.species.includes(sp));
-  const observations: { t: number; species: string; observed: number; row: number }[] = [];
+  // Each observation carries the verified column index into model.species (the
+  // same order as y0 and the solver output). Species are matched by name, never
+  // by an unverified array position or a positional fallback.
+  const observations: { t: number; species: string; observed: number; row: number; col: number }[] = [];
   let excludedMissing = 0;
   dataset.points.forEach((pt, i) => {
-    for (const sp of observedSpecies) {
+    model.species.forEach((sp, j) => {
+      if (!dataset.species.includes(sp)) return;
       const v = pt.concentrations[sp];
       if (v === undefined) excludedMissing++;
-      else observations.push({ t: pt.t, species: sp, observed: v, row: i });
-    }
+      else observations.push({ t: pt.t, species: sp, observed: v, row: i, col: j });
+    });
   });
   if (observations.length === 0) {
     return err('FIT_NO_VALID_OBSERVATIONS', 'No non-missing observations for model species', {
@@ -109,7 +113,7 @@ export function fitFirstOrderDecay(
     if (!y) return Number.POSITIVE_INFINITY;
     let sse = 0;
     for (const ob of observations) {
-      const pred = y[ob.row][speciesIndex.get(ob.species) ?? 0];
+      const pred = y[ob.row][ob.col];
       sse += (ob.observed - pred) ** 2;
     }
     return sse;
@@ -161,7 +165,7 @@ export function fitFirstOrderDecay(
     return err('FIT_NOT_CONVERGED', 'Final solve at the fitted parameter failed', { k: kBest });
   }
   const residuals: ResidualPoint[] = observations.map((ob) => {
-    const predicted = yObs[ob.row][speciesIndex.get(ob.species) ?? 0];
+    const predicted = yObs[ob.row][ob.col];
     return {
       t: ob.t,
       species: ob.species,
@@ -189,6 +193,33 @@ export function fitFirstOrderDecay(
     1,
   );
 
+  // A converged fit can still be scientifically wrong: the predictions honour
+  // the user-confirmed IC (by design independent of the data), so an IC that is
+  // orders of magnitude off the data, or a fit worse than the mean, is surfaced
+  // as a caution rather than hidden behind a green "converged" badge.
+  const warnings: string[] = [];
+  for (const sp of model.species) {
+    if (!dataset.species.includes(sp)) continue;
+    const icVal = ic.values[sp];
+    let obsMax = 0;
+    for (const ob of observations) {
+      if (ob.species === sp) obsMax = Math.max(obsMax, ob.observed);
+    }
+    if (icVal > 0 && obsMax > 0) {
+      const ratio = Math.max(icVal / obsMax, obsMax / icVal);
+      if (ratio >= IC_SCALE_MISMATCH_FACTOR) {
+        warnings.push(
+          `初始状态 ${sp}₀=${icVal} mol/L 与观测尺度（最大 ${obsMax} mol/L）相差约 ${ratio.toExponential(1)} 倍。预测在 t₀ 等于已确认初始状态而非数据首行，请核对初始状态是否与本数据一致。`,
+        );
+      }
+    }
+  }
+  if (metrics.r2 !== null && metrics.r2 < 0) {
+    warnings.push(
+      `R²=${metrics.r2.toFixed(4)} < 0：拟合预测比观测均值还差，通常意味着初始状态或模型与数据不匹配。`,
+    );
+  }
+
   return ok({
     modelId: model.id,
     params: { [spec.id]: kBest },
@@ -201,5 +232,6 @@ export function fitFirstOrderDecay(
     observations: { used: observations.length, excludedMissing },
     evaluations,
     converged: brent.converged,
+    warnings,
   });
 }
