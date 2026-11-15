@@ -1,0 +1,46 @@
+export type EngineErrorCode =
+  | 'DATA_EMPTY'
+  | 'DATA_INVALID'
+  | 'DATA_MISSING_TIME_COLUMN'
+  | 'DATA_DUPLICATE_TIME'
+  | 'DATA_NEGATIVE_TIME'
+  | 'DATA_NO_SPECIES'
+  | 'DATA_NEGATIVE_CONCENTRATION'
+  | 'DATA_SPECIES_MISMATCH'
+  | 'DATA_TIME_BEFORE_T0'
+  | 'DATA_UNIT_CONFLICT'
+  | 'INITIAL_STATE_INVALID'
+  | 'MODEL_UNKNOWN'
+  | 'PARAM_COUNT_MISMATCH'
+  | 'PARAM_OUT_OF_BOUNDS'
+  | 'SOLVER_INVALID_OPTIONS'
+  | 'SOLVER_MAX_STEPS'
+  | 'SOLVER_DIVERGED'
+  | 'FIT_BOUNDS_INVALID'
+  | 'FIT_NO_VALID_OBSERVATIONS'
+  | 'FIT_NOT_CONVERGED'
+  | 'FIT_SINGULAR_JACOBIAN'
+  | 'FIT_NOT_IDENTIFIABLE'
+  | 'FIT_CONFIG_INVALID'
+  | 'FIT_WEIGHTS_INVALID'
+  | 'NOT_IMPLEMENTED';
+
+export interface EngineError {
+  code: EngineErrorCode;
+  message: string;
+  details?: Record<string, unknown>;
+}
+
+export type EngineResult<T> = { ok: true; value: T } | { ok: false; error: EngineError };
+
+export function ok<T>(value: T): EngineResult<T> {
+  return { ok: true, value };
+}
+
+export function err<T = never>(
+  code: EngineErrorCode,
+  message: string,
+  details?: Record<string, unknown>,
+): EngineResult<T> {
+  return { ok: false, error: { code, message, details } };
+}
