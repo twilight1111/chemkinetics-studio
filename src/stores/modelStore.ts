@@ -13,15 +13,17 @@ export interface InitialStateDraft {
 
 function paramDefaults(modelId: string) {
   const params: Record<string, number> = {};
+  const fitInitialParams: Record<string, number> = {};
   const bounds: Record<string, [number, number]> = {};
   const res = getModel(modelId);
   if (res.ok) {
     for (const p of res.value.parameters) {
       params[p.id] = p.initial;
+      fitInitialParams[p.id] = p.initial;
       bounds[p.id] = [p.lower, p.upper];
     }
   }
-  return { params, bounds };
+  return { params, fitInitialParams, bounds };
 }
 
 /** Any change to model/params/bounds/IC invalidates previously computed curves and fits. */
@@ -33,6 +35,8 @@ interface ModelState {
   selectedModelId: string;
   params: Record<string, number>;
   bounds: Record<string, [number, number]>;
+  /** Independent starting guesses for the fit optimizer; NOT the preview params. */
+  fitInitialParams: Record<string, number>;
   initialState: InitialStateDraft;
   /** Observation weighting for fitting; OLS (unit weights) by default. */
   weightMode: 'ols' | 'wls';
@@ -42,6 +46,7 @@ interface ModelState {
   setParam: (paramId: string, value: number) => void;
   setParams: (params: Record<string, number>) => void;
   setBound: (paramId: string, bound: [number, number]) => void;
+  setFitInitialParam: (paramId: string, value: number) => void;
   setWeightMode: (mode: 'ols' | 'wls') => void;
   setSpeciesSigma: (species: SpeciesId, sigma: number) => void;
   prefillFromData: (dataset: ExperimentDataset) => void;
@@ -83,6 +88,10 @@ export const useModelStore = create<ModelState>((set, get) => ({
   setBound: (paramId, bound) => {
     invalidateResults();
     set((s) => ({ bounds: { ...s.bounds, [paramId]: bound } }));
+  },
+  setFitInitialParam: (paramId, value) => {
+    invalidateResults();
+    set((s) => ({ fitInitialParams: { ...s.fitInitialParams, [paramId]: value } }));
   },
   setWeightMode: (weightMode) => {
     invalidateResults();

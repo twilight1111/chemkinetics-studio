@@ -106,7 +106,7 @@ export function runOneClickDemo(preset: PresetDataset): EngineError | null {
 /** Bounded least-squares fit (OLS or user-declared WLS). Requires a confirmed IC. */
 export function runFit(): void {
   const { dataset } = useDatasetStore.getState();
-  const { selectedModelId, bounds, weightMode, speciesSigma } = useModelStore.getState();
+  const { selectedModelId, bounds, fitInitialParams, weightMode, speciesSigma } = useModelStore.getState();
   const { setFitResult } = useResultsStore.getState();
 
   if (!dataset) {
@@ -140,6 +140,7 @@ export function runFit(): void {
     initialState: ic,
     bounds,
     weights,
+    optimizer: { initialParams: fitInitialParams },
   });
   if (res.ok) setFitResult(res.value, null);
   else setFitResult(null, res.error);

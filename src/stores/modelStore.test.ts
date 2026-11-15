@@ -217,3 +217,30 @@ describe('P1-1.3: illegal-input rules are identical regardless of dataset specie
     expect(useResultsStore.getState().fitError?.code).toBe('INITIAL_STATE_INVALID');
   });
 });
+
+describe('四: fitInitialParams are independent fit guesses, reset on model switch', () => {
+  it('defaults to spec.initial and never cross-contaminates the preview params', () => {
+    useModelStore.getState().selectModel('consecutive-first-order');
+    expect(useModelStore.getState().fitInitialParams).toEqual({ k1: 0.1, k2: 0.05 });
+    expect(useModelStore.getState().params).toEqual({ k1: 0.1, k2: 0.05 });
+
+    // Editing the preview param must not move the fit guess.
+    useModelStore.getState().setParam('k1', 0.5);
+    expect(useModelStore.getState().params.k1).toBe(0.5);
+    expect(useModelStore.getState().fitInitialParams.k1).toBe(0.1);
+
+    // Editing the fit guess must not move the preview param.
+    useModelStore.getState().setFitInitialParam('k2', 0.03);
+    expect(useModelStore.getState().fitInitialParams.k2).toBe(0.03);
+    expect(useModelStore.getState().params.k2).toBe(0.05);
+  });
+
+  it('resets fit guesses to the new model spec on selectModel', () => {
+    useModelStore.getState().selectModel('consecutive-first-order');
+    useModelStore.getState().setFitInitialParam('k1', 0.08);
+    expect(useModelStore.getState().fitInitialParams.k1).toBe(0.08);
+
+    useModelStore.getState().selectModel('first-order-decay');
+    expect(useModelStore.getState().fitInitialParams).toEqual({ k: 0.1 });
+  });
+});

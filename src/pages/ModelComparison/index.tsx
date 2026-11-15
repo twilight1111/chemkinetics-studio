@@ -76,6 +76,8 @@ export default function ModelComparison() {
   const selectedModelId = useModelStore((s) => s.selectedModelId);
   const bounds = useModelStore((s) => s.bounds);
   const setBound = useModelStore((s) => s.setBound);
+  const fitInitialParams = useModelStore((s) => s.fitInitialParams);
+  const setFitInitialParam = useModelStore((s) => s.setFitInitialParam);
   const weightMode = useModelStore((s) => s.weightMode);
   const setWeightMode = useModelStore((s) => s.setWeightMode);
   const speciesSigma = useModelStore((s) => s.speciesSigma);
@@ -248,6 +250,14 @@ export default function ModelComparison() {
                         value={hi}
                         onChange={(v) => v !== null && setBound(p.id, [lo, v])}
                       />
+                      <Typography.Text>初值猜测</Typography.Text>
+                      <InputNumber
+                        value={fitInitialParams[p.id] ?? p.initial}
+                        min={lo}
+                        max={hi}
+                        step={0.01}
+                        onChange={(v) => v !== null && setFitInitialParam(p.id, v)}
+                      />
                       <Typography.Text type="secondary">
                         单位 {p.unit}（默认 [{p.lower}, {p.upper}]）
                       </Typography.Text>
@@ -255,6 +265,11 @@ export default function ModelComparison() {
                   );
                 })}
               </Space>
+              <Typography.Text type="secondary">
+                「初值猜测」是拟合优化器的起点（多参数 LM 的首个种子起点），与数据分析页仅用于曲线预览的
+                参数相互独立。A → B 默认 Brent 全局括号搜索，不使用初值猜测。猜测须落在上下界内，
+                否则引擎显式报错（PARAM_OUT_OF_BOUNDS）。
+              </Typography.Text>
               <Space wrap>
                 <Typography.Text>加权模式</Typography.Text>
                 <Radio.Group
