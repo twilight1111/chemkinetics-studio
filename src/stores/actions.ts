@@ -3,9 +3,7 @@ import {
   fitModel,
   getModel,
   solveOde,
-  validateInitialState,
   type EngineError,
-  type InitialState,
 } from '@/engine';
 import type { PresetDataset } from '@/presets/datasets';
 import { useDatasetStore } from './datasetStore';
@@ -19,17 +17,18 @@ function uiError(code: EngineError['code'], message: string): EngineError {
 /** Numerical preview curve from the user-confirmed initial state and current parameters. */
 export function runPreview(): void {
   const { dataset } = useDatasetStore.getState();
-  const { selectedModelId, initialState, params, bounds } = useModelStore.getState();
+  const { selectedModelId, params, bounds } = useModelStore.getState();
   const { setPreview } = useResultsStore.getState();
 
   if (!dataset) {
     setPreview(null, uiError('DATA_EMPTY', '请先导入 CSV 或选择示例数据'));
     return;
   }
-  if (!initialState.confirmed) {
+  const ic = useModelStore.getState().getConfirmedInitialState();
+  if (!ic) {
     setPreview(
       null,
-      uiError('INITIAL_STATE_INVALID', '请先在初始状态面板显式确认 t₀ 与各物种初始浓度'),
+      uiError('INITIAL_STATE_INVALID', '请先在初始状态面板显式确认 t₀ 与各物种初始浓度（须为有限非负数值）'),
     );
     return;
   }
@@ -39,12 +38,6 @@ export function runPreview(): void {
     return;
   }
   const model = modelRes.value;
-  const ic: InitialState = { t0: initialState.t0, values: initialState.values };
-  const icRes = validateInitialState(model, ic);
-  if (!icRes.ok) {
-    setPreview(null, icRes.error);
-    return;
-  }
   const obsRes = checkObservationsForModel(dataset, model, ic);
   if (!obsRes.ok) {
     setPreview(null, obsRes.error);
@@ -111,23 +104,24 @@ export function runOneClickDemo(preset: PresetDataset): EngineError | null {
 /** Bounded single-parameter fit (P1-D). Requires a user-confirmed initial state. */
 export function runFit(): void {
   const { dataset } = useDatasetStore.getState();
-  const { selectedModelId, initialState, bounds } = useModelStore.getState();
+  const { selectedModelId, bounds } = useModelStore.getState();
   const { setFitResult } = useResultsStore.getState();
 
   if (!dataset) {
     setFitResult(null, uiError('DATA_EMPTY', '请先导入 CSV 或选择示例数据'));
     return;
   }
-  if (!initialState.confirmed) {
+  const ic = useModelStore.getState().getConfirmedInitialState();
+  if (!ic) {
     setFitResult(
       null,
-      uiError('INITIAL_STATE_INVALID', '请先在初始状态面板显式确认 t₀ 与各物种初始浓度'),
+      uiError('INITIAL_STATE_INVALID', '请先在初始状态面板显式确认 t₀ 与各物种初始浓度（须为有限非负数值）'),
     );
     return;
   }
   const res = fitModel(dataset, {
     modelId: selectedModelId,
-    initialState: { t0: initialState.t0, values: initialState.values },
+    initialState: ic,
     bounds,
   });
   if (res.ok) setFitResult(res.value, null);

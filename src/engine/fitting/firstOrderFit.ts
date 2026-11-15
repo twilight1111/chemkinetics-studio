@@ -3,7 +3,7 @@ import { solveOde } from '../solver';
 import { checkObservationsForModel, validateInitialState } from '../data/validate';
 import { err, ok, type EngineResult } from '../types/errors';
 import type { ExperimentDataset } from '../types/data';
-import type { FitConfig, FitResult, ResidualPoint } from '../types/fitting';
+import type { FitConfig, FitQuality, FitQualityStatus, FitResult, ResidualPoint } from '../types/fitting';
 import { minimizeBrent } from './brent';
 import { computeMetrics } from './metrics';
 
@@ -220,6 +220,35 @@ export function fitFirstOrderDecay(
     );
   }
 
+  // Scientific quality is assessed independently of optimizer convergence.
+  // Every criterion is RELATIVE (R², finite metrics, IC-vs-data scale cautions):
+  // there is no absolute concentration cap, so legitimate dilute or
+  // high-concentration experiments are never penalised for their scale alone.
+  const qualityReasons: string[] = [];
+  let qualityStatus: FitQualityStatus = 'ok';
+  if (!Number.isFinite(metrics.sse) || !Number.isFinite(metrics.rmse)) {
+    qualityStatus = 'invalid';
+    qualityReasons.push('误差指标非有限（SSE/RMSE 为 NaN 或 Infinity），结果不可信。');
+  }
+  if (metrics.r2 !== null && metrics.r2 < 0) {
+    qualityStatus = 'invalid';
+    qualityReasons.push(
+      `R²=${metrics.r2.toExponential(3)} < 0：预测比观测均值还差，未通过科学有效性检查（即使优化器收敛）。`,
+    );
+  }
+  // Serious cautions that do not outright invalidate (e.g. a confirmed IC far
+  // off the data scale). A large IC/data ratio can be legitimate for late-time
+  // data, so it is a caution rather than an automatic failure.
+  if (qualityStatus !== 'invalid' && warnings.length > 0) {
+    qualityStatus = 'suspect';
+    qualityReasons.push(...warnings);
+  }
+  const quality: FitQuality = {
+    status: qualityStatus,
+    trustworthy: brent.converged && qualityStatus === 'ok',
+    reasons: qualityReasons,
+  };
+
   return ok({
     modelId: model.id,
     params: { [spec.id]: kBest },
@@ -232,6 +261,7 @@ export function fitFirstOrderDecay(
     observations: { used: observations.length, excludedMissing },
     evaluations,
     converged: brent.converged,
+    quality,
     warnings,
   });
 }

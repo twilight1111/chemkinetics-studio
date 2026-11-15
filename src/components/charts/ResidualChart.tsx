@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import type { EChartsOption, SeriesOption } from 'echarts';
 import { useECharts } from '@/hooks/useECharts';
 import type { ResidualPoint } from '@/engine';
+import { residualAxisBound } from './residualAxis';
 
 interface Props {
   residuals: ResidualPoint[];
@@ -22,6 +23,7 @@ export default function ResidualChart({ residuals, height = 280 }: Props) {
     }));
     const tMin = residuals.length ? Math.min(...residuals.map((r) => r.t)) : 0;
     const tMax = residuals.length ? Math.max(...residuals.map((r) => r.t)) : 1;
+    const axisBound = residualAxisBound(residuals.map((r) => r.residual));
     series.push({
       name: '零线',
       type: 'line',
@@ -38,7 +40,7 @@ export default function ResidualChart({ residuals, height = 280 }: Props) {
       legend: { top: 0 },
       grid: { left: 16, right: 24, top: 36, bottom: 32, containLabel: true },
       xAxis: { type: 'value', name: '时间 t (s)', nameLocation: 'middle', nameGap: 26 },
-      yAxis: { type: 'value', name: '残差 (mol/L)' },
+      yAxis: { type: 'value', name: '残差 (mol/L)', ...(axisBound ?? {}) },
       series,
     };
   }, [residuals]);
