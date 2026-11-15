@@ -277,11 +277,20 @@ export function fitMultiParameterLM(
   if (startSens === null) {
     return err('FIT_NOT_CONVERGED', 'Sensitivity evaluation failed at the initial parameters');
   }
+  // Objective scale (weighted squared concentration) for the flatness backstop,
+  // mirroring the scalar Brent path. It is never floored at an absolute constant:
+  // a dilute but identifiable experiment has a tiny objective that an absolute
+  // threshold would wrongly call flat.
   const obsScale = observations.reduce(
     (m, ob, i) => Math.max(m, obsWeights[i].weight * ob.observed * ob.observed),
     0,
   );
-  const sensFloor = 1e-12 * Math.max(1, obsScale);
+  // Sensitivity floor on the concentration scale. For logScale parameters the
+  // prediction sensitivity dC/dlog(k) is O(C), so it must be compared against the
+  // data's concentration magnitude — not against weighted squared concentration
+  // (different units) and not against an absolute 1 (breaks dilute data).
+  const concScale = observations.reduce((m, ob) => Math.max(m, Math.abs(ob.observed)), 0);
+  const sensFloor = 1e-12 * concScale;
   for (let k = 0; k < nFree; k++) {
     let colMax = 0;
     for (const row of startSens) colMax = Math.max(colMax, Math.abs(row[k]));
@@ -297,7 +306,7 @@ export function fitMultiParameterLM(
   // Flat-objective backstop (all observations at t0, degenerate data).
   const fStart = objectiveAt(startZ).f;
   const probe = objectiveAt(clampZ(startZ.map((v, k) => v + 0.1 * (zHi[k] - zLo[k])))).f;
-  if (Number.isFinite(fStart) && Number.isFinite(probe) && Math.abs(probe - fStart) <= 1e-12 * Math.max(1, obsScale)) {
+  if (Number.isFinite(fStart) && Number.isFinite(probe) && Math.abs(probe - fStart) <= 1e-12 * obsScale) {
     return err(
       'FIT_NOT_IDENTIFIABLE',
       'Objective is flat near the initial parameters relative to the observation scale: the data carry no information about the free parameters',
@@ -364,7 +373,12 @@ export function fitMultiParameterLM(
           continue;
         }
         if (trial.f < f) {
-          const relChange = (f - trial.f) / Math.max(1, f);
+          // Scale-normalized relative objective change: normalize by the data's
+          // objective scale (obsScale), not an absolute 1, so the convergence
+          // test means the same thing at every concentration. f > 0 here (the
+          // branch requires trial.f < f and trial.f >= 0), so no division by zero;
+          // obsScale floors the denominator to avoid over-iterating at f -> 0.
+          const relChange = (f - trial.f) / Math.max(obsScale, f);
           const stepNorm = Math.max(...delta.map((d, k) => Math.abs(d) / (1 + Math.abs(z[k]))));
           z = zTrial;
           f = trial.f;
