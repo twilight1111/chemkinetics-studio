@@ -15,7 +15,7 @@ import {
 } from 'antd';
 import type { TableProps } from 'antd';
 import { Link } from 'react-router-dom';
-import { fitResidualsToCsv, fitResultToJson, getModel, type ResidualPoint } from '@/engine';
+import { fitResidualsToCsv, fitResultToJson, getModel, type FitQualityStatus, type ResidualPoint } from '@/engine';
 import ConcentrationChart, { type CurveOverlay } from '@/components/charts/ConcentrationChart';
 import ResidualChart from '@/components/charts/ResidualChart';
 import InitialStatePanel from '@/components/InitialStatePanel';
@@ -32,6 +32,12 @@ function fmt(v: number | null | undefined, digits = 4): string {
   if (!Number.isFinite(v)) return String(v);
   return v.toPrecision(digits);
 }
+
+const QUALITY_LABEL: Record<FitQualityStatus, { color: string; text: string }> = {
+  ok: { color: 'green', text: '科学有效' },
+  suspect: { color: 'orange', text: '存疑（严重警告）' },
+  invalid: { color: 'red', text: '科学检查未通过' },
+};
 
 export default function ModelComparison() {
   const dataset = useDatasetStore((s) => s.dataset);
@@ -165,6 +171,21 @@ export default function ModelComparison() {
           {fitResult && (
             <>
               <Card size="small" title="拟合结果">
+                {fitResult.quality.status === 'invalid' && (
+                  <Alert
+                    type="error"
+                    showIcon
+                    style={{ marginBottom: 12 }}
+                    title="科学有效性检查未通过：即使优化器收敛，该结果也不是可信估计"
+                    description={
+                      <ul style={{ margin: 0, paddingLeft: 18 }}>
+                        {fitResult.quality.reasons.map((r, i) => (
+                          <li key={i}>{r}</li>
+                        ))}
+                      </ul>
+                    }
+                  />
+                )}
                 {fitResult.warnings.length > 0 && (
                   <Alert
                     type="warning"
@@ -206,11 +227,29 @@ export default function ModelComparison() {
                     },
                     {
                       key: 'converged',
-                      label: '收敛状态',
+                      label: '优化器收敛',
                       children: fitResult.converged ? (
                         <Tag color="green">已收敛</Tag>
                       ) : (
                         <Tag color="red">未收敛（结果仅供参考）</Tag>
+                      ),
+                    },
+                    {
+                      key: 'quality',
+                      label: '科学质量',
+                      children: (
+                        <Tag color={QUALITY_LABEL[fitResult.quality.status].color}>
+                          {QUALITY_LABEL[fitResult.quality.status].text}
+                        </Tag>
+                      ),
+                    },
+                    {
+                      key: 'trustworthy',
+                      label: '可信估计',
+                      children: fitResult.quality.trustworthy ? (
+                        <Tag color="green">是</Tag>
+                      ) : (
+                        <Tag color="red">否（不可作为可信估计）</Tag>
                       ),
                     },
                     { key: 'rmse', label: 'RMSE (mol/L)', children: fmt(fitResult.metrics.rmse) },

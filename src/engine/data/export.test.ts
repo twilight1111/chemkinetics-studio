@@ -41,6 +41,7 @@ const fitFixture: FitResult = {
   observations: { used: 2, excludedMissing: 0 },
   evaluations: 30,
   converged: true,
+  quality: { status: 'ok', trustworthy: true, reasons: [] },
   warnings: [],
 };
 
@@ -69,6 +70,8 @@ describe('export', () => {
     expect(json.observations.used).toBe(2);
     expect(json.residuals.length).toBe(2);
     expect(json.converged).toBe(true);
+    // 1.4: scientific quality travels with the result, distinct from convergence.
+    expect(json.quality).toEqual({ status: 'ok', trustworthy: true, reasons: [] });
   });
 
   it('fitResidualsToCsv has a header and one row per residual', () => {
@@ -76,6 +79,9 @@ describe('export', () => {
     // C.4: residual export is labelled in canonical internal units.
     expect(csv).toContain('# time_unit=s');
     expect(csv).toContain('# concentration_unit=mol/L');
+    // 1.4: the quality verdict is recorded alongside convergence.
+    expect(csv).toContain('# quality_status=ok');
+    expect(csv).toContain('# quality_trustworthy=true');
     const lines = csv
       .trim()
       .split('\n')

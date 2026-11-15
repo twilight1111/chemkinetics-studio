@@ -37,6 +37,25 @@ export interface FitMetrics {
   p: number;
 }
 
+/**
+ * Scientific validity of a fit, strictly separate from optimizer convergence.
+ * - 'ok': no scientific concern; a converged 'ok' fit is a trustworthy estimate.
+ * - 'suspect': carries serious cautions (e.g. confirmed IC far off the data
+ *   scale); not automatically trustworthy even if the optimizer converged.
+ * - 'invalid': scientific check failed (predictions worse than the observation
+ *   mean, or non-finite error metrics); NOT a trustworthy estimate even if the
+ *   optimizer converged.
+ */
+export type FitQualityStatus = 'ok' | 'suspect' | 'invalid';
+
+export interface FitQuality {
+  status: FitQualityStatus;
+  /** True only when the optimizer converged AND status === 'ok'. */
+  trustworthy: boolean;
+  /** Concrete scientific reasons behind a non-'ok' status; empty when 'ok'. */
+  reasons: string[];
+}
+
 export interface FitResult {
   modelId: string;
   params: Record<string, number>;
@@ -50,7 +69,10 @@ export interface FitResult {
   observations: { used: number; excludedMissing: number };
   /** Objective evaluations actually used (coarse scan + Brent + final). */
   evaluations: number;
+  /** Optimizer convergence only — NOT a statement of scientific validity. */
   converged: boolean;
+  /** Scientific validity, strictly separate from `converged` (convergence ≠ quality). */
+  quality: FitQuality;
   /**
    * Non-fatal scientific cautions (e.g. confirmed initial state grossly
    * inconsistent with the data scale, or R² < 0). A converged fit can still

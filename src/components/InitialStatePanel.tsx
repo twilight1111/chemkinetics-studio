@@ -1,8 +1,9 @@
+import { useMemo } from 'react';
 import { Alert, Button, Card, InputNumber, Space, Tag, Typography, message } from 'antd';
-import { validateInitialState, type KineticModel } from '@/engine';
+import { type KineticModel } from '@/engine';
+import { validateInitialStateDraft } from '@/lib/initialStateDraft';
 import { useModelStore } from '@/stores/modelStore';
 import { useDatasetStore } from '@/stores/datasetStore';
-import { describeError } from '@/lib/errorMessages';
 
 interface Props {
   model: KineticModel;
@@ -17,13 +18,16 @@ export default function InitialStatePanel({ model }: Props) {
   const dataset = useDatasetStore((s) => s.dataset);
   const [messageApi, contextHolder] = message.useMessage();
 
+  // Unified validation: identical finite/non-negative rules for t0 and every
+  // species, independent of whether the dataset contains that species' column.
+  const validation = useMemo(
+    () => validateInitialStateDraft(model, initialState),
+    [model, initialState],
+  );
+
   const handleConfirm = () => {
-    const res = validateInitialState(model, {
-      t0: initialState.t0,
-      values: initialState.values,
-    });
-    if (!res.ok) {
-      messageApi.error(describeError(res.error));
+    if (!validation.valid) {
+      messageApi.error('初始状态存在非法输入（空值、负数或非有限数值），请修正后再确认');
       return;
     }
     confirmInitialState();
@@ -43,26 +47,38 @@ export default function InitialStatePanel({ model }: Props) {
         type="info"
         showIcon
         style={{ marginBottom: 12 }}
-        title="初始条件必须由用户显式指定并确认；系统不会自动把第一条观测当作 t=0 的精确初始值。"
+        title="初始条件必须由用户显式指定并确认；系统不会自动把第一条观测当作 t=0 的精确初始值，也不会把负数或空值自动改为 0。"
       />
       <Space orientation="vertical" style={{ width: '100%' }}>
-        <Space wrap>
-          <Typography.Text>t₀ (s)</Typography.Text>
-          <InputNumber
-            value={initialState.t0}
-            min={0}
-            step={0.1}
-            onChange={(v) => setT0(v ?? 0)}
-          />
+        <Space wrap align="start">
+          <Space orientation="vertical" size={2}>
+            <Typography.Text>t₀ (s)</Typography.Text>
+            <InputNumber
+              value={initialState.t0}
+              step={0.1}
+              status={validation.errors.t0 ? 'error' : undefined}
+              onChange={(v) => setT0(v)}
+            />
+            {validation.errors.t0 && (
+              <Typography.Text type="danger" style={{ fontSize: 12 }}>
+                {validation.errors.t0}
+              </Typography.Text>
+            )}
+          </Space>
           {model.species.map((sp) => (
-            <Space key={sp} size={4}>
+            <Space key={sp} orientation="vertical" size={2}>
               <Typography.Text>{sp}₀ (mol/L)</Typography.Text>
               <InputNumber
                 value={initialState.values[sp]}
-                min={0}
                 step={0.1}
-                onChange={(v) => setInitialValue(sp, v ?? 0)}
+                status={validation.errors.values[sp] ? 'error' : undefined}
+                onChange={(v) => setInitialValue(sp, v)}
               />
+              {validation.errors.values[sp] && (
+                <Typography.Text type="danger" style={{ fontSize: 12 }}>
+                  {validation.errors.values[sp]}
+                </Typography.Text>
+              )}
             </Space>
           ))}
         </Space>
@@ -79,7 +95,7 @@ export default function InitialStatePanel({ model }: Props) {
           </Button>
         </Space>
         <Typography.Text type="secondary">
-          预填只是建议值（首行观测含噪声/误差），确认前不会用于任何计算。
+          预填只是建议值（首行观测含噪声/误差），确认前不会用于任何计算。非法输入会保留原样并提示错误，不会被静默归零或自动恢复。
         </Typography.Text>
       </Space>
     </Card>

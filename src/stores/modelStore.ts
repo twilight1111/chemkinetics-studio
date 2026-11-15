@@ -1,10 +1,12 @@
 import { create } from 'zustand';
 import { getModel, type ExperimentDataset, type InitialState, type SpeciesId } from '@/engine';
+import { validateInitialStateDraft } from '@/lib/initialStateDraft';
 import { useResultsStore } from './resultsStore';
 
 export interface InitialStateDraft {
-  t0: number;
-  values: Record<SpeciesId, number>;
+  /** null = empty field; negative/non-finite values are preserved as typed. */
+  t0: number | null;
+  values: Record<SpeciesId, number | null>;
   /** Prefill from data is only a suggestion; solving/fitting require explicit confirmation. */
   confirmed: boolean;
 }
@@ -37,13 +39,15 @@ interface ModelState {
   setParams: (params: Record<string, number>) => void;
   setBound: (paramId: string, bound: [number, number]) => void;
   prefillFromData: (dataset: ExperimentDataset) => void;
-  setInitialValue: (species: SpeciesId, value: number) => void;
-  setT0: (t0: number) => void;
+  setInitialValue: (species: SpeciesId, value: number | null) => void;
+  setT0: (t0: number | null) => void;
   confirmInitialState: () => void;
   setConfirmedInitialState: (ic: InitialState) => void;
+  /** Validated confirmed InitialState, or null if unconfirmed/invalid. */
+  getConfirmedInitialState: () => InitialState | null;
 }
 
-export const useModelStore = create<ModelState>((set) => ({
+export const useModelStore = create<ModelState>((set, get) => ({
   selectedModelId: 'first-order-decay',
   ...paramDefaults('first-order-decay'),
   initialState: { t0: 0, values: {}, confirmed: false },
@@ -94,7 +98,20 @@ export const useModelStore = create<ModelState>((set) => ({
     set((s) => ({ initialState: { ...s.initialState, t0, confirmed: false } }));
   },
   confirmInitialState: () =>
-    set((s) => ({ initialState: { ...s.initialState, confirmed: true } })),
+    set((s) => {
+      const modelRes = getModel(s.selectedModelId);
+      // Confirmation is gated by the unified validator: illegal input (empty,
+      // negative, non-finite) can never become a confirmed initial state.
+      const valid = modelRes.ok && validateInitialStateDraft(modelRes.value, s.initialState).valid;
+      return { initialState: { ...s.initialState, confirmed: valid } };
+    }),
   setConfirmedInitialState: (ic) =>
     set({ initialState: { t0: ic.t0, values: { ...ic.values }, confirmed: true } }),
+  getConfirmedInitialState: () => {
+    const s = get();
+    if (!s.initialState.confirmed) return null;
+    const modelRes = getModel(s.selectedModelId);
+    if (!modelRes.ok) return null;
+    return validateInitialStateDraft(modelRes.value, s.initialState).ic;
+  },
 }));
