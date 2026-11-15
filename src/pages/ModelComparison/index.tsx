@@ -129,6 +129,20 @@ export default function ModelComparison() {
     ];
   }, [fitResult]);
 
+  const correlationText = useMemo(() => {
+    if (!fitResult) return '';
+    const corr = fitResult.uncertainty.correlation;
+    const ids = Object.keys(corr);
+    const pairs: string[] = [];
+    for (let i = 0; i < ids.length; i++) {
+      for (let j = i + 1; j < ids.length; j++) {
+        const v = corr[ids[i]][ids[j]];
+        pairs.push(`ρ(${ids[i]}, ${ids[j]}) = ${v === null ? '—' : fmt(v, 3)}`);
+      }
+    }
+    return pairs.length > 0 ? pairs.join('，') : '单参数模型，无配对相关性';
+  }, [fitResult]);
+
   const residualColumns: NonNullable<TableProps<ResidualPoint>['columns']> = [
     { title: 't (s)', dataIndex: 't', key: 't', render: (v: number) => v.toPrecision(6) },
     { title: '物种', dataIndex: 'species', key: 'species' },
@@ -396,6 +410,13 @@ export default function ModelComparison() {
                             {`κ=${Number.isFinite(fitResult.uncertainty.conditionNumber) ? fmt(fitResult.uncertainty.conditionNumber, 3) : '∞（奇异）'}，秩 ${fitResult.uncertainty.rank}/${fitResult.uncertainty.nFree}`}
                           </Typography.Text>
                         </Space>
+                      ),
+                    },
+                    {
+                      key: 'correlation',
+                      label: '参数相关性 ρ（局部近似）',
+                      children: (
+                        <Typography.Text type="secondary">{correlationText}</Typography.Text>
                       ),
                     },
                     { key: 'rmse', label: 'RMSE (mol/L)', children: fmt(fitResult.metrics.rmse) },

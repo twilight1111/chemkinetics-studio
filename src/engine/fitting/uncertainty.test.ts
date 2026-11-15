@@ -83,6 +83,8 @@ describe('computeFitUncertainty — information matrix diagnostics', () => {
     expect(u.identifiable).toBe(false);
     expect(u.params.p1.standardError).toBeNull();
     expect(u.params.p2.ci95).toBeNull();
+    expect(u.correlation.p1.p1).toBeNull();
+    expect(u.correlation.p1.p2).toBeNull();
     expect(u.residualVariance).toBeCloseTo(0.1 / 3, 12);
     const warnings = uncertaintyWarnings(u);
     expect(warnings.some((w) => w.includes('秩'))).toBe(true);
@@ -334,5 +336,58 @@ describe('fit uncertainty — A -> B -> C (LM) integration', () => {
     if (!res.ok) return;
     expect(res.value.uncertainty.nFree).toBe(1);
     expect(Object.keys(res.value.uncertainty.params)).toEqual(['k1']);
+    expect(res.value.uncertainty.correlation).toEqual({ k1: { k1: 1 } });
+  });
+});
+
+describe('computeFitUncertainty — preliminary parameter correlation', () => {
+  const base = { t0: 0, y0: [1], params: [1, 1], freeIdx: [0, 1], observations: UNIT_OBS, weightedSse: 0.1 };
+
+  it('orthogonal sensitivities give zero off-diagonal correlation and unit diagonal', () => {
+    // s1(t)=1, s2(t)=t-3 are orthogonal over t=1..5 (Σ s2 = 0), so ρ must be 0.
+    const model = mockModel((t) => [[1, t - 3]], 2);
+    const u = computeFitUncertainty({ ...base, model });
+    expect(u.correlation.p1.p1).toBe(1);
+    expect(u.correlation.p2.p2).toBe(1);
+    expect(u.correlation.p1.p2).toBeCloseTo(0, 12);
+    expect(u.correlation.p2.p1).toBeCloseTo(0, 12);
+    expect(u.identifiable).toBe(true);
+  });
+
+  it('near-collinear sensitivities give |rho| close to 1 but bounded, even when ill-conditioned', () => {
+    const model = mockModel((t) => [[t, t + 0.01]], 2);
+    const u = computeFitUncertainty({ ...base, model });
+    const rho = u.correlation.p1.p2;
+    expect(rho).not.toBeNull();
+    if (rho === null) return;
+    expect(Math.abs(rho)).toBeGreaterThan(0.99);
+    expect(Math.abs(rho)).toBeLessThanOrEqual(1);
+    expect(u.correlation.p2.p1).toBe(rho);
+    // Correlation is scale-free: defined from (JᵀWJ)⁻¹ even if κ flags ill-conditioning.
+    expect(u.correlation.p1.p1).toBe(1);
+  });
+
+  it('real A -> B -> C fit reports a symmetric, bounded correlation with unit diagonal', () => {
+    const tGrid = Array.from({ length: 11 }, (_, i) => i * 3);
+    const res = generateSyntheticDataset(consecutiveFirstOrder, IC_ABC, [0.5, 0.05], {
+      name: 'corr-lm',
+      tGrid,
+      noiseSd: 0.005,
+      relativeNoise: false,
+      seed: 9,
+    });
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    const fit = fitModel(res.value, { modelId: 'consecutive-first-order', initialState: IC_ABC });
+    expect(fit.ok).toBe(true);
+    if (!fit.ok) return;
+    const c = fit.value.uncertainty.correlation;
+    expect(c.k1.k1).toBe(1);
+    expect(c.k2.k2).toBe(1);
+    expect(c.k1.k2).toBe(c.k2.k1);
+    expect(c.k1.k2).not.toBeNull();
+    if (c.k1.k2 === null) return;
+    expect(Math.abs(c.k1.k2)).toBeLessThanOrEqual(1);
+    expect(Number.isFinite(c.k1.k2)).toBe(true);
   });
 });

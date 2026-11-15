@@ -25,7 +25,7 @@ const CODE_MESSAGES: Record<EngineErrorCode, string> = {
   FIT_NOT_CONVERGED: '拟合未收敛',
   FIT_SINGULAR_JACOBIAN: '雅可比矩阵奇异，参数不可辨识',
   FIT_NOT_IDENTIFIABLE:
-    '数据对参数 k 无辨识能力（如 A₀=0、仅有初始时刻观测或目标函数在界内平坦）：数值收敛不代表参数可估计，已拒绝拟合',
+    '数据对自由参数无辨识能力（如 A₀=0、仅有初始时刻观测、某参数对预测无灵敏度或目标函数在界内平坦）：数值收敛不代表参数可估计，已拒绝拟合',
   FIT_CONFIG_INVALID: '拟合配置非法：评估预算 maxEvaluations 需为 ≥67 的整数，容差需为有限正数',
   FIT_WEIGHTS_INVALID:
     '观测权重配置非法：σ 须由用户声明且为有限正数（不得用残差估计），WLS 需覆盖全部观测物种，自定义权重须为有限正数且不重复',
@@ -44,6 +44,10 @@ export function describeError(error: EngineError): string {
     parts.push(`物种：${species.join(', ')}`);
   } else if (typeof species === 'string') {
     parts.push(`物种：${species}`);
+  }
+  const parameter = error.details?.parameter;
+  if (typeof parameter === 'string') {
+    parts.push(`不可辨识参数：${parameter}`);
   }
   if (error.code === 'DATA_UNIT_CONFLICT') {
     const d = error.details ?? {};

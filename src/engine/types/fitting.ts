@@ -174,6 +174,16 @@ export interface FitUncertainty {
   /** Numerical rank of JᵀWJ (relative eigenvalue tolerance 1e-12). */
   rank: number;
   nFree: number;
+  /**
+   * Preliminary pairwise correlation of the free-parameter estimates, from the
+   * inverse information matrix C = s²·(JᵀWJ)⁻¹: ρ_uv = C_uv/√(C_uu·C_vv) (s²
+   * cancels). Keys are parameter ids; the diagonal is 1. Computed in the working
+   * space (log for logScale parameters), so it is a local linear-approximation
+   * diagnostic, not a global identifiability proof. Entries are null when the
+   * information matrix is singular or a variance is non-positive. |ρ| near 1
+   * flags strongly correlated parameters even when the fit converges.
+   */
+  correlation: Record<string, Record<string, number | null>>;
   /** rank === nFree, conditionNumber < 1e8 and n > p (variance estimable). */
   identifiable: boolean;
   /** Weighted residual variance SSE_w/(n−p); null when n ≤ p. */

@@ -50,6 +50,7 @@ const fitFixture: FitResult = {
     conditionNumber: 1,
     rank: 1,
     nFree: 1,
+    correlation: { k: { k: 1 } },
     identifiable: true,
     residualVariance: 1.69e-6,
     assumptions: 'fixture',
@@ -97,6 +98,7 @@ describe('export', () => {
     expect(json.objectiveValue).toBe(1.69e-6);
     expect(json.uncertainty.params.k.standardError).toBe(0.001);
     expect(json.uncertainty.identifiable).toBe(true);
+    expect(json.uncertainty.correlation).toEqual({ k: { k: 1 } });
     expect(json.optimization.termination).toBe('converged');
   });
 

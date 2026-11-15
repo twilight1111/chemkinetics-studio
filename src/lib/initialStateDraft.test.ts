@@ -86,3 +86,24 @@ describe('P1-1.2 validateInitialStateDraft: unified finite/non-negative rules', 
     expect(b.errors.values.B).toContain('不能为负');
   });
 });
+
+describe('P2 M04-B: A-only data must not block IC confirmation for A -> B -> C', () => {
+  const consecRes = getModel('consecutive-first-order');
+  if (!consecRes.ok) throw new Error('consecutive-first-order model must exist for these tests');
+  const consec = consecRes.value; // species: ['A', 'B', 'C']
+
+  it('confirms A0/B0/C0 when the user supplies B0=C0=0 (validator never consults dataset columns)', () => {
+    // validateInitialStateDraft takes only (model, draft): whether B/C have an
+    // observation column is irrelevant. Supplying explicit zeros confirms fine.
+    const v = validateInitialStateDraft(consec, { t0: 0, values: { A: 1, B: 0, C: 0 } });
+    expect(v.valid).toBe(true);
+    expect(v.ic).toEqual({ t0: 0, values: { A: 1, B: 0, C: 0 } });
+  });
+
+  it('still requires every model species: an empty C0 is rejected, not auto-zeroed', () => {
+    const v = validateInitialStateDraft(consec, { t0: 0, values: { A: 1, B: 0, C: null } });
+    expect(v.valid).toBe(false);
+    expect(v.ic).toBeNull();
+    expect(v.errors.values.C).toContain('不能为空');
+  });
+});

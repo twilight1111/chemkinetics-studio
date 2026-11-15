@@ -105,6 +105,7 @@ const ASSUMPTIONS =
   'SE/CI 基于局部正态近似与加权残差方差 s²=SSE_w/(n−p)：假设模型正确、噪声独立高斯、权重为用户声明的测量误差。' +
   's² 是噪声尺度的估计而非仪器误差本身；s²≫1 提示模型失配或 σ 被低估。' +
   '95% CI 使用 n−p 自由度的 Student-t 分位数（小样本感知）；logScale 参数给出对数空间非对称区间。' +
+  '参数相关性 ρ 由 (JᵀWJ)⁻¹ 在工作空间（logScale 为对数空间）导出，是局部线性近似诊断；|ρ|→1 提示参数高度相关，须结合条件数/秩判断。' +
   '收敛不等同于拟合质量合格：条件数/秩诊断与残差诊断须一并查看。';
 
 /**
@@ -170,11 +171,34 @@ export function computeFitUncertainty(input: UncertaintyInput): FitUncertainty {
     paramUnc[spec.id] = { standardError, ci95 };
   });
 
+  // Preliminary pairwise correlation of the estimates in working space:
+  // ρ_uv = inv[u][v] / sqrt(inv[u][u]·inv[v][v]); the s² factor cancels, so this
+  // is defined whenever the information matrix is invertible with positive
+  // variances, independent of whether the residual variance is estimable.
+  const correlation: Record<string, Record<string, number | null>> = {};
+  freeIdx.forEach((j, u) => {
+    const row: Record<string, number | null> = {};
+    freeIdx.forEach((l, v) => {
+      const idL = model.parameters[l].id;
+      if (inv === null || inv[u][u] <= 0 || inv[v][v] <= 0) {
+        row[idL] = null;
+      } else if (u === v) {
+        row[idL] = 1;
+      } else {
+        const rho = inv[u][v] / Math.sqrt(inv[u][u] * inv[v][v]);
+        // Clamp guards against roundoff overshoot just beyond ±1.
+        row[idL] = Number.isFinite(rho) ? Math.max(-1, Math.min(1, rho)) : null;
+      }
+    });
+    correlation[model.parameters[j].id] = row;
+  });
+
   return {
     params: paramUnc,
     conditionNumber,
     rank,
     nFree,
+    correlation,
     identifiable: rank === nFree && conditionNumber < CONDITION_LIMIT && residualVariance !== null,
     residualVariance,
     assumptions: ASSUMPTIONS,
