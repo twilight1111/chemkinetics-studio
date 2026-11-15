@@ -64,6 +64,15 @@ export function fitResidualsToCsv(result: FitResult): string {
   // of the data by design), so the export records the IC, fitted parameter and
   // metrics that produced every row. This makes the file self-auditable instead
   // of leaving the reader to guess which initial state was used.
+  const corr = result.uncertainty.correlation;
+  const corrIds = Object.keys(corr);
+  const corrLines: string[] = [];
+  for (let i = 0; i < corrIds.length; i++) {
+    for (let j = i + 1; j < corrIds.length; j++) {
+      const v = corr[corrIds[i]][corrIds[j]];
+      corrLines.push(`# corr_${corrIds[i]}_${corrIds[j]}=${v === null ? 'null' : v}`);
+    }
+  }
   const metaLines = [
     '# time_unit=s',
     '# concentration_unit=mol/L',
@@ -80,6 +89,7 @@ export function fitResidualsToCsv(result: FitResult): string {
     `# rmse=${result.metrics.rmse}`,
     `# r2=${result.metrics.r2}`,
     `# n=${result.metrics.n}`,
+    ...corrLines,
     ...result.warnings.map((w, i) => `# warning_${i}=${w}`),
   ];
   const header = 't,species,observed,predicted,residual';
