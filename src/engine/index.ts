@@ -40,7 +40,17 @@ export {
   type BrentOptions,
   type BrentResult,
 } from './fitting';
-export { bootstrapUncertainty } from './uncertainty/bootstrap';
+export {
+  bootstrapUncertainty,
+  runBootstrap,
+  type RefitFn,
+} from './uncertainty/bootstrap';
+export {
+  replicateSeed,
+  estimateNoiseScale,
+  simulateReplicateDataset,
+  type NoiseModel,
+} from './uncertainty/resample';
 export { profileLikelihood } from './uncertainty/profile';
 export { fisherInformation } from './uncertainty/fisher';
 export {
