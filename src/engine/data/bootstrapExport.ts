@@ -44,6 +44,7 @@ function provenanceMeta(
     ...(result.notExecutedReason ? [`# not_executed_reason=${result.notExecutedReason}`] : []),
     `# reliability_status=${result.reliability.status}`,
     `# reliability_reasons=${result.reliability.reasons.join('|')}`,
+    `# noise_scale_provenance=${result.reliability.noiseScaleProvenance}`,
     `# intervals_reliable=${result.intervalsReliable}`,
     `# initial_t0=${fit.initialState.t0}`,
     ...Object.entries(fit.initialState.values).map(([sp, v]) => `# initial_${sp}=${v}`),

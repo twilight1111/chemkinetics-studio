@@ -53,8 +53,12 @@ export {
 export {
   replicateSeed,
   estimateNoiseScale,
+  assessNoiseScale,
   simulateReplicateDataset,
+  NUMERICAL_DOMINATED_REL,
+  AMBIGUOUS_NOISE_REL,
   type NoiseModel,
+  type NoiseScaleAssessment,
 } from './uncertainty/resample';
 export { profileLikelihood } from './uncertainty/profile';
 export { fisherInformation } from './uncertainty/fisher';

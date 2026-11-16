@@ -1,5 +1,6 @@
 import type { DataPoint, ExperimentDataset } from '../types/data';
 import type { FitResult } from '../types/fitting';
+import type { NoiseScaleProvenance } from '../types/uncertainty';
 import { gaussian, mulberry32 } from '../random/mulberry32';
 
 /**
@@ -50,6 +51,63 @@ export function estimateNoiseScale(fit: FitResult): NoiseModel | null {
   for (const r of fit.residuals) sse += r.residual * r.residual;
   const s = Math.sqrt(sse / dof);
   return { mode: 'ols', sigma: fit.residuals.map(() => s), olsSigma: s };
+}
+
+/**
+ * Relative noise level at/below which OLS residuals are dominated by numerical
+ * precision (floating-point roundoff, integrator and optimizer tolerance), not
+ * measurement noise. Set to the DOPRI5 default rtol (1e-8, solver/index.ts) and
+ * the same order as Brent's sqrt(eps) relative tolerance (~1.5e-8): residuals
+ * at/below the integrator/optimizer's OWN relative accuracy cannot carry
+ * measurement information. The criterion is relative to the concentration
+ * scale — never an absolute concentration threshold — so legitimate dilute
+ * data (e.g. 1e-9 mol/L with real noise) is assessed like unit-scale data.
+ */
+export const NUMERICAL_DOMINATED_REL = 1e-8;
+/**
+ * Upper edge of the ambiguous band: above NUMERICAL_DOMINATED_REL but at/below
+ * this level, genuine measurement noise cannot be reliably distinguished from
+ * solver/roundoff contamination. Results are kept, with provenance disclosure
+ * and a 'caution' downgrade, rather than silently claimed reliable.
+ */
+export const AMBIGUOUS_NOISE_REL = 1e-6;
+
+export interface NoiseScaleAssessment {
+  provenance: NoiseScaleProvenance;
+  /** OLS sigma / concentrationScale; null for WLS (declared, not estimated). */
+  relativeNoise: number | null;
+  /** max(|predicted|, |observed|) over the used residuals (mol/L). */
+  concentrationScale: number;
+}
+
+/**
+ * Classify the resampling noise scale by its provenance. WLS sigma is the
+ * user's declaration (instrument spec / prior) and is returned as 'declared'
+ * without assessment. OLS sigma is residual-estimated and classified by its
+ * level RELATIVE to the concentration scale. Pure (noiseless) data yields
+ * residuals at roundoff/tolerance level, which must not be advertised as
+ * measurement uncertainty.
+ */
+export function assessNoiseScale(fit: FitResult, noise: NoiseModel): NoiseScaleAssessment {
+  let scale = 0;
+  for (const r of fit.residuals) {
+    scale = Math.max(scale, Math.abs(r.predicted), Math.abs(r.observed));
+  }
+  if (noise.mode === 'wls') {
+    return { provenance: 'declared', relativeNoise: null, concentrationScale: scale };
+  }
+  const s = noise.olsSigma ?? 0;
+  if (!(scale > 0) || !Number.isFinite(s)) {
+    return { provenance: 'residual-ambiguous', relativeNoise: null, concentrationScale: scale };
+  }
+  const rel = s / scale;
+  const provenance: NoiseScaleProvenance =
+    rel <= NUMERICAL_DOMINATED_REL
+      ? 'residual-numerical'
+      : rel <= AMBIGUOUS_NOISE_REL
+        ? 'residual-ambiguous'
+        : 'residual-measurement';
+  return { provenance, relativeNoise: rel, concentrationScale: scale };
 }
 
 /**
