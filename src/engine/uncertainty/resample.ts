@@ -31,7 +31,12 @@ export interface NoiseModel {
   olsSigma: number | null;
 }
 
-/** Null when the OLS noise scale is not estimable (n - p <= 0). */
+/**
+ * Null when the OLS noise scale is not estimable (n - p <= 0). This function
+ * stays a pure estimator: it can return a zero scale (exact zero residuals) or
+ * non-finite scales (invalid WLS weights); the bootstrap entry point gates
+ * those degenerate/invalid cases as 'not-executed' before any resampling.
+ */
 export function estimateNoiseScale(fit: FitResult): NoiseModel | null {
   if (fit.weightMode === 'wls') {
     const sigma = fit.weightsUsed.map((w) => 1 / Math.sqrt(w));
@@ -53,8 +58,21 @@ export function estimateNoiseScale(fit: FitResult): NoiseModel | null {
  * added to each USED observation. The original time points, species missing
  * mask and display units are preserved exactly: a species absent at a time
  * point stays absent. Simulated concentrations are NOT clamped at zero — the
- * Gaussian noise model is kept intact (the fitter accepts negative observations;
- * clamping would censor the noise and bias the bootstrap).
+ * Gaussian noise model is kept intact (clamping would censor the noise and
+ * bias the bootstrap).
+ *
+ * NEGATIVE-VALUE BOUNDARY (internal simulation vs data import):
+ * - Simulated replicates MAY contain negative concentrations when the mean is
+ *   near zero relative to sigma. This is statistically correct: under a
+ *   Gaussian measurement model, negative readings are legitimate draws.
+ * - The refit path (fitModel) deliberately does NOT apply the CSV-import
+ *   validation (validateDataset) to these internal datasets; it only checks
+ *   model/species/t0 compatibility, so negative draws are accepted as data.
+ * - validateDataset/parseCsv (the user-facing import flow) REJECT negative
+ *   concentrations with DATA_NEGATIVE_CONCENTRATION. Simulated replicates must
+ *   never be routed through that import flow or exported as if they were
+ *   measured data. They are always marked synthetic: true with
+ *   meta.bootstrapMethod = 'parametric' and meta.bootstrapSeed for provenance.
  *
  * Random draws are consumed in fit.residuals order, so the replicate depends
  * only on (seed, fit, dataset), never on chunking or point-iteration order.

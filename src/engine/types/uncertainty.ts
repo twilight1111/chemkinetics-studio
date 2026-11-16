@@ -52,7 +52,10 @@ export interface BootstrapRefitOptions {
  * the observation missing mask and the display units; the original successful
  * fit supplies the optimum, residuals, declared weights, bounds, initial state
  * and identifiability diagnostics. Everything except the optimizer warm-start
- * is preserved across replicates.
+ * is preserved across replicates. The entry point verifies that the fit was
+ * actually produced from THIS dataset (model species, times, observed values
+ * and the used-observation mask must match fit.residuals exactly); dataset id
+ * or name alone is never trusted.
  */
 export interface BootstrapInput {
   dataset: ExperimentDataset;
@@ -68,6 +71,57 @@ export type BootstrapFailureReason =
   | 'invalid-quality'
   /** fitModel returned an EngineError; the code is recorded in failureCode. */
   | 'fit-error';
+
+/**
+ * Why the pre-check refused to run (status 'not-executed'). This is distinct
+ * from per-replicate sampling failure: nothing was attempted, no CI is emitted.
+ */
+export type BootstrapNotExecutedReason =
+  /** Original fit is not locally identifiable (rank/condition of JᵀWJ). */
+  | 'unidentifiable'
+  /** OLS noise scale not estimable (n - p <= 0). */
+  | 'noise-scale-unavailable'
+  /** Original optimizer did not converge; its optimum is not a valid center. */
+  | 'fit-not-converged'
+  /** Original fit quality.status === 'invalid' (scientifically unusable). */
+  | 'fit-invalid-quality'
+  /** Noise scale is exactly zero everywhere: resampling would be a point mass. */
+  | 'noise-scale-degenerate'
+  /** Some noise scale is non-finite or negative (e.g. zero/invalid WLS weight). */
+  | 'noise-scale-invalid';
+
+/**
+ * Independent reliability assessment of the emitted intervals. Sampling
+ * adequacy (success count/rate) and statistical validity (bound truncation,
+ * suspect original fit) are deliberately reported as separate facets instead
+ * of being conflated into a single boolean.
+ * - 'reliable': sampling adequate, no bound-hit risk, original fit quality ok.
+ * - 'caution': intervals emitted and sampling adequate, but the ORIGINAL fit
+ *   quality is 'suspect' — the bootstrap inherits its scientific doubts.
+ * - 'unreliable': CIs suppressed (too few successes) or emitted with a low
+ *   success rate and/or severe bound-hit risk.
+ * - 'not-executed': the pre-check refused; nothing was sampled.
+ */
+export type BootstrapReliabilityStatus = 'reliable' | 'caution' | 'unreliable' | 'not-executed';
+
+export type BootstrapReliabilityReason =
+  | 'insufficient-successful'
+  | 'low-success-rate'
+  | 'bound-hit-risk'
+  | 'suspect-original-fit'
+  | 'not-executed';
+
+export interface BootstrapReliability {
+  status: BootstrapReliabilityStatus;
+  /** nSuccessful >= minSuccessful AND successRate >= warnSuccessRate. */
+  samplingAdequate: boolean;
+  /** Some free parameter's boundHitRate exceeds boundHitWarnRate (CI truncation risk). */
+  boundHitRisk: boolean;
+  /** Original fit quality.status === 'suspect'. */
+  suspectOriginalFit: boolean;
+  /** Machine-readable reasons behind a non-'reliable' status; empty when reliable. */
+  reasons: BootstrapReliabilityReason[];
+}
 
 /**
  * One bootstrap replicate. Every replicate is recorded — failures are never
@@ -126,7 +180,7 @@ export interface BootstrapResult {
   /** 'not-executed' = pre-check refused; 'completed' = resampling ran. */
   status: 'not-executed' | 'completed';
   /** Machine-readable reason when status === 'not-executed'. */
-  notExecutedReason?: 'unidentifiable' | 'noise-scale-unavailable';
+  notExecutedReason?: BootstrapNotExecutedReason;
   method: 'parametric' | 'residual';
   confidence: number;
   seed: number;
@@ -150,8 +204,18 @@ export interface BootstrapResult {
    * Empty when not-executed or fewer than 2 successful replicates.
    */
   correlation: Record<string, Record<string, number | null>>;
-  /** True only when CIs are emitted and the success-rate rules are satisfied. */
+  /**
+   * True only when CIs are emitted, the success-count/rate rules are satisfied
+   * AND no free parameter exceeds the bound-hit-rate threshold. A 'suspect'
+   * original fit does not flip this boolean but downgrades `reliability.status`
+   * to 'caution' with an explicit warning.
+   */
   intervalsReliable: boolean;
+  /**
+   * Independent reliability state separating sampling adequacy from statistical
+   * validity (bound truncation, suspect original fit). Always present.
+   */
+  reliability: BootstrapReliability;
   /** Explicit statistical assumptions and caveats. */
   assumptions: string;
   warnings: string[];
