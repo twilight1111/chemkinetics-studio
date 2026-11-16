@@ -95,11 +95,15 @@ export type BootstrapNotExecutedReason =
  * adequacy (success count/rate) and statistical validity (bound truncation,
  * suspect original fit) are deliberately reported as separate facets instead
  * of being conflated into a single boolean.
- * - 'reliable': sampling adequate, no bound-hit risk, original fit quality ok.
+ * - 'reliable': sampling adequate, no bound-hit risk, original fit quality ok,
+ *   and the OLS noise scale is clearly above numerical precision.
  * - 'caution': intervals emitted and sampling adequate, but the ORIGINAL fit
- *   quality is 'suspect' — the bootstrap inherits its scientific doubts.
+ *   quality is 'suspect' (the bootstrap inherits its scientific doubts) OR the
+ *   OLS noise scale is near numerical precision (provenance 'residual-ambiguous').
  * - 'unreliable': CIs suppressed (too few successes) or emitted with a low
- *   success rate and/or severe bound-hit risk.
+ *   success rate, severe bound-hit risk, and/or an OLS noise scale dominated by
+ *   numerical precision ('residual-numerical' — interval width is a numerical
+ *   artifact, not measurement uncertainty).
  * - 'not-executed': the pre-check refused; nothing was sampled.
  */
 export type BootstrapReliabilityStatus = 'reliable' | 'caution' | 'unreliable' | 'not-executed';
@@ -109,7 +113,33 @@ export type BootstrapReliabilityReason =
   | 'low-success-rate'
   | 'bound-hit-risk'
   | 'suspect-original-fit'
+  | 'noise-scale-numerical'
+  | 'noise-scale-ambiguous'
   | 'not-executed';
+
+/**
+ * Provenance of the noise scale used for resampling. OLS estimates sigma from
+ * residuals, which at very low levels are dominated by floating-point roundoff
+ * and solver/optimizer tolerance rather than measurement noise; the assessment
+ * is RELATIVE to the concentration scale (no absolute concentration threshold,
+ * so legitimate dilute data such as 1e-9 mol/L with real noise is unaffected).
+ * - 'residual-measurement': relative noise clearly above numerical precision.
+ * - 'residual-ambiguous': relative noise in (1e-8, 1e-6]; measurement noise and
+ *   numerical error cannot be reliably distinguished — results are kept but
+ *   reliability is downgraded to 'caution' with an explicit explanation.
+ * - 'residual-numerical': relative noise <= 1e-8 (the integrator's own relative
+ *   accuracy); the interval width reflects numerical error, not measurement
+ *   uncertainty — reliability is 'unreliable'.
+ * - 'declared': WLS sigma declared by the user (instrument spec / prior); not
+ *   residual-estimated and not subject to this assessment.
+ * - 'not-assessed': pre-check refused before a noise scale was available.
+ */
+export type NoiseScaleProvenance =
+  | 'residual-measurement'
+  | 'residual-ambiguous'
+  | 'residual-numerical'
+  | 'declared'
+  | 'not-assessed';
 
 export interface BootstrapReliability {
   status: BootstrapReliabilityStatus;
@@ -119,6 +149,8 @@ export interface BootstrapReliability {
   boundHitRisk: boolean;
   /** Original fit quality.status === 'suspect'. */
   suspectOriginalFit: boolean;
+  /** Provenance of the resampling noise scale (see NoiseScaleProvenance). */
+  noiseScaleProvenance: NoiseScaleProvenance;
   /** Machine-readable reasons behind a non-'reliable' status; empty when reliable. */
   reasons: BootstrapReliabilityReason[];
 }
@@ -205,10 +237,11 @@ export interface BootstrapResult {
    */
   correlation: Record<string, Record<string, number | null>>;
   /**
-   * True only when CIs are emitted, the success-count/rate rules are satisfied
-   * AND no free parameter exceeds the bound-hit-rate threshold. A 'suspect'
-   * original fit does not flip this boolean but downgrades `reliability.status`
-   * to 'caution' with an explicit warning.
+   * True only when CIs are emitted, the success-count/rate rules are satisfied,
+   * no free parameter exceeds the bound-hit-rate threshold, AND the OLS noise
+   * scale is not dominated by numerical precision. A 'suspect' original fit or
+   * an ambiguous near-numerical noise scale does not flip this boolean but
+   * downgrades `reliability.status` to 'caution' with an explicit warning.
    */
   intervalsReliable: boolean;
   /**

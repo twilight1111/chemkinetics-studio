@@ -19,7 +19,7 @@ const RELIABILITY_LABEL: Record<
   { type: 'success' | 'warning' | 'error' | 'info'; text: string }
 > = {
   reliable: { type: 'success', text: '区间可靠（在方法假设成立的前提下）' },
-  caution: { type: 'warning', text: '存疑：区间继承原始拟合的科学疑虑' },
+  caution: { type: 'warning', text: '存疑：区间继承原始拟合疑虑，或噪声尺度接近数值精度' },
   unreliable: { type: 'error', text: '不可靠：区间被抑制或存在严重统计风险' },
   'not-executed': { type: 'info', text: '未执行：预检拒绝，未进行任何抽样' },
 };
@@ -29,6 +29,10 @@ const REASON_LABEL: Record<BootstrapReliabilityReason, string> = {
   'low-success-rate': '成功率低于阈值：失败抽样若非随机，区间可能有偏',
   'bound-hit-risk': '参数触界率超过阈值：区间可能被参数边界截断',
   'suspect-original-fit': '原始拟合科学质量为 suspect：Bootstrap 区间继承其科学疑虑',
+  'noise-scale-numerical':
+    '噪声尺度处于数值精度水平（相对浓度尺度 ≤1e-8）：区间宽度反映浮点/积分/优化容差误差，不是测量不确定度',
+  'noise-scale-ambiguous':
+    '噪声尺度接近数值精度（相对浓度尺度 1e-8–1e-6）：无法可靠区分测量噪声与数值残差，来源与局限见警告',
   'not-executed': '预检拒绝执行，未产生任何抽样',
 };
 

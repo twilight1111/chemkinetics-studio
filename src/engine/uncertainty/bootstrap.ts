@@ -15,6 +15,7 @@ import type {
   BootstrapResult,
 } from '../types/uncertainty';
 import {
+  assessNoiseScale,
   estimateNoiseScale,
   replicateSeed,
   simulateReplicateDataset,
@@ -48,6 +49,9 @@ const ASSUMPTIONS =
   '百分位区间为一阶精度，对偏态/有偏分布可能失准（BCa 留待后续）；参数触界会截断区间；失败抽样若非随机会使区间有偏。' +
   '预检拒绝执行的情形：dataset 与 fit 不一致、原拟合未收敛、科学质量 invalid、不可辨识、噪声尺度不可估计/退化/非有限；这些是“未执行”，区别于抽样“失败”。' +
   '原拟合质量为 suspect 时区间继承其科学疑虑，可靠性状态降级为 caution 并给出明确警告。' +
+  'OLS 噪声尺度须与数值精度区分：按 s 相对浓度尺度的比值判定（不使用固定绝对浓度阈值，合法低浓度数据不受影响），' +
+  '≤1e-8（求解器/优化器自身相对精度水平）视为数值精度主导，区间宽度是数值误差而非测量不确定度，降级为 unreliable；' +
+  '1e-8–1e-6 为无法可靠区分的灰区，保留结果但降级为 caution 并说明噪声尺度来源与判断局限；WLS 的 σ 由用户声明，不做此判定。' +
   '可靠性状态（reliability）独立报告抽样充分性与统计有效性：任一参数触界率超过阈值即视为触界风险，区间不再标记为可靠。' +
   'Bootstrap 区间不是无条件可靠的真实参数区间。';
 
@@ -134,6 +138,16 @@ export function runBootstrap(
     return ok(notExecuted(config, confidence, 'noise-scale-degenerate', fit, start));
   }
 
+  // Pre-check 4: noise-scale provenance. A tiny-but-nonzero OLS residual scale
+  // is not automatically measurement noise: on pure/near-pure data it reflects
+  // roundoff and solver/optimizer tolerance. Classify RELATIVE to the
+  // concentration scale (no absolute concentration threshold). Numerical-
+  // dominated scales downgrade intervals to unreliable; the ambiguous band
+  // keeps results but downgrades to caution with explicit disclosure.
+  const noiseAssessment = assessNoiseScale(fit, noise);
+  const numericalNoise = noiseAssessment.provenance === 'residual-numerical';
+  const ambiguousNoise = noiseAssessment.provenance === 'residual-ambiguous';
+
   const baseConfig: FitConfig = {
     modelId: fit.modelId,
     initialState: fit.initialState,
@@ -179,12 +193,15 @@ export function runBootstrap(
   const boundHitRisk = parameters.some((p) => p.boundHitRate > boundHitWarnRate);
   // Bound truncation is a statistical-validity problem, not a sampling-count
   // problem: severe bound hits downgrade reliability even at 100% success.
-  const intervalsReliable = samplingAdequate && !boundHitRisk;
+  // A numerical-precision-dominated noise scale is likewise a validity problem:
+  // the interval width would be a numerical artifact, not measurement uncertainty.
+  const intervalsReliable = samplingAdequate && !boundHitRisk && !numericalNoise;
   const reliability = buildReliability({
     executed: true,
     samplingAdequate,
     boundHitRisk,
     suspectOriginalFit,
+    noiseScaleProvenance: noiseAssessment.provenance,
     nSuccessful,
     minSuccessful,
     successRate,
@@ -204,6 +221,19 @@ export function runBootstrap(
     warnings.push(
       '原始拟合科学质量为 suspect：Bootstrap 以该拟合的预测值为真值均值，区间继承原拟合的科学疑虑' +
         `（${fit.quality.reasons.join('；') || '见原拟合警告'}）。可靠性状态降级为 caution，请结合原拟合警告解读。`,
+    );
+  }
+  if (numericalNoise) {
+    warnings.push(
+      `OLS 噪声尺度 s=${noise.olsSigma?.toPrecision(3)} mol/L 仅为浓度尺度 ${noiseAssessment.concentrationScale.toPrecision(3)} mol/L 的 ` +
+        `${noiseAssessment.relativeNoise?.toPrecision(3)}（≤1e-8，处于求解器/优化器自身相对精度水平）：残差由浮点舍入与数值积分/优化容差主导，` +
+        '不是有效测量噪声。Bootstrap SE/CI 宽度反映的是数值误差而非测量不确定度，不得作为可信参数区间。可靠性降级为 unreliable。',
+    );
+  } else if (ambiguousNoise) {
+    warnings.push(
+      `OLS 噪声尺度 s=${noise.olsSigma?.toPrecision(3)} mol/L 相对浓度尺度为 ${noiseAssessment.relativeNoise?.toPrecision(3)}` +
+        '（介于 1e-8 与 1e-6 之间）：无法可靠区分真实测量噪声与数值积分/舍入残差（求解器默认 rtol=1e-8）。' +
+        '噪声尺度来源为拟合残差估计 s=√(SSE/(n−p))，其测量噪声解释在此水平不成立或无法验证；结果保留，但可靠性降级为 caution，区间解读须谨慎。',
     );
   }
 
@@ -392,12 +422,14 @@ function buildReliability(opts: {
   samplingAdequate: boolean;
   boundHitRisk: boolean;
   suspectOriginalFit: boolean;
+  noiseScaleProvenance: BootstrapReliability['noiseScaleProvenance'];
   nSuccessful: number;
   minSuccessful: number;
   successRate: number;
   warnSuccessRate: number;
 }): BootstrapReliability {
-  const { executed, samplingAdequate, boundHitRisk, suspectOriginalFit } = opts;
+  const { executed, samplingAdequate, boundHitRisk, suspectOriginalFit, noiseScaleProvenance } =
+    opts;
   const reasons: BootstrapReliabilityReason[] = [];
   if (!executed) {
     return {
@@ -405,6 +437,7 @@ function buildReliability(opts: {
       samplingAdequate: false,
       boundHitRisk: false,
       suspectOriginalFit,
+      noiseScaleProvenance: 'not-assessed',
       reasons: ['not-executed'],
     };
   }
@@ -412,13 +445,24 @@ function buildReliability(opts: {
   else if (opts.successRate < opts.warnSuccessRate) reasons.push('low-success-rate');
   if (boundHitRisk) reasons.push('bound-hit-risk');
   if (suspectOriginalFit) reasons.push('suspect-original-fit');
-  const intervalsReliable = samplingAdequate && !boundHitRisk;
+  const numericalNoise = noiseScaleProvenance === 'residual-numerical';
+  const ambiguousNoise = noiseScaleProvenance === 'residual-ambiguous';
+  if (numericalNoise) reasons.push('noise-scale-numerical');
+  if (ambiguousNoise) reasons.push('noise-scale-ambiguous');
+  const intervalsReliable = samplingAdequate && !boundHitRisk && !numericalNoise;
   const status: BootstrapReliability['status'] = !intervalsReliable
     ? 'unreliable'
-    : suspectOriginalFit
+    : suspectOriginalFit || ambiguousNoise
       ? 'caution'
       : 'reliable';
-  return { status, samplingAdequate, boundHitRisk, suspectOriginalFit, reasons };
+  return {
+    status,
+    samplingAdequate,
+    boundHitRisk,
+    suspectOriginalFit,
+    noiseScaleProvenance,
+    reasons,
+  };
 }
 
 /**
@@ -704,6 +748,7 @@ function notExecuted(
       samplingAdequate: false,
       boundHitRisk: false,
       suspectOriginalFit: fit.quality.status === 'suspect',
+      noiseScaleProvenance: 'not-assessed',
       nSuccessful: 0,
       minSuccessful: 0,
       successRate: 0,
