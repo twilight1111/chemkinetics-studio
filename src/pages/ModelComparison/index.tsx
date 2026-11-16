@@ -28,6 +28,7 @@ import ConcentrationChart, { type CurveOverlay } from '@/components/charts/Conce
 import ResidualChart from '@/components/charts/ResidualChart';
 import ResidualVsPredictedChart from '@/components/charts/ResidualVsPredictedChart';
 import InitialStatePanel from '@/components/InitialStatePanel';
+import BootstrapPanel from '@/components/bootstrap/BootstrapPanel';
 import NotImplemented from '@/components/NotImplemented';
 import { describeError } from '@/lib/errorMessages';
 import { downloadTextFile } from '@/lib/download';
@@ -544,7 +545,7 @@ export default function ModelComparison() {
       )}
 
       <NotImplemented feature="多模型比较（一致观测集上的 AIC/BIC 对比与模型选择）" phase={2} />
-      <NotImplemented feature="Bootstrap / Profile likelihood 不确定度（参数 CI、预测带）" phase={3} />
+      <BootstrapPanel />
     </Space>
   );
 }

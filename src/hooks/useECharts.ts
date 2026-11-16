@@ -1,10 +1,13 @@
 import { useEffect, useRef } from 'react';
 import * as echarts from 'echarts/core';
-import { LineChart, ScatterChart } from 'echarts/charts';
+import { BarChart, LineChart, ScatterChart } from 'echarts/charts';
 import {
   DataZoomComponent,
+  GraphicComponent,
   GridComponent,
   LegendComponent,
+  MarkLineComponent,
+  MarkPointComponent,
   TooltipComponent,
 } from 'echarts/components';
 import { CanvasRenderer } from 'echarts/renderers';
@@ -13,10 +16,14 @@ import type { EChartsOption } from 'echarts';
 echarts.use([
   LineChart,
   ScatterChart,
+  BarChart,
   GridComponent,
   LegendComponent,
   TooltipComponent,
   DataZoomComponent,
+  MarkLineComponent,
+  MarkPointComponent,
+  GraphicComponent,
   CanvasRenderer,
 ]);
 
