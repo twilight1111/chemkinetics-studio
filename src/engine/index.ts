@@ -24,6 +24,11 @@ export { validateDataset, validateInitialState, checkObservationsForModel } from
 export { parseCsv, type CsvImportOptions } from './data/csv';
 export { generateSyntheticDataset, type SyntheticOptions } from './data/synthetic';
 export { datasetToCsv, fitResultToJson, fitResidualsToCsv } from './data/export';
+export {
+  bootstrapResultToJson,
+  bootstrapReplicatesToCsv,
+  bootstrapParamsToCsv,
+} from './data/bootstrapExport';
 
 export {
   fitModel,
