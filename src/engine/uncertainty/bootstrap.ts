@@ -7,7 +7,10 @@ import type {
   BootstrapConfig,
   BootstrapFailureReason,
   BootstrapInput,
+  BootstrapNotExecutedReason,
   BootstrapParameterStats,
+  BootstrapReliability,
+  BootstrapReliabilityReason,
   BootstrapReplicate,
   BootstrapResult,
 } from '../types/uncertainty';
@@ -43,6 +46,9 @@ const ASSUMPTIONS =
   'Bootstrap 标准误为经验分布的样本标准差，置信区间取 [α/2, 1−α/2] 百分位数。' +
   '这是全局重采样诊断，与 P2 的局部正态近似（JᵀWJ 信息矩阵）SE/CI 本质不同，二者不可混为一谈。' +
   '百分位区间为一阶精度，对偏态/有偏分布可能失准（BCa 留待后续）；参数触界会截断区间；失败抽样若非随机会使区间有偏。' +
+  '预检拒绝执行的情形：dataset 与 fit 不一致、原拟合未收敛、科学质量 invalid、不可辨识、噪声尺度不可估计/退化/非有限；这些是“未执行”，区别于抽样“失败”。' +
+  '原拟合质量为 suspect 时区间继承其科学疑虑，可靠性状态降级为 caution 并给出明确警告。' +
+  '可靠性状态（reliability）独立报告抽样充分性与统计有效性：任一参数触界率超过阈值即视为触界风险，区间不再标记为可靠。' +
   'Bootstrap 区间不是无条件可靠的真实参数区间。';
 
 interface ResolvedConfig {
@@ -62,10 +68,14 @@ export function bootstrapUncertainty(
 }
 
 /**
- * Core bootstrap with an injectable refit function. Pre-checks identifiability
- * (refusing unidentifiable models before any resampling), runs nResamples
- * warm-start refits, records every replicate (successes and failures), and
- * summarizes the parameter distribution, correlation and success-rate rules.
+ * Core bootstrap with an injectable refit function. Pre-checks (in order):
+ * dataset↔fit consistency, original-fit convergence, identifiability and
+ * scientific quality, and noise-scale availability/validity. Refusals return
+ * 'not-executed' BEFORE any resampling — distinct from per-replicate 'failed';
+ * no CI is fabricated. Then runs nResamples warm-start refits, records every
+ * replicate (successes and failures), and summarizes the parameter
+ * distribution, correlation, success-rate rules and an independent
+ * reliability state (sampling adequacy vs statistical validity).
  */
 export function runBootstrap(
   input: BootstrapInput,
@@ -92,14 +102,36 @@ export function runBootstrap(
   for (const spec of modelRes.value.parameters) logScale.set(spec.id, spec.logScale === true);
   const freeIds = Object.keys(fit.uncertainty.params);
 
-  // Pre-check: refuse unidentifiable models BEFORE resampling. This is
-  // "not-executed", distinct from per-replicate "failed"; no CI is fabricated.
+  // Pre-check 1: the fit must have been produced from THIS dataset. Verified
+  // against model species, times, observed values and the used-observation
+  // mask — never against the dataset id/name, which can repeat or be missing.
+  const consistency = checkDatasetFitConsistency(dataset, fit, modelRes.value.species);
+  if (!consistency.ok) return consistency;
+
+  // Pre-check 2: original-fit quality gates. A non-converged, unidentifiable
+  // or scientifically invalid fit is not a valid resampling center; refuse
+  // before sampling ("not-executed", never a replicate "failure").
+  if (!fit.converged) {
+    return ok(notExecuted(config, confidence, 'fit-not-converged', fit, start));
+  }
   if (!fit.uncertainty.identifiable) {
     return ok(notExecuted(config, confidence, 'unidentifiable', fit, start));
   }
+  if (fit.quality.status === 'invalid') {
+    return ok(notExecuted(config, confidence, 'fit-invalid-quality', fit, start));
+  }
+  const suspectOriginalFit = fit.quality.status === 'suspect';
+
+  // Pre-check 3: noise scale must be estimable, finite and non-degenerate.
   const noise = estimateNoiseScale(fit);
   if (noise === null) {
     return ok(notExecuted(config, confidence, 'noise-scale-unavailable', fit, start));
+  }
+  if (noise.sigma.some((s) => !Number.isFinite(s) || s < 0)) {
+    return ok(notExecuted(config, confidence, 'noise-scale-invalid', fit, start));
+  }
+  if (noise.sigma.every((s) => s === 0)) {
+    return ok(notExecuted(config, confidence, 'noise-scale-degenerate', fit, start));
   }
 
   const baseConfig: FitConfig = {
@@ -143,7 +175,21 @@ export function runBootstrap(
     parameterStats(id, fit, successful, confidence, minSuccessful),
   );
   const correlation = buildCorrelation(freeIds, successful);
-  const intervalsReliable = nSuccessful >= minSuccessful && successRate >= warnSuccessRate;
+  const samplingAdequate = nSuccessful >= minSuccessful && successRate >= warnSuccessRate;
+  const boundHitRisk = parameters.some((p) => p.boundHitRate > boundHitWarnRate);
+  // Bound truncation is a statistical-validity problem, not a sampling-count
+  // problem: severe bound hits downgrade reliability even at 100% success.
+  const intervalsReliable = samplingAdequate && !boundHitRisk;
+  const reliability = buildReliability({
+    executed: true,
+    samplingAdequate,
+    boundHitRisk,
+    suspectOriginalFit,
+    nSuccessful,
+    minSuccessful,
+    successRate,
+    warnSuccessRate,
+  });
   const warnings = buildWarnings({
     nSuccessful,
     nFailed,
@@ -154,6 +200,12 @@ export function runBootstrap(
     parameters,
     failureCounts,
   });
+  if (suspectOriginalFit) {
+    warnings.push(
+      '原始拟合科学质量为 suspect：Bootstrap 以该拟合的预测值为真值均值，区间继承原拟合的科学疑虑' +
+        `（${fit.quality.reasons.join('；') || '见原拟合警告'}）。可靠性状态降级为 caution，请结合原拟合警告解读。`,
+    );
+  }
 
   return ok({
     status: 'completed',
@@ -170,6 +222,7 @@ export function runBootstrap(
     parameters,
     correlation,
     intervalsReliable,
+    reliability,
     assumptions: ASSUMPTIONS,
     warnings,
     elapsedMs: Date.now() - start,
@@ -228,6 +281,144 @@ function resolveConfig(config: BootstrapConfig): EngineResult<ResolvedConfig> {
     return err('FIT_CONFIG_INVALID', 'refit.tolerance must be finite and > 0', { tolerance: rt });
   }
   return ok({ confidence, minSuccessful, warnSuccessRate, boundHitWarnRate, multiStart });
+}
+
+/**
+ * Verify that `fit` was produced from exactly `dataset`. The authoritative
+ * record of what the fit actually used is fit.residuals (one entry per used
+ * observation, in order). We require a bijection between residual entries and
+ * the dataset's present observations of model species, with identical times
+ * and observed values. Dataset id/name are never used as evidence: they can
+ * repeat across different datasets or be missing entirely.
+ */
+function checkDatasetFitConsistency(
+  dataset: ExperimentDataset,
+  fit: FitResult,
+  modelSpecies: readonly string[],
+): EngineResult<true> {
+  const mismatch = (kind: string, message: string, details?: Record<string, unknown>) =>
+    err('BOOTSTRAP_INPUT_MISMATCH', `Bootstrap dataset/fit mismatch (${kind}): ${message}`, {
+      kind,
+      ...details,
+    });
+
+  // When the dataset declares a source model (preset metadata), it must agree.
+  const metaModel = dataset.meta?.model;
+  if (metaModel !== undefined && metaModel !== fit.modelId) {
+    return mismatch('model', `dataset meta.model "${metaModel}" != fit.modelId "${fit.modelId}"`, {
+      datasetModel: metaModel,
+      fitModel: fit.modelId,
+    });
+  }
+  const unknown = dataset.species.filter((s) => !modelSpecies.includes(s));
+  if (unknown.length > 0) {
+    return mismatch('species', 'dataset species not present in the fitted model', {
+      species: unknown,
+      modelSpecies,
+    });
+  }
+  if (fit.observations.used !== fit.residuals.length) {
+    return mismatch('observation-count', 'fit.observations.used disagrees with fit.residuals', {
+      used: fit.observations.used,
+      residuals: fit.residuals.length,
+    });
+  }
+
+  // Present observations, keyed exactly as the fitter enumerates them:
+  // dataset.points x (model.species ∩ dataset.species), value !== undefined.
+  const present = new Map<string, number>();
+  for (const pt of dataset.points) {
+    if (pt.t < fit.initialState.t0) {
+      return mismatch('time-before-t0', `observation at t=${pt.t} precedes fit t0=${fit.initialState.t0}`, {
+        t: pt.t,
+        t0: fit.initialState.t0,
+      });
+    }
+    for (const sp of modelSpecies) {
+      if (!dataset.species.includes(sp)) continue;
+      const v = pt.concentrations[sp];
+      if (v === undefined) continue;
+      const key = `${pt.t}|${sp}`;
+      if (present.has(key)) {
+        return mismatch('duplicate-time', `duplicate observation time t=${pt.t}`, { t: pt.t });
+      }
+      present.set(key, v);
+    }
+  }
+
+  const residualKeys = new Set<string>();
+  for (const r of fit.residuals) {
+    const key = `${r.t}|${r.species}`;
+    if (residualKeys.has(key)) {
+      return mismatch('duplicate-residual', `fit.residuals contains ${key} twice`, { key });
+    }
+    residualKeys.add(key);
+    const v = present.get(key);
+    if (v === undefined) {
+      return mismatch(
+        'observation-missing',
+        `fit used (${r.t}, ${r.species}) but the dataset has no such observation (time grid or missing mask changed)`,
+        { t: r.t, species: r.species },
+      );
+    }
+    if (!Number.isFinite(v) || v !== r.observed) {
+      return mismatch(
+        'observation-changed',
+        `observed value at (${r.t}, ${r.species}) differs from the fit residual record`,
+        { t: r.t, species: r.species, datasetValue: v, fitObserved: r.observed },
+      );
+    }
+  }
+  for (const key of present.keys()) {
+    if (!residualKeys.has(key)) {
+      return mismatch(
+        'mask-changed',
+        `dataset observation ${key} was not used by the supplied fit (missing mask or species columns changed)`,
+        { key },
+      );
+    }
+  }
+  return ok(true);
+}
+
+/**
+ * Independent reliability state. Sampling adequacy (count/rate) and statistical
+ * validity (bound truncation, suspect original fit) are separate facets: a run
+ * can have 100% success yet untrustworthy intervals because a parameter piles
+ * up on its bound.
+ */
+function buildReliability(opts: {
+  executed: boolean;
+  samplingAdequate: boolean;
+  boundHitRisk: boolean;
+  suspectOriginalFit: boolean;
+  nSuccessful: number;
+  minSuccessful: number;
+  successRate: number;
+  warnSuccessRate: number;
+}): BootstrapReliability {
+  const { executed, samplingAdequate, boundHitRisk, suspectOriginalFit } = opts;
+  const reasons: BootstrapReliabilityReason[] = [];
+  if (!executed) {
+    return {
+      status: 'not-executed',
+      samplingAdequate: false,
+      boundHitRisk: false,
+      suspectOriginalFit,
+      reasons: ['not-executed'],
+    };
+  }
+  if (opts.nSuccessful < opts.minSuccessful) reasons.push('insufficient-successful');
+  else if (opts.successRate < opts.warnSuccessRate) reasons.push('low-success-rate');
+  if (boundHitRisk) reasons.push('bound-hit-risk');
+  if (suspectOriginalFit) reasons.push('suspect-original-fit');
+  const intervalsReliable = samplingAdequate && !boundHitRisk;
+  const status: BootstrapReliability['status'] = !intervalsReliable
+    ? 'unreliable'
+    : suspectOriginalFit
+      ? 'caution'
+      : 'reliable';
+  return { status, samplingAdequate, boundHitRisk, suspectOriginalFit, reasons };
 }
 
 /**
@@ -456,20 +647,41 @@ function buildWarnings(opts: {
 function notExecuted(
   config: BootstrapConfig,
   confidence: number,
-  reason: 'unidentifiable' | 'noise-scale-unavailable',
+  reason: BootstrapNotExecutedReason,
   fit: FitResult,
   start: number,
 ): BootstrapResult {
+  const refusal = 'Bootstrap 预检拒绝执行，不输出任何参数置信区间。此为“未执行”，区别于抽样“失败”。';
   const warnings: string[] = [];
-  if (reason === 'unidentifiable') {
-    warnings.push(
-      `原始拟合不可辨识（秩 ${fit.uncertainty.rank}/${fit.uncertainty.nFree}，条件数 ${fit.uncertainty.conditionNumber}）：` +
-        'Bootstrap 预检拒绝执行，不输出任何参数置信区间。此为“未执行”，区别于抽样“失败”。',
-    );
-  } else {
-    warnings.push(
-      'OLS 噪声尺度不可估计（n−p≤0）：Bootstrap 预检拒绝执行，不输出任何参数置信区间。此为“未执行”，区别于抽样“失败”。',
-    );
+  switch (reason) {
+    case 'unidentifiable':
+      warnings.push(
+        `原始拟合不可辨识（秩 ${fit.uncertainty.rank}/${fit.uncertainty.nFree}，条件数 ${fit.uncertainty.conditionNumber}）：${refusal}`,
+      );
+      break;
+    case 'fit-not-converged':
+      warnings.push(
+        `原始拟合未收敛（终止原因 ${fit.optimization.termination}）：当前参数未必是最优解，不能作为重采样中心。${refusal}`,
+      );
+      break;
+    case 'fit-invalid-quality':
+      warnings.push(
+        `原始拟合科学质量 invalid（${fit.quality.reasons.join('；') || '见原拟合诊断'}）：即使优化器收敛也不可信。${refusal}`,
+      );
+      break;
+    case 'noise-scale-unavailable':
+      warnings.push(`OLS 噪声尺度不可估计（n−p≤0）：${refusal}`);
+      break;
+    case 'noise-scale-degenerate':
+      warnings.push(
+        `噪声尺度恒为 0（残差完全为零或所有声明 σ 为零）：重采样将退化为点质量，零宽度区间是虚假的确定性。${refusal}`,
+      );
+      break;
+    case 'noise-scale-invalid':
+      warnings.push(
+        `存在非有限或负的噪声尺度（如 WLS 权重为 0/非法导致 σ=1/√w 非有限）：无法生成合法的高斯重采样。${refusal}`,
+      );
+      break;
   }
   return {
     status: 'not-executed',
@@ -487,6 +699,16 @@ function notExecuted(
     parameters: [],
     correlation: {},
     intervalsReliable: false,
+    reliability: buildReliability({
+      executed: false,
+      samplingAdequate: false,
+      boundHitRisk: false,
+      suspectOriginalFit: fit.quality.status === 'suspect',
+      nSuccessful: 0,
+      minSuccessful: 0,
+      successRate: 0,
+      warnSuccessRate: 0,
+    }),
     assumptions: ASSUMPTIONS,
     warnings,
     elapsedMs: Date.now() - start,

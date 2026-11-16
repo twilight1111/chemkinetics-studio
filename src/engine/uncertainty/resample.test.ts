@@ -2,10 +2,16 @@ import { describe, expect, it } from 'vitest';
 import { consecutiveFirstOrder } from '../models/consecutiveFirstOrder';
 import { generateSyntheticDataset } from '../data/synthetic';
 import { fitModel } from '../fitting';
+import { validateDataset } from '../data/validate';
 import { gaussian, mulberry32 } from '../random/mulberry32';
 import type { ExperimentDataset, InitialState } from '../types/data';
 import type { FitResult, WeightConfig } from '../types/fitting';
-import { estimateNoiseScale, replicateSeed, simulateReplicateDataset } from './resample';
+import {
+  estimateNoiseScale,
+  replicateSeed,
+  simulateReplicateDataset,
+  type NoiseModel,
+} from './resample';
 
 const K1 = 0.08;
 const K2 = 0.025;
@@ -115,6 +121,51 @@ describe('estimateNoiseScale', () => {
     expect(f.residuals.length).toBe(2);
     expect(estimateNoiseScale(f)).toBeNull();
   });
+
+  it('OLS: exactly-zero residuals give sigma = 0 (pure estimator; the entry gates it)', () => {
+    const f = fit(data(0.01, 1));
+    const zero: FitResult = {
+      ...f,
+      residuals: f.residuals.map((r) => ({ ...r, observed: r.predicted, residual: 0 })),
+    };
+    const noise = estimateNoiseScale(zero);
+    expect(noise).not.toBeNull();
+    if (!noise) return;
+    expect(noise.olsSigma).toBe(0);
+    expect(noise.sigma.every((s) => s === 0)).toBe(true);
+  });
+
+  it('WLS: a zero weight yields sigma = Infinity (non-finite; the entry gates it)', () => {
+    const weights: WeightConfig = {
+      mode: 'wls',
+      bySpecies: {
+        A: { kind: 'absolute', sigma: 0.02 },
+        B: { kind: 'absolute', sigma: 0.02 },
+        C: { kind: 'absolute', sigma: 0.02 },
+      },
+    };
+    const f = fit(data(0.01, 1), weights);
+    const bad: FitResult = {
+      ...f,
+      weightsUsed: f.weightsUsed.map((w, i) => (i === 0 ? 0 : w)),
+    };
+    const noise = estimateNoiseScale(bad);
+    expect(noise).not.toBeNull();
+    if (!noise) return;
+    expect(noise.sigma[0]).toBe(Number.POSITIVE_INFINITY);
+  });
+
+  it('OLS: NaN residuals propagate to a non-finite sigma (the entry gates it)', () => {
+    const f = fit(data(0.01, 1));
+    const bad: FitResult = {
+      ...f,
+      residuals: f.residuals.map((r, i) => (i === 0 ? { ...r, residual: Number.NaN } : r)),
+    };
+    const noise = estimateNoiseScale(bad);
+    expect(noise).not.toBeNull();
+    if (!noise) return;
+    expect(Number.isNaN(noise.olsSigma)).toBe(true);
+  });
 });
 
 describe('simulateReplicateDataset', () => {
@@ -197,5 +248,44 @@ describe('simulateReplicateDataset', () => {
       }
     }
     expect(sawNegative).toBe(true);
+  });
+});
+
+describe('simulated negative concentrations: internal bootstrap vs import boundary', () => {
+  it('negatives are accepted by the refit path, rejected by import validation, and provenance-marked', () => {
+    const ds = data(0.01, 7);
+    const f = fit(ds);
+    // Large sigma relative to the near-zero early B/C means guarantees negative
+    // Gaussian draws; this is the statistically correct uncensored behavior.
+    const noise: NoiseModel = { mode: 'ols', sigma: f.residuals.map(() => 0.5), olsSigma: 0.5 };
+    let sim: ExperimentDataset | null = null;
+    for (let b = 0; b < 20 && sim === null; b++) {
+      const candidate = simulateReplicateDataset(ds, f, noise, replicateSeed(555, b));
+      const hasNegative = candidate.points.some((p) =>
+        Object.values(p.concentrations).some((v) => v !== undefined && v < 0),
+      );
+      if (hasNegative) sim = candidate;
+    }
+    expect(sim).not.toBeNull();
+    if (!sim) return;
+
+    // Provenance: always flagged synthetic with bootstrap metadata.
+    expect(sim.synthetic).toBe(true);
+    expect(sim.meta?.bootstrapMethod).toBe('parametric');
+    expect(typeof sim.meta?.bootstrapSeed).toBe('number');
+
+    // The user-facing import validation REJECTS negative concentrations...
+    const imported = validateDataset(sim);
+    expect(imported.ok).toBe(false);
+    if (!imported.ok) expect(imported.error.code).toBe('DATA_NEGATIVE_CONCENTRATION');
+
+    // ...while the internal refit path (fitModel) accepts them: it applies only
+    // model/species/t0 compatibility checks, never the CSV-import validation.
+    const refit = fitModel(sim, {
+      modelId: 'consecutive-first-order',
+      initialState: ic,
+      optimizer: { method: 'lm', initialParams: f.params, multiStart: 1, seed: 1 },
+    });
+    expect(refit.ok).toBe(true);
   });
 });

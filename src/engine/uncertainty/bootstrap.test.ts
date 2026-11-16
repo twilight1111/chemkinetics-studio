@@ -86,6 +86,11 @@ describe('parametric bootstrap: low-noise data', () => {
     expect(b.nSuccessful).toBeGreaterThanOrEqual(70);
     expect(b.successRate).toBeGreaterThanOrEqual(0.9);
     expect(b.intervalsReliable).toBe(true);
+    expect(b.reliability.status).toBe('reliable');
+    expect(b.reliability.samplingAdequate).toBe(true);
+    expect(b.reliability.boundHitRisk).toBe(false);
+    expect(b.reliability.suspectOriginalFit).toBe(false);
+    expect(b.reliability.reasons).toEqual([]);
     for (const [id, truth] of [
       ['k1', K1],
       ['k2', K2],
@@ -200,6 +205,8 @@ describe('parametric bootstrap: unidentifiable model is refused at pre-check', (
     expect(b.parameters).toHaveLength(0);
     expect(b.nFailed).toBe(0); // not-executed is NOT a replicate failure
     expect(b.intervalsReliable).toBe(false);
+    expect(b.reliability.status).toBe('not-executed');
+    expect(b.reliability.reasons).toEqual(['not-executed']);
     expect(b.warnings.length).toBeGreaterThan(0);
   });
 });
@@ -311,6 +318,11 @@ describe('parametric bootstrap: partial failures via a deterministic double', ()
     expect(boundSuccess.every((r) => r.boundHitParams.includes('k1'))).toBe(true);
     expect(pstats(b, 'k1').boundHitRate).toBeCloseTo(0.5, 12);
     expect(b.intervalsReliable).toBe(false);
+    expect(b.reliability.status).toBe('unreliable');
+    expect(b.reliability.samplingAdequate).toBe(false);
+    expect(b.reliability.boundHitRisk).toBe(true);
+    expect(b.reliability.reasons).toContain('insufficient-successful');
+    expect(b.reliability.reasons).toContain('bound-hit-risk');
     // Default minSuccessful = 30 > 20 successful => CIs suppressed, not fabricated.
     expect(pstats(b, 'k1').ci).toBeNull();
     expect(b.warnings.some((w) => w.includes('成功抽样数 20'))).toBe(true);
@@ -328,6 +340,8 @@ describe('parametric bootstrap: partial failures via a deterministic double', ()
     expect(b.nSuccessful).toBe(20);
     expect(pstats(b, 'k1').ci).not.toBeNull(); // 20 >= 10
     expect(b.intervalsReliable).toBe(false); // successRate 0.4 < 0.9
+    expect(b.reliability.reasons).toContain('low-success-rate');
+    expect(b.reliability.reasons).toContain('bound-hit-risk');
     expect(b.warnings.some((w) => w.includes('成功率'))).toBe(true);
   });
 });
@@ -398,6 +412,15 @@ describe('parametric bootstrap: configuration validation', () => {
     ['warnSuccessRate 0', { method: 'parametric', nResamples: 10, seed: 1, warnSuccessRate: 0 }],
     ['refit.multiStart 0', { method: 'parametric', nResamples: 10, seed: 1, refit: { multiStart: 0 } }],
     ['refit.multiStart 21', { method: 'parametric', nResamples: 10, seed: 1, refit: { multiStart: 21 } }],
+    ['nResamples negative', { method: 'parametric', nResamples: -5, seed: 1 }],
+    ['nResamples NaN', { method: 'parametric', nResamples: Number.NaN, seed: 1 }],
+    ['seed NaN', { method: 'parametric', nResamples: 10, seed: Number.NaN }],
+    ['confidence NaN', { method: 'parametric', nResamples: 10, seed: 1, confidence: Number.NaN }],
+    ['warnSuccessRate 1.5', { method: 'parametric', nResamples: 10, seed: 1, warnSuccessRate: 1.5 }],
+    ['boundHitWarnRate -0.1', { method: 'parametric', nResamples: 10, seed: 1, boundHitWarnRate: -0.1 }],
+    ['refit.maxIterations 0', { method: 'parametric', nResamples: 10, seed: 1, refit: { maxIterations: 0 } }],
+    ['refit.maxEvaluations 5', { method: 'parametric', nResamples: 10, seed: 1, refit: { maxEvaluations: 5 } }],
+    ['refit.tolerance -1', { method: 'parametric', nResamples: 10, seed: 1, refit: { tolerance: -1 } }],
   ];
   it.each(bad)('rejects %s', (_label, config) => {
     const res = bootstrapUncertainty({ dataset: ds, fit: f, config });
@@ -456,5 +479,335 @@ describe('parametric bootstrap: single-parameter A -> B (first-order-decay)', ()
     }
     const b2 = run(ds, f, cfg);
     expect(b2.replicates.map((r) => r.params)).toEqual(b.replicates.map((r) => r.params));
+  });
+});
+
+describe('parametric bootstrap: dataset/fit consistency pre-check', () => {
+  const ds = synthetic(0.01, 401);
+  const f = fitOf(ds);
+  const cfg: BootstrapConfig = { method: 'parametric', nResamples: 5, seed: 1 };
+
+  function expectMismatch(dataset: ExperimentDataset, kind: string): void {
+    const res = bootstrapUncertainty({ dataset, fit: f, config: cfg });
+    expect(res.ok).toBe(false);
+    if (!res.ok) {
+      expect(res.error.code).toBe('BOOTSTRAP_INPUT_MISMATCH');
+      expect(res.error.details?.kind).toBe(kind);
+    }
+  }
+
+  it('rejects a shifted time grid (same shape, different times)', () => {
+    expectMismatch(
+      { ...ds, points: ds.points.map((p) => ({ t: p.t + 1, concentrations: p.concentrations })) },
+      'observation-missing',
+    );
+  });
+
+  it('rejects changed observed values', () => {
+    const changed: ExperimentDataset = {
+      ...ds,
+      points: ds.points.map((p, i) => {
+        if (i !== 5) return p;
+        const a = p.concentrations.A;
+        if (a === undefined) throw new Error('test data must contain A');
+        return { t: p.t, concentrations: { ...p.concentrations, A: a * 2 } };
+      }),
+    };
+    expectMismatch(changed, 'observation-changed');
+  });
+
+  it('rejects a changed missing mask (an observation the fit used is now absent)', () => {
+    const masked: ExperimentDataset = {
+      ...ds,
+      points: ds.points.map((p, i) => {
+        if (i !== 0) return p;
+        const c = { ...p.concentrations };
+        delete c.B;
+        return { t: p.t, concentrations: c };
+      }),
+    };
+    expectMismatch(masked, 'observation-missing');
+  });
+
+  it('rejects extra observations the fit never used', () => {
+    const extra: ExperimentDataset = {
+      ...ds,
+      points: [...ds.points, { t: 63, concentrations: { A: 0.001, B: 0.05, C: 0.9 } }],
+    };
+    expectMismatch(extra, 'mask-changed');
+  });
+
+  it('rejects species outside the fitted model', () => {
+    const renamed: ExperimentDataset = {
+      ...ds,
+      species: ['A', 'B', 'X'],
+      points: ds.points.map((p) => {
+        const a = p.concentrations.A;
+        const b = p.concentrations.B;
+        const cVal = p.concentrations.C;
+        if (a === undefined || b === undefined || cVal === undefined) {
+          throw new Error('test data must contain A, B, C');
+        }
+        const c: Record<string, number> = { A: a, B: b, X: cVal };
+        return { t: p.t, concentrations: c };
+      }),
+    };
+    expectMismatch(renamed, 'species');
+  });
+
+  it('rejects a conflicting declared source model in meta', () => {
+    expectMismatch({ ...ds, meta: { ...ds.meta, model: 'first-order-decay' } }, 'model');
+  });
+
+  it('rejects identical id/name but different content (never trusts the file name)', () => {
+    const other = synthetic(0.01, 402);
+    expectMismatch({ ...other, id: ds.id, name: ds.name }, 'observation-changed');
+  });
+
+  it('accepts a renamed id/name when the content is identical', () => {
+    const res = bootstrapUncertainty({
+      dataset: { ...ds, id: 'renamed-id', name: 'renamed-name' },
+      fit: f,
+      config: cfg,
+    });
+    expect(res.ok).toBe(true);
+    if (res.ok) expect(res.value.status).toBe('completed');
+  });
+});
+
+describe('parametric bootstrap: original-fit quality gates', () => {
+  const ds = synthetic(0.01, 440);
+  const f = fitOf(ds);
+  const cfg: BootstrapConfig = { method: 'parametric', nResamples: 20, seed: 2 };
+
+  function expectRefusal(fit: FitResult, reason: string): void {
+    const res = bootstrapUncertainty({ dataset: ds, fit, config: cfg });
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    const b = res.value;
+    expect(b.status).toBe('not-executed');
+    expect(b.notExecutedReason).toBe(reason);
+    expect(b.nAttempted).toBe(0);
+    expect(b.replicates).toHaveLength(0);
+    expect(b.nFailed).toBe(0); // refusal is NOT a sampling failure
+    expect(b.failureCounts).toEqual({});
+    expect(b.parameters).toHaveLength(0);
+    expect(b.intervalsReliable).toBe(false);
+    expect(b.reliability.status).toBe('not-executed');
+    expect(b.warnings.length).toBeGreaterThan(0);
+  }
+
+  it('refuses a non-converged original fit before any resampling', () => {
+    expectRefusal({ ...f, converged: false }, 'fit-not-converged');
+  });
+
+  it('refuses an invalid-quality original fit even if the optimizer converged', () => {
+    expectRefusal(
+      { ...f, quality: { status: 'invalid', trustworthy: false, reasons: ['test: scientifically invalid'] } },
+      'fit-invalid-quality',
+    );
+  });
+
+  it('runs a suspect original fit with an explicit warning and caution reliability', () => {
+    // Natural suspect scenario: late-time data (t = 100..160 s) where A has
+    // decayed to ~3e-4 while the confirmed IC is A0 = 1 (ratio ~3e3 >= 1e3).
+    // The fit converges and stays identifiable, but quality is 'suspect'.
+    const lateGrid = Array.from({ length: 21 }, (_, i) => 100 + i * 3);
+    const res = generateSyntheticDataset(consecutiveFirstOrder, ic, [K1, K2], {
+      name: 'late-time',
+      tGrid: lateGrid,
+      noiseSd: 0.01,
+      relativeNoise: true,
+      seed: 410,
+    });
+    if (!res.ok) throw new Error(res.error.message);
+    const late = res.value;
+    const lf = fitOf(late);
+    expect(lf.converged).toBe(true);
+    expect(lf.quality.status).toBe('suspect');
+    expect(lf.uncertainty.identifiable).toBe(true);
+    const b = run(late, lf, { method: 'parametric', nResamples: 40, seed: 411 });
+    expect(b.status).toBe('completed');
+    expect(b.nSuccessful).toBe(40);
+    expect(b.intervalsReliable).toBe(true); // sampling itself is adequate
+    expect(b.reliability.status).toBe('caution');
+    expect(b.reliability.suspectOriginalFit).toBe(true);
+    expect(b.reliability.reasons).toContain('suspect-original-fit');
+    expect(b.warnings.some((w) => w.includes('suspect'))).toBe(true);
+  });
+});
+
+describe('parametric bootstrap: noise-scale degenerate/invalid gates', () => {
+  const ds = synthetic(0.01, 450);
+  const f = fitOf(ds);
+  const cfg: BootstrapConfig = { method: 'parametric', nResamples: 20, seed: 3 };
+
+  function expectRefusal(dataset: ExperimentDataset, fit: FitResult, reason: string): void {
+    const res = bootstrapUncertainty({ dataset, fit, config: cfg });
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    const b = res.value;
+    expect(b.status).toBe('not-executed');
+    expect(b.notExecutedReason).toBe(reason);
+    expect(b.nAttempted).toBe(0);
+    expect(b.nFailed).toBe(0);
+    expect(b.parameters).toHaveLength(0);
+    expect(b.intervalsReliable).toBe(false);
+    expect(b.reliability.status).toBe('not-executed');
+    expect(b.warnings.length).toBeGreaterThan(0);
+  }
+
+  it('refuses exactly-zero residuals: resampling would be a point mass, not a CI', () => {
+    // Build a dataset/fit pair with exactly zero residuals (observed = predicted
+    // everywhere) so the consistency pre-check passes and the noise gate fires.
+    const predByKey = new Map(f.residuals.map((r) => [`${r.t}|${r.species}`, r.predicted]));
+    const exactDs: ExperimentDataset = {
+      ...ds,
+      points: ds.points.map((p) => {
+        const c: Record<string, number> = {};
+        for (const sp of Object.keys(p.concentrations)) {
+          const v = predByKey.get(`${p.t}|${sp}`);
+          if (v === undefined) throw new Error(`missing prediction for ${p.t}|${sp}`);
+          c[sp] = v;
+        }
+        return { t: p.t, concentrations: c };
+      }),
+    };
+    const zeroFit: FitResult = {
+      ...f,
+      residuals: f.residuals.map((r) => ({ ...r, observed: r.predicted, residual: 0 })),
+    };
+    expectRefusal(exactDs, zeroFit, 'noise-scale-degenerate');
+  });
+
+  it('refuses a non-finite WLS sigma (a zero weight means sigma = Infinity)', () => {
+    const weights: WeightConfig = {
+      mode: 'wls',
+      bySpecies: {
+        A: { kind: 'absolute', sigma: 0.02 },
+        B: { kind: 'absolute', sigma: 0.02 },
+        C: { kind: 'absolute', sigma: 0.02 },
+      },
+    };
+    const wls = fitOf(ds, weights);
+    const bad: FitResult = {
+      ...wls,
+      weightsUsed: wls.weightsUsed.map((w, i) => (i === 0 ? 0 : w)),
+    };
+    expectRefusal(ds, bad, 'noise-scale-invalid');
+  });
+
+  it('refuses NaN residuals (non-finite OLS noise scale)', () => {
+    const bad: FitResult = {
+      ...f,
+      residuals: f.residuals.map((r, i) => (i === 0 ? { ...r, residual: Number.NaN } : r)),
+    };
+    expectRefusal(ds, bad, 'noise-scale-invalid');
+  });
+
+  it('noiseless data: tiny positive scale, stalled refits recorded, CIs suppressed honestly', () => {
+    // noiseSd = 0 gives residuals at roundoff level (sigma ~ 1e-16 > 0), so the
+    // degenerate gate does NOT fire. Many warm-start refits then stall on the
+    // numerically flat objective; every failure is recorded and the
+    // success-count rule suppresses the CI instead of fabricating certainty.
+    const res = generateSyntheticDataset(consecutiveFirstOrder, ic, [K1, K2], {
+      name: 'noiseless',
+      tGrid,
+      noiseSd: 0,
+      relativeNoise: false,
+      seed: 420,
+    });
+    if (!res.ok) throw new Error(res.error.message);
+    const exact = res.value;
+    const ef = fitOf(exact);
+    const b = run(exact, ef, { method: 'parametric', nResamples: 40, seed: 421 });
+    expect(b.status).toBe('completed');
+    expect(b.nAttempted).toBe(40);
+    expect(b.nFailed).toBeGreaterThan(0);
+    expect(b.failureCounts['not-converged']).toBeGreaterThan(0);
+    expect(b.nSuccessful).toBeLessThan(30);
+    for (const p of b.parameters) {
+      expect(p.ci).toBeNull();
+      if (p.mean !== null) expect(Number.isFinite(p.mean)).toBe(true);
+      if (p.standardError !== null) expect(Number.isFinite(p.standardError)).toBe(true);
+    }
+    expect(b.intervalsReliable).toBe(false);
+    expect(b.reliability.status).toBe('unreliable');
+    expect(b.reliability.reasons).toContain('insufficient-successful');
+    expect(b.warnings.some((w) => w.includes('未静默丢弃'))).toBe(true);
+  });
+});
+
+describe('parametric bootstrap: bound-hit risk downgrades reliability at full success', () => {
+  it('100% success but 20% of replicates on a bound => intervals NOT reliable', () => {
+    const ds = synthetic(0.01, 460);
+    const base = fitOf(ds);
+    let call = 0;
+    const double: RefitFn = () => {
+      const b = call++;
+      // Every refit succeeds; every 5th lands k1 exactly on its lower bound.
+      return b % 5 === 0
+        ? ok({ ...base, params: { ...base.params, k1: base.boundsUsed.k1[0] } })
+        : ok(base);
+    };
+    const res = runBootstrap(
+      { dataset: ds, fit: base, config: { method: 'parametric', nResamples: 50, seed: 9 } },
+      double,
+    );
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    const b = res.value;
+    expect(b.nSuccessful).toBe(50);
+    expect(b.successRate).toBe(1);
+    expect(pstats(b, 'k1').boundHitRate).toBeCloseTo(0.2, 12);
+    expect(pstats(b, 'k1').ci).not.toBeNull(); // 50 >= 30, CI emitted...
+    expect(b.intervalsReliable).toBe(false); // ...but truncation risk downgrades it
+    expect(b.reliability.samplingAdequate).toBe(true);
+    expect(b.reliability.boundHitRisk).toBe(true);
+    expect(b.reliability.status).toBe('unreliable');
+    expect(b.reliability.reasons).toEqual(['bound-hit-risk']);
+    expect(b.warnings.some((w) => w.includes('触界'))).toBe(true);
+  });
+});
+
+describe('parametric bootstrap: very low concentrations (A0 = 1e-9 mol/L)', () => {
+  it('stays identifiable and finite, and both CIs cover the truth at 1e-11 absolute noise', () => {
+    const icLow: InitialState = { t0: 0, values: { A: 1e-9, B: 0, C: 0 } };
+    const res = generateSyntheticDataset(consecutiveFirstOrder, icLow, [K1, K2], {
+      name: 'dilute',
+      tGrid,
+      noiseSd: 1e-11,
+      relativeNoise: false,
+      seed: 430,
+    });
+    if (!res.ok) throw new Error(res.error.message);
+    const ds = res.value;
+    const fr = fitModel(ds, { modelId: 'consecutive-first-order', initialState: icLow });
+    expect(fr.ok).toBe(true);
+    if (!fr.ok) return;
+    const f = fr.value;
+    expect(f.uncertainty.identifiable).toBe(true);
+    const b = run(ds, f, { method: 'parametric', nResamples: 60, seed: 431 });
+    expect(b.status).toBe('completed');
+    expect(b.nSuccessful).toBeGreaterThanOrEqual(50);
+    expect(b.intervalsReliable).toBe(true);
+    expect(b.reliability.status).toBe('reliable');
+    for (const [id, truth] of [
+      ['k1', K1],
+      ['k2', K2],
+    ] as const) {
+      const p = pstats(b, id);
+      expect(p.ci).not.toBeNull();
+      if (p.ci) {
+        expect(p.ci[0]).toBeLessThanOrEqual(truth);
+        expect(p.ci[1]).toBeGreaterThanOrEqual(truth);
+      }
+      expect(Number.isFinite(p.mean ?? Number.NaN)).toBe(true);
+      expect(Number.isFinite(p.standardError ?? Number.NaN)).toBe(true);
+    }
+    for (const r of b.replicates) {
+      if (!r.params) continue;
+      for (const v of Object.values(r.params)) expect(Number.isFinite(v)).toBe(true);
+    }
   });
 });

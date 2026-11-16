@@ -29,6 +29,8 @@ const CODE_MESSAGES: Record<EngineErrorCode, string> = {
   FIT_CONFIG_INVALID: '拟合配置非法：评估预算 maxEvaluations 需为 ≥67 的整数，容差需为有限正数',
   FIT_WEIGHTS_INVALID:
     '观测权重配置非法：σ 须由用户声明且为有限正数（不得用残差估计），WLS 需覆盖全部观测物种，自定义权重须为有限正数且不重复',
+  BOOTSTRAP_INPUT_MISMATCH:
+    'Bootstrap 输入不一致：数据集与拟合结果不匹配（模型、时间点、观测值或缺失掩码已变化），请对当前数据集重新拟合后再执行 Bootstrap',
   NOT_IMPLEMENTED: '该功能尚未实现',
 };
 
