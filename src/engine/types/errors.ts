@@ -23,6 +23,8 @@ export type EngineErrorCode =
   | 'FIT_NOT_IDENTIFIABLE'
   | 'FIT_CONFIG_INVALID'
   | 'FIT_WEIGHTS_INVALID'
+  | 'BOOTSTRAP_INPUT_MISMATCH'
+  | 'WORKER_INTERNAL_ERROR'
   | 'NOT_IMPLEMENTED';
 
 export interface EngineError {

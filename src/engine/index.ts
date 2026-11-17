@@ -24,6 +24,11 @@ export { validateDataset, validateInitialState, checkObservationsForModel } from
 export { parseCsv, type CsvImportOptions } from './data/csv';
 export { generateSyntheticDataset, type SyntheticOptions } from './data/synthetic';
 export { datasetToCsv, fitResultToJson, fitResidualsToCsv } from './data/export';
+export {
+  bootstrapResultToJson,
+  bootstrapReplicatesToCsv,
+  bootstrapParamsToCsv,
+} from './data/bootstrapExport';
 
 export {
   fitModel,
@@ -40,7 +45,21 @@ export {
   type BrentOptions,
   type BrentResult,
 } from './fitting';
-export { bootstrapUncertainty } from './uncertainty/bootstrap';
+export {
+  bootstrapUncertainty,
+  runBootstrap,
+  type RefitFn,
+} from './uncertainty/bootstrap';
+export {
+  replicateSeed,
+  estimateNoiseScale,
+  assessNoiseScale,
+  simulateReplicateDataset,
+  NUMERICAL_DOMINATED_REL,
+  AMBIGUOUS_NOISE_REL,
+  type NoiseModel,
+  type NoiseScaleAssessment,
+} from './uncertainty/resample';
 export { profileLikelihood } from './uncertainty/profile';
 export { fisherInformation } from './uncertainty/fisher';
 export {
