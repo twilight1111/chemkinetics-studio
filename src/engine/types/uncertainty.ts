@@ -282,25 +282,54 @@ export interface ProfileLikelihoodResult {
 }
 
 /**
- * Phase-4 reserved interface: Fisher information at a design (candidate
- * sampling times) for D-optimal experimental design. NOT_IMPLEMENTED for now.
+ * Phase-4 Fisher information at a design (candidate sampling times) for
+ * D-optimal experimental design. Local diagnostic at nominal parameters;
+ * the design search itself (optimizeSampling) remains NOT_IMPLEMENTED.
  */
 export interface FisherInformationConfig {
   modelId: string;
   initialState: InitialState;
-  /** Parameter values at which to evaluate the information matrix. */
+  /** Full parameter vector (every model parameter id) at which to linearize. */
   params: Record<string, number>;
-  /** Candidate sampling times (seconds). */
+  /** Candidate sampling times (absolute seconds, strictly increasing, >= t0). */
   times: number[];
-  /** User-declared measurement sigma per species (mol/L); default unit weights. */
+  /**
+   * User-declared measurement sigma per observed species (mol/L), finite > 0.
+   * Legacy: when omitted, unit weights are used and disclosed in assumptions.
+   */
   sigma?: Record<SpeciesId, number>;
+  /**
+   * Free parameter ids whose information is evaluated, in matrix order.
+   * Default: all non-fixed model parameters in model declaration order.
+   * Fixed parameters cannot be listed.
+   */
+  parameterIds?: string[];
+  /** Species assumed measurable at every time. Default: all model species. */
+  observedSpecies?: SpeciesId[];
 }
 
 export interface FisherInformationResult {
   parameterIds: string[];
-  /** Fisher information matrix, rows/cols in parameterIds order. */
+  /** Fisher information matrix, rows/cols in parameterIds order (working space). */
   matrix: number[][];
-  /** log det(matrix); -Infinity when singular. */
+  /** Natural log det(matrix); -Infinity when rank-deficient. Never regularized. */
   logDeterminant: number;
+  /** Spectral condition number; Infinity when rank-deficient. */
   conditionNumber: number;
+  /** Numerical rank via relative eigenvalue threshold (1e-12 of lambda_max). */
+  rank: number;
+  nParameters: number;
+  /** times.length × observedSpecies.length. */
+  nMeasurements: number;
+  /** Full rank and condition number < 1e8; local design diagnostic only. */
+  identifiable: boolean;
+  /**
+   * Whether logDeterminant is a finite, usable D-optimality score.
+   * false when rank-deficient or when Cholesky fails despite full rank
+   * (identifiable may still be true in that numerical edge case).
+   * Design optimizers must never score a design with this flag false.
+   */
+  logDeterminantValid: boolean;
+  assumptions: string;
+  warnings: string[];
 }
