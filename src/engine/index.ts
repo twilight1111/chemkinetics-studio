@@ -67,3 +67,13 @@ export {
   type SamplingDesignConfig,
   type SamplingDesignResult,
 } from './design/sampling';
+export {
+  samplingDesignToJson,
+  samplingTimesToCsv,
+  reconstructSamplingDesignConfig,
+  SAMPLING_NULL_SEMANTICS,
+  type ScoreDto,
+  type ConditionNumberDto,
+  type ImprovementDto,
+  type SamplingMathConfig,
+} from './data/samplingExport';
