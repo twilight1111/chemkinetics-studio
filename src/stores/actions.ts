@@ -142,6 +142,6 @@ export function runFit(): void {
     weights,
     optimizer: { initialParams: fitInitialParams },
   });
-  if (res.ok) setFitResult(res.value, null);
+  if (res.ok) setFitResult(res.value, null, dataset);
   else setFitResult(null, res.error);
 }
