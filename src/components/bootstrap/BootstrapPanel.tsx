@@ -92,7 +92,7 @@ export default function BootstrapPanel() {
   }, [status]);
 
   const canStart = Boolean(dataset) && Boolean(fitResult) && status !== 'running';
-  const elapsedMs = startedAt === null ? 0 : (finishedAt ?? now) - startedAt;
+  const elapsedMs = startedAt === null ? 0 : Math.max(0, (finishedAt ?? now) - startedAt);
   const percent =
     progress && progress.total > 0
       ? Math.min(100, Math.round((progress.completed / progress.total) * 100))
