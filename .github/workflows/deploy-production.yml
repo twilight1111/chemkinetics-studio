@@ -1,0 +1,344 @@
+name: Deploy Production
+
+# Trust boundary (R01):
+#   * Workflow definition: this file must live on main. workflow_dispatch runs
+#     the YAML from the selected ref, so a dev-branch copy of this workflow must
+#     never be able to reach deployment credentials. The real control is the
+#     GitHub Environment `production` branch policy (main only) plus Environment
+#     Secrets; the `github.ref` guard below is defense in depth, not the only
+#     barrier.
+#   * Source build: checkout of the triggering commit only (main for push).
+#   * Credential holder: only the `deploy` job references environment
+#     `production`. The build job has no secrets.
+#   * Server operations: mkdir/rsync/test/readlink + the three root-owned
+#     scripts under /opt/chemkinetics-studio/bin. The deploy user has no sudo.
+#
+# Required repository configuration (see docs/SECRETS.md):
+#   - Environment `production` with a deployment branch policy allowing only
+#     `refs/heads/main`.
+#   - Environment Secrets: DEPLOY_SSH_PRIVATE_KEY, DEPLOY_KNOWN_HOSTS,
+#     DEPLOY_HOST, DEPLOY_PORT, DEPLOY_USER.
+#   - Repository variable PRODUCTION_DEPLOY_ENABLED = "true" to allow push
+#     auto-deploy. Anything else (missing/empty/"false") keeps auto-deploy off.
+#   - Environment/repository variable DEPLOY_SITE_BASE (default
+#     /var/www/chemkinetics-studio) and PUBLIC_BASE_URL.
+# If the repository plan cannot isolate workflow definitions and secrets as
+# described, do NOT enable push auto-deploy: use the manual dispatch path or
+# download the CI artifact and upload it over a secure channel.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Type DEPLOY-PRODUCTION to deploy this main commit manually
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: "24"
+
+jobs:
+  build:
+    name: Build and verify
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Test
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+      - name: Write version manifest
+        env:
+          DEPLOY_ENV: production
+          SOURCE_REF: refs/heads/main
+          TARGET_SHA: ${{ github.sha }}
+        run: |
+          node -e '
+          const fs = require("fs"), p = require("path");
+          const d = "dist";
+          const html = fs.readFileSync(p.join(d, "index.html"), "utf8");
+          function must(re, label) {
+            const m = html.match(re);
+            if (!m) throw new Error("cannot find " + label + " in index.html");
+            return m[1];
+          }
+          const entry = "/assets/" + must(/src="\/assets\/(index-[^"]+\.js)"/, "entry js");
+          const css = "/assets/" + must(/href="\/assets\/(index-[^"]+\.css)"/, "entry css");
+          const files = fs.readdirSync(p.join(d, "assets"));
+          function worker(prefix) {
+            const f = files.find((x) => x.startsWith(prefix) && x.endsWith(".js"));
+            if (!f) throw new Error("missing " + prefix + " asset");
+            return "/assets/" + f;
+          }
+          const assets = { entry, css, bootstrapWorker: worker("bootstrap.worker-"), samplingWorker: worker("sampling.worker-") };
+          for (const a of Object.values(assets)) {
+            if (!fs.existsSync(p.join(d, a))) throw new Error("missing asset file " + a);
+          }
+          const v = {
+            application: "chemkinetics-studio",
+            environment: process.env.DEPLOY_ENV,
+            commitSha: process.env.TARGET_SHA,
+            sourceRef: process.env.SOURCE_REF,
+            buildTime: new Date().toISOString(),
+            workflowRunId: process.env.GITHUB_RUN_ID,
+            workflowRunAttempt: process.env.GITHUB_RUN_ATTEMPT,
+            repository: process.env.GITHUB_REPOSITORY,
+            assets
+          };
+          fs.writeFileSync(p.join(d, "version.json"), JSON.stringify(v, null, 2) + "\n");
+          console.log(JSON.stringify(v, null, 2));
+          '
+
+      - name: Verify build artifacts
+        run: |
+          set -euo pipefail
+          test -f dist/index.html
+          test -f dist/version.json
+          node -e '
+          const fs = require("fs"), p = require("path");
+          const d = "dist";
+          const html = fs.readFileSync(p.join(d, "index.html"), "utf8");
+          const refs = [...html.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)].map((m) => m[1]);
+          if (refs.length === 0) throw new Error("no asset references found in index.html");
+          for (const r of refs) {
+            if (r.includes("..")) throw new Error("path traversal in asset reference " + r);
+            if (!fs.existsSync(p.join(d, r))) throw new Error("missing referenced asset " + r);
+          }
+          const files = fs.readdirSync(p.join(d, "assets"));
+          for (const prefix of ["bootstrap.worker-", "sampling.worker-"]) {
+            if (!files.some((f) => f.startsWith(prefix) && f.endsWith(".js"))) {
+              throw new Error("worker bundle missing: " + prefix);
+            }
+          }
+          console.log("artifact integrity OK (" + refs.length + " asset references)");
+          '
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: production-dist-${{ github.sha }}
+          path: dist
+          if-no-files-found: error
+          retention-days: 3
+
+  deploy:
+    name: Deploy to production server
+    needs: build
+    # R02: production auto-deploy is opt-in. A missing/empty/non-"true"
+    # PRODUCTION_DEPLOY_ENABLED skips this job entirely; the build still runs.
+    # Manual dispatch requires the explicit confirm string and main.
+    # The `production` Environment branch policy (main only) is the hard gate.
+    if: >-
+      (github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.PRODUCTION_DEPLOY_ENABLED == 'true') ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.confirm == 'DEPLOY-PRODUCTION')
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Preflight deployment configuration
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_SSH_PRIVATE_KEY: ${{ secrets.DEPLOY_SSH_PRIVATE_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          SITE_BASE: ${{ vars.DEPLOY_SITE_BASE }}
+          PUBLIC_BASE_URL: ${{ vars.PUBLIC_BASE_URL }}
+        run: |
+          set -euo pipefail
+          SITE_BASE="${SITE_BASE:-/var/www/chemkinetics-studio}"
+          missing=0
+          for name in DEPLOY_HOST DEPLOY_PORT DEPLOY_USER DEPLOY_SSH_PRIVATE_KEY DEPLOY_KNOWN_HOSTS PUBLIC_BASE_URL; do
+            if [ -z "${!name:-}" ]; then echo "::error::$name is not configured"; missing=1; fi
+          done
+          [ "$missing" -eq 0 ] || exit 1
+          [[ "$DEPLOY_HOST" =~ ^[A-Za-z0-9._:-]+$ ]] || { echo "::error::DEPLOY_HOST has invalid characters"; exit 1; }
+          [[ "$DEPLOY_PORT" =~ ^[0-9]{1,5}$ ]] || { echo "::error::DEPLOY_PORT must be numeric"; exit 1; }
+          [[ "$DEPLOY_USER" =~ ^[a-z_][a-z0-9_-]*$ ]] || { echo "::error::DEPLOY_USER has invalid characters"; exit 1; }
+          [[ "$SITE_BASE" =~ ^/[A-Za-z0-9._/-]+$ ]] || { echo "::error::DEPLOY_SITE_BASE must be an absolute path with safe characters"; exit 1; }
+          case "$SITE_BASE" in *..*) echo "::error::DEPLOY_SITE_BASE must not contain '..'"; exit 1 ;; esac
+          [[ "$PUBLIC_BASE_URL" =~ ^https?://[A-Za-z0-9._:/-]+$ ]] || { echo "::error::PUBLIC_BASE_URL must be an http(s) URL"; exit 1; }
+
+      - name: Download build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: production-dist-${{ github.sha }}
+          path: dist
+
+      - name: Verify artifact provenance
+        env:
+          TARGET_SHA: ${{ github.sha }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          node -e '
+          const fs = require("fs");
+          const v = JSON.parse(fs.readFileSync("dist/version.json", "utf8"));
+          const fail = (m) => { throw new Error(m); };
+          if (v.application !== "chemkinetics-studio") fail("application mismatch");
+          if (v.commitSha !== process.env.TARGET_SHA) fail("commitSha mismatch");
+          if (v.environment !== "production") fail("environment mismatch");
+          if (v.repository !== process.env.REPOSITORY) fail("repository mismatch");
+          if (String(v.workflowRunId) !== process.env.RUN_ID) fail("artifact was not built by this workflow run");
+          if (String(v.workflowRunAttempt) !== process.env.RUN_ATTEMPT) fail("artifact attempt mismatch");
+          console.log("artifact verified for " + v.commitSha + " run " + v.workflowRunId + "#" + v.workflowRunAttempt);
+          '
+
+      - name: Configure SSH
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_SSH_PRIVATE_KEY: ${{ secrets.DEPLOY_SSH_PRIVATE_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          install -d -m 700 "$HOME/.ssh"
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          printf '%s\n' "$DEPLOY_SSH_PRIVATE_KEY" > "$HOME/.ssh/deploy_key"
+          cat > "$HOME/.ssh/config" <<EOF
+          Host ckdeploy
+            HostName $DEPLOY_HOST
+            Port $DEPLOY_PORT
+            User $DEPLOY_USER
+            IdentityFile ~/.ssh/deploy_key
+            IdentitiesOnly yes
+            StrictHostKeyChecking yes
+            UserKnownHostsFile ~/.ssh/known_hosts
+            BatchMode yes
+          EOF
+          chmod 600 "$HOME/.ssh/known_hosts" "$HOME/.ssh/deploy_key" "$HOME/.ssh/config"
+
+      - name: Upload release files
+        env:
+          SITE_BASE: ${{ vars.DEPLOY_SITE_BASE }}
+        run: |
+          set -euo pipefail
+          SITE_BASE="${SITE_BASE:-/var/www/chemkinetics-studio}"
+          incoming="$SITE_BASE/production/incoming/$GITHUB_SHA"
+          ssh ckdeploy "mkdir -p -- '$incoming'"
+          rsync -az --delete -e ssh -- dist/ "ckdeploy:$incoming/"
+
+      - name: Verify uploaded release
+        env:
+          SITE_BASE: ${{ vars.DEPLOY_SITE_BASE }}
+        run: |
+          set -euo pipefail
+          SITE_BASE="${SITE_BASE:-/var/www/chemkinetics-studio}"
+          incoming="$SITE_BASE/production/incoming/$GITHUB_SHA"
+          ssh ckdeploy "test -f '$incoming/index.html' && test -f '$incoming/version.json' && grep -qF '\"commitSha\": \"$GITHUB_SHA\"' '$incoming/version.json' && grep -qF '\"environment\": \"production\"' '$incoming/version.json'"
+
+      - name: Record previous release
+        id: previous
+        env:
+          SITE_BASE: ${{ vars.DEPLOY_SITE_BASE }}
+        run: |
+          set -euo pipefail
+          SITE_BASE="${SITE_BASE:-/var/www/chemkinetics-studio}"
+          previous="$(ssh ckdeploy "readlink -f '$SITE_BASE/production/current' 2>/dev/null || true")"
+          previous="$(basename "${previous:-none}")"
+          if [ "$previous" != "none" ] && ! [[ "$previous" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::unexpected current release name: $previous"
+            exit 1
+          fi
+          echo "previous=$previous" >> "$GITHUB_OUTPUT"
+          echo "Previous release: $previous"
+
+      - name: Activate release (server-side script)
+        id: activate
+        run: |
+          set -euo pipefail
+          output="$(ssh ckdeploy "/opt/chemkinetics-studio/bin/deploy-release.sh production '$GITHUB_SHA'")"
+          printf '%s\n' "$output"
+          if printf '%s\n' "$output" | grep -qx "DEPLOYED_RELEASE=$GITHUB_SHA"; then
+            echo "activated=deployed" >> "$GITHUB_OUTPUT"
+          elif printf '%s\n' "$output" | grep -qx "ALREADY_DEPLOYED=$GITHUB_SHA"; then
+            echo "activated=already" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::server did not confirm publication of $GITHUB_SHA"
+            exit 1
+          fi
+
+      - name: Public smoke test
+        id: public_smoke
+        env:
+          PUBLIC_BASE_URL: ${{ vars.PUBLIC_BASE_URL }}
+        run: |
+          set -euo pipefail
+          base="${PUBLIC_BASE_URL%/}"
+          version="$(curl -fsS --max-time 20 "$base/version.json")"
+          printf '%s' "$version" | grep -qF "\"commitSha\": \"$GITHUB_SHA\""
+          printf '%s' "$version" | grep -qF '"environment": "production"'
+          for route in / /analysis /comparison /design; do
+            code="$(curl -sS -o /tmp/ck-page -w '%{http_code}' --max-time 20 "$base$route")"
+            if [ "$code" != "200" ] || ! grep -q 'id="root"' /tmp/ck-page; then
+              echo "::error::production route $route failed (HTTP $code)"
+              exit 1
+            fi
+          done
+          echo "public smoke passed for $GITHUB_SHA"
+
+      - name: Recover previous release after failed public smoke
+        if: failure() && steps.public_smoke.outcome == 'failure' && steps.activate.outcome == 'success'
+        env:
+          PREVIOUS: ${{ steps.previous.outputs.previous }}
+          TARGET_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          # Recovery is a locked server-side transaction: it only acts while
+          # `current` still points at TARGET_SHA, restores the previous
+          # release when it is still on disk, and discards the failed first
+          # deployment otherwise. The workflow never removes `current`.
+          [[ "$TARGET_SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::unexpected target sha"; exit 1; }
+          [ "$PREVIOUS" = "none" ] || [[ "$PREVIOUS" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::unexpected previous release"; exit 1; }
+          output="$(ssh ckdeploy "/opt/chemkinetics-studio/bin/rollback-release.sh production --recover-failed '$TARGET_SHA' '${PREVIOUS}'")"
+          printf '%s\n' "$output"
+          if printf '%s\n' "$output" | grep -Eq '^(ROLLED_BACK_TO|DISCARDED_CURRENT|RECOVERY_NOT_APPLICABLE)='; then
+            exit 0
+          fi
+          echo "::error::server-side recovery did not report a verified outcome"
+          exit 1
+
+      - name: Summary
+        if: always()
+        env:
+          TARGET_SHA: ${{ github.sha }}
+          EVENT_NAME: ${{ github.event_name }}
+          PREVIOUS: ${{ steps.previous.outputs.previous }}
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          {
+            echo "### Production deployment"
+            echo ""
+            echo "- commit: \`$TARGET_SHA\`"
+            echo "- triggered by: $EVENT_NAME"
+            echo "- previous: \`$PREVIOUS\`"
+            echo "- job status: $JOB_STATUS"
+          } >> "$GITHUB_STEP_SUMMARY"

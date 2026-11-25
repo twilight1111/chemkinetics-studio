@@ -1,0 +1,435 @@
+name: Deploy Preview
+
+# Trust boundary (R01):
+#   * This workflow must be dispatched from main (`github.ref` guard below).
+#     The hard control is the GitHub Environment `preview` deployment branch
+#     policy (main only) plus Environment Secrets; a dev branch that edits this
+#     file cannot obtain those secrets once the policy is configured.
+#   * The dev branch is only source input: the build job checks out the resolved
+#     commit with `persist-credentials: false` and no secrets. The deploy job
+#     holds the preview credentials and only uploads to <env>/preview.
+#   * The deployed code is therefore untrusted application code but never
+#     controls the deploy logic or its credentials.
+#
+# Required repository configuration (see docs/SECRETS.md):
+#   - Environment `preview`, branch policy main only.
+#   - Environment Secrets: DEPLOY_SSH_PRIVATE_KEY, DEPLOY_KNOWN_HOSTS,
+#     DEPLOY_HOST, DEPLOY_PORT, DEPLOY_USER and, for the optional public smoke,
+#     PREVIEW_AUTH_USER / PREVIEW_AUTH_PASSWORD.
+#   - Variable DEPLOY_SITE_BASE (default /var/www/chemkinetics-studio) and the
+#     optional PREVIEW_BASE_URL (HTTPS tunnel/VPN endpoint; http:// is rejected).
+#     When PREVIEW_BASE_URL is empty the public smoke is skipped; the server-side
+#     loopback smoke (127.0.0.1:18081) still gates publication.
+# If the repository plan cannot isolate workflow definitions and secrets, do
+# not add preview secrets: fall back to CI build + manual secure upload.
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch name on origin (e.g. feat/p5-1-first-order-models)
+        required: false
+        type: string
+      commit:
+        description: Full 40-character commit SHA (overrides ref when set)
+        required: false
+        type: string
+      confirm:
+        description: Type DEPLOY-PREVIEW to confirm
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-preview
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: "24"
+
+jobs:
+  resolve:
+    name: Resolve and trust-check target
+    if: github.ref == 'refs/heads/main' && inputs.confirm == 'DEPLOY-PREVIEW'
+    runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.resolve.outputs.sha }}
+      source_ref: ${{ steps.resolve.outputs.source_ref }}
+    steps:
+      - name: Checkout main (full history for reachability checks)
+        uses: actions/checkout@v4
+        with:
+          ref: refs/heads/main
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Resolve target commit
+        id: resolve
+        env:
+          REF_INPUT: ${{ inputs.ref }}
+          COMMIT_INPUT: ${{ inputs.commit }}
+        run: |
+          set -euo pipefail
+          # fetch-depth: 0 above already fetched every origin branch into
+          # refs/remotes/origin/* (with the job-scoped, read-only token that
+          # checkout does not persist). No extra authenticated fetch is needed
+          # here, so no token is exposed to later steps or to the build.
+          git rev-parse --verify --quiet refs/remotes/origin/main^{commit} >/dev/null \
+            || { echo "::error::origin/main is missing; checkout did not fetch all branches"; exit 1; }
+          if [ -n "${COMMIT_INPUT:-}" ]; then
+            sha="$(printf '%s' "$COMMIT_INPUT" | tr 'A-F' 'a-f')"
+            if ! printf '%s' "$sha" | grep -Eq '^[0-9a-f]{40}$'; then
+              echo "::error::commit input must be a full 40-character hex SHA"
+              exit 1
+            fi
+            git cat-file -e "$sha^{commit}"
+            if ! git branch -r --contains "$sha" | grep -q 'origin/'; then
+              echo "::error::commit $sha is not reachable from any origin branch; refusing untrusted code"
+              exit 1
+            fi
+            source_ref="commit:$sha"
+          else
+            ref="${REF_INPUT:-}"
+            if [ -z "$ref" ]; then echo "::error::provide ref or commit"; exit 1; fi
+            if ! printf '%s' "$ref" | grep -Eq '^[A-Za-z0-9][A-Za-z0-9._/-]*$'; then
+              echo "::error::invalid ref characters"; exit 1
+            fi
+            case "$ref" in
+              refs/pull/*) echo "::error::pull request refs are not deployable"; exit 1 ;;
+              *..*|*//*|*/) echo "::error::invalid ref path"; exit 1 ;;
+            esac
+            ref="${ref#refs/heads/}"
+            if ! git rev-parse --verify --quiet "refs/remotes/origin/$ref^{commit}" >/dev/null; then
+              echo "::error::branch not found on origin: $ref"
+              exit 1
+            fi
+            sha="$(git rev-parse "refs/remotes/origin/$ref^{commit}")"
+            source_ref="refs/heads/$ref"
+          fi
+          if ! printf '%s' "$sha" | grep -Eq '^[0-9a-f]{40}$'; then
+            echo "::error::resolved sha is not a full lowercase 40-character hex SHA"
+            exit 1
+          fi
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "source_ref=$source_ref" >> "$GITHUB_OUTPUT"
+          echo "Resolved $source_ref -> $sha"
+
+  build:
+    name: Build and verify
+    needs: resolve
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout target commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.resolve.outputs.sha }}
+          persist-credentials: false
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Test
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+      - name: Write version manifest
+        env:
+          DEPLOY_ENV: preview
+          SOURCE_REF: ${{ needs.resolve.outputs.source_ref }}
+          TARGET_SHA: ${{ needs.resolve.outputs.sha }}
+        run: |
+          node -e '
+          const fs = require("fs"), p = require("path");
+          const d = "dist";
+          const html = fs.readFileSync(p.join(d, "index.html"), "utf8");
+          function must(re, label) {
+            const m = html.match(re);
+            if (!m) throw new Error("cannot find " + label + " in index.html");
+            return m[1];
+          }
+          const entry = "/assets/" + must(/src="\/assets\/(index-[^"]+\.js)"/, "entry js");
+          const css = "/assets/" + must(/href="\/assets\/(index-[^"]+\.css)"/, "entry css");
+          const files = fs.readdirSync(p.join(d, "assets"));
+          function worker(prefix) {
+            const f = files.find((x) => x.startsWith(prefix) && x.endsWith(".js"));
+            if (!f) throw new Error("missing " + prefix + " asset");
+            return "/assets/" + f;
+          }
+          const assets = { entry, css, bootstrapWorker: worker("bootstrap.worker-"), samplingWorker: worker("sampling.worker-") };
+          for (const a of Object.values(assets)) {
+            if (!fs.existsSync(p.join(d, a))) throw new Error("missing asset file " + a);
+          }
+          const v = {
+            application: "chemkinetics-studio",
+            environment: process.env.DEPLOY_ENV,
+            commitSha: process.env.TARGET_SHA,
+            sourceRef: process.env.SOURCE_REF,
+            buildTime: new Date().toISOString(),
+            workflowRunId: process.env.GITHUB_RUN_ID,
+            workflowRunAttempt: process.env.GITHUB_RUN_ATTEMPT,
+            repository: process.env.GITHUB_REPOSITORY,
+            assets
+          };
+          fs.writeFileSync(p.join(d, "version.json"), JSON.stringify(v, null, 2) + "\n");
+          console.log(JSON.stringify(v, null, 2));
+          '
+
+      - name: Verify build artifacts
+        run: |
+          set -euo pipefail
+          test -f dist/index.html
+          test -f dist/version.json
+          node -e '
+          const fs = require("fs"), p = require("path");
+          const d = "dist";
+          const html = fs.readFileSync(p.join(d, "index.html"), "utf8");
+          const refs = [...html.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)].map((m) => m[1]);
+          if (refs.length === 0) throw new Error("no asset references found in index.html");
+          for (const r of refs) {
+            if (r.includes("..")) throw new Error("path traversal in asset reference " + r);
+            if (!fs.existsSync(p.join(d, r))) throw new Error("missing referenced asset " + r);
+          }
+          const files = fs.readdirSync(p.join(d, "assets"));
+          for (const prefix of ["bootstrap.worker-", "sampling.worker-"]) {
+            if (!files.some((f) => f.startsWith(prefix) && f.endsWith(".js"))) {
+              throw new Error("worker bundle missing: " + prefix);
+            }
+          }
+          console.log("artifact integrity OK (" + refs.length + " asset references)");
+          '
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: preview-dist-${{ needs.resolve.outputs.sha }}
+          path: dist
+          if-no-files-found: error
+          retention-days: 3
+
+  deploy:
+    name: Deploy to preview server
+    needs: [resolve, build]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: preview
+    steps:
+      - name: Preflight deployment configuration
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_SSH_PRIVATE_KEY: ${{ secrets.DEPLOY_SSH_PRIVATE_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          SITE_BASE: ${{ vars.DEPLOY_SITE_BASE }}
+          PREVIEW_BASE_URL: ${{ vars.PREVIEW_BASE_URL }}
+          PREVIEW_AUTH_USER: ${{ secrets.PREVIEW_AUTH_USER }}
+          PREVIEW_AUTH_PASSWORD: ${{ secrets.PREVIEW_AUTH_PASSWORD }}
+          TARGET_SHA: ${{ needs.resolve.outputs.sha }}
+        run: |
+          set -euo pipefail
+          SITE_BASE="${SITE_BASE:-/var/www/chemkinetics-studio}"
+          missing=0
+          for name in DEPLOY_HOST DEPLOY_PORT DEPLOY_USER DEPLOY_SSH_PRIVATE_KEY DEPLOY_KNOWN_HOSTS; do
+            if [ -z "${!name:-}" ]; then echo "::error::$name is not configured"; missing=1; fi
+          done
+          [ "$missing" -eq 0 ] || exit 1
+          [[ "$DEPLOY_HOST" =~ ^[A-Za-z0-9._:-]+$ ]] || { echo "::error::DEPLOY_HOST has invalid characters"; exit 1; }
+          [[ "$DEPLOY_PORT" =~ ^[0-9]{1,5}$ ]] || { echo "::error::DEPLOY_PORT must be numeric"; exit 1; }
+          [[ "$DEPLOY_USER" =~ ^[a-z_][a-z0-9_-]*$ ]] || { echo "::error::DEPLOY_USER has invalid characters"; exit 1; }
+          [[ "$SITE_BASE" =~ ^/[A-Za-z0-9._/-]+$ ]] || { echo "::error::DEPLOY_SITE_BASE must be an absolute path with safe characters"; exit 1; }
+          case "$SITE_BASE" in *..*) echo "::error::DEPLOY_SITE_BASE must not contain '..'"; exit 1 ;; esac
+          [[ "$TARGET_SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::target sha is invalid"; exit 1; }
+          if [ -n "${PREVIEW_BASE_URL:-}" ]; then
+            # Public preview must be HTTPS (or an SSH tunnel / private network
+            # endpoint). Never publish the authenticated listener over plain
+            # HTTP to the internet.
+            [[ "$PREVIEW_BASE_URL" =~ ^https://[A-Za-z0-9._:/-]+$ ]] || { echo "::error::PREVIEW_BASE_URL must be an https:// URL (use an SSH tunnel for local access)"; exit 1; }
+            if [ -z "${PREVIEW_AUTH_USER:-}" ] || [ -z "${PREVIEW_AUTH_PASSWORD:-}" ]; then
+              echo "::error::PREVIEW_AUTH_USER / PREVIEW_AUTH_PASSWORD are required when PREVIEW_BASE_URL is set"
+              exit 1
+            fi
+          else
+            echo "::notice::PREVIEW_BASE_URL is not set; skipping the optional public preview smoke (server-side loopback smoke still gates publication)"
+          fi
+
+      - name: Download build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: preview-dist-${{ needs.resolve.outputs.sha }}
+          path: dist
+
+      - name: Verify artifact provenance
+        env:
+          TARGET_SHA: ${{ needs.resolve.outputs.sha }}
+          SOURCE_REF: ${{ needs.resolve.outputs.source_ref }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          node -e '
+          const fs = require("fs");
+          const v = JSON.parse(fs.readFileSync("dist/version.json", "utf8"));
+          const fail = (m) => { throw new Error(m); };
+          if (v.application !== "chemkinetics-studio") fail("application mismatch");
+          if (v.commitSha !== process.env.TARGET_SHA) fail("commitSha mismatch");
+          if (v.environment !== "preview") fail("environment mismatch");
+          if (v.sourceRef !== process.env.SOURCE_REF) fail("sourceRef does not match the resolved target");
+          if (v.repository !== process.env.REPOSITORY) fail("repository mismatch");
+          if (String(v.workflowRunId) !== process.env.RUN_ID) fail("artifact was not built by this workflow run");
+          if (String(v.workflowRunAttempt) !== process.env.RUN_ATTEMPT) fail("artifact attempt mismatch");
+          console.log("artifact verified for " + v.commitSha + " (" + v.sourceRef + ")");
+          '
+
+      - name: Configure SSH
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_SSH_PRIVATE_KEY: ${{ secrets.DEPLOY_SSH_PRIVATE_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          install -d -m 700 "$HOME/.ssh"
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          printf '%s\n' "$DEPLOY_SSH_PRIVATE_KEY" > "$HOME/.ssh/deploy_key"
+          cat > "$HOME/.ssh/config" <<EOF
+          Host ckdeploy
+            HostName $DEPLOY_HOST
+            Port $DEPLOY_PORT
+            User $DEPLOY_USER
+            IdentityFile ~/.ssh/deploy_key
+            IdentitiesOnly yes
+            StrictHostKeyChecking yes
+            UserKnownHostsFile ~/.ssh/known_hosts
+            BatchMode yes
+          EOF
+          chmod 600 "$HOME/.ssh/known_hosts" "$HOME/.ssh/deploy_key" "$HOME/.ssh/config"
+
+      - name: Upload release files
+        env:
+          SITE_BASE: ${{ vars.DEPLOY_SITE_BASE }}
+          TARGET_SHA: ${{ needs.resolve.outputs.sha }}
+        run: |
+          set -euo pipefail
+          SITE_BASE="${SITE_BASE:-/var/www/chemkinetics-studio}"
+          incoming="$SITE_BASE/preview/incoming/$TARGET_SHA"
+          ssh ckdeploy "mkdir -p -- '$incoming'"
+          rsync -az --delete -e ssh -- dist/ "ckdeploy:$incoming/"
+
+      - name: Verify uploaded release
+        env:
+          SITE_BASE: ${{ vars.DEPLOY_SITE_BASE }}
+          TARGET_SHA: ${{ needs.resolve.outputs.sha }}
+        run: |
+          set -euo pipefail
+          SITE_BASE="${SITE_BASE:-/var/www/chemkinetics-studio}"
+          incoming="$SITE_BASE/preview/incoming/$TARGET_SHA"
+          ssh ckdeploy "test -f '$incoming/index.html' && test -f '$incoming/version.json' && grep -qF '\"commitSha\": \"$TARGET_SHA\"' '$incoming/version.json' && grep -qF '\"environment\": \"preview\"' '$incoming/version.json'"
+
+      - name: Record previous release
+        id: previous
+        env:
+          SITE_BASE: ${{ vars.DEPLOY_SITE_BASE }}
+        run: |
+          set -euo pipefail
+          SITE_BASE="${SITE_BASE:-/var/www/chemkinetics-studio}"
+          previous="$(ssh ckdeploy "readlink -f '$SITE_BASE/preview/current' 2>/dev/null || true")"
+          previous="$(basename "${previous:-none}")"
+          if [ "$previous" != "none" ] && ! [[ "$previous" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::unexpected current preview release name: $previous"
+            exit 1
+          fi
+          echo "previous=$previous" >> "$GITHUB_OUTPUT"
+          echo "Previous preview release: $previous"
+
+      - name: Activate release (server-side script)
+        id: activate
+        env:
+          TARGET_SHA: ${{ needs.resolve.outputs.sha }}
+        run: |
+          set -euo pipefail
+          output="$(ssh ckdeploy "/opt/chemkinetics-studio/bin/deploy-release.sh preview '$TARGET_SHA'")"
+          printf '%s\n' "$output"
+          if printf '%s\n' "$output" | grep -qx "DEPLOYED_RELEASE=$TARGET_SHA"; then
+            echo "activated=deployed" >> "$GITHUB_OUTPUT"
+          elif printf '%s\n' "$output" | grep -qx "ALREADY_DEPLOYED=$TARGET_SHA"; then
+            echo "activated=already" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::server did not confirm publication of $TARGET_SHA"
+            exit 1
+          fi
+
+      - name: Public smoke test (optional, preview credentials)
+        id: public_smoke
+        if: vars.PREVIEW_BASE_URL != ''
+        env:
+          PREVIEW_BASE_URL: ${{ vars.PREVIEW_BASE_URL }}
+          PREVIEW_AUTH_USER: ${{ secrets.PREVIEW_AUTH_USER }}
+          PREVIEW_AUTH_PASSWORD: ${{ secrets.PREVIEW_AUTH_PASSWORD }}
+          TARGET_SHA: ${{ needs.resolve.outputs.sha }}
+        run: |
+          set -euo pipefail
+          base="${PREVIEW_BASE_URL%/}"
+          version="$(curl -fsS --max-time 20 -u "$PREVIEW_AUTH_USER:$PREVIEW_AUTH_PASSWORD" "$base/version.json")"
+          printf '%s' "$version" | grep -qF "\"commitSha\": \"$TARGET_SHA\""
+          printf '%s' "$version" | grep -qF '"environment": "preview"'
+          for route in / /analysis /comparison /design; do
+            code="$(curl -sS -o /tmp/ck-page -w '%{http_code}' --max-time 20 -u "$PREVIEW_AUTH_USER:$PREVIEW_AUTH_PASSWORD" "$base$route")"
+            if [ "$code" != "200" ] || ! grep -q 'id="root"' /tmp/ck-page; then
+              echo "::error::preview route $route failed (HTTP $code)"
+              exit 1
+            fi
+          done
+          echo "public preview smoke passed for $TARGET_SHA"
+
+      - name: Recover previous release after failed public smoke
+        if: failure() && steps.public_smoke.outcome == 'failure' && steps.activate.outcome == 'success'
+        env:
+          PREVIOUS: ${{ steps.previous.outputs.previous }}
+          TARGET_SHA: ${{ needs.resolve.outputs.sha }}
+        run: |
+          set -euo pipefail
+          # Recovery is a locked server-side transaction: it only acts while
+          # `current` still points at TARGET_SHA, restores the previous
+          # release when it is still on disk, and discards the failed first
+          # deployment otherwise. The workflow never removes `current`.
+          [[ "$TARGET_SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::unexpected target sha"; exit 1; }
+          [ "$PREVIOUS" = "none" ] || [[ "$PREVIOUS" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::unexpected previous release"; exit 1; }
+          output="$(ssh ckdeploy "/opt/chemkinetics-studio/bin/rollback-release.sh preview --recover-failed '$TARGET_SHA' '${PREVIOUS}'")"
+          printf '%s\n' "$output"
+          if printf '%s\n' "$output" | grep -Eq '^(ROLLED_BACK_TO|DISCARDED_CURRENT|RECOVERY_NOT_APPLICABLE)='; then
+            exit 0
+          fi
+          echo "::error::server-side recovery did not report a verified outcome"
+          exit 1
+
+      - name: Summary
+        if: always()
+        env:
+          TARGET_SHA: ${{ needs.resolve.outputs.sha }}
+          SOURCE_REF: ${{ needs.resolve.outputs.source_ref }}
+          PREVIOUS: ${{ steps.previous.outputs.previous }}
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          {
+            echo "### Preview deployment"
+            echo ""
+            echo "- commit: \`$TARGET_SHA\`"
+            echo "- source: \`$SOURCE_REF\`"
+            echo "- previous: \`$PREVIOUS\`"
+            echo "- job status: $JOB_STATUS"
+          } >> "$GITHUB_STEP_SUMMARY"

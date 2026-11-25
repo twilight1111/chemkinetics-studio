@@ -1,0 +1,64 @@
+name: Infra deploy self-test (Linux)
+
+# Credential-free Linux acceptance for the deployment scripts and the nginx
+# configuration under deploy/. It runs only on ephemeral GitHub-hosted runners:
+# temporary directories, loopback-only ports, no Secrets, no Environments, no
+# real server, no repository writes, and it never deploys anything.
+#
+# This is the Linux counterpart of the local Windows-shim simulation; the shim
+# results are NOT accepted as Linux evidence.
+
+on:
+  pull_request:
+    paths:
+      - "deploy/**"
+      - ".github/workflows/infra-deploy-selftest.yml"
+  push:
+    branches: [main]
+    paths:
+      - "deploy/**"
+      - ".github/workflows/infra-deploy-selftest.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: infra-selftest-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux-selftest:
+    name: Deployment scripts + nginx on Linux
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Ensure nginx is available
+        run: |
+          set -euo pipefail
+          if ! command -v nginx >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq nginx
+          fi
+          nginx -v
+
+      - name: Run Linux integration test
+        env:
+          REQUIRE_NGINX: "1"
+        run: |
+          set -euo pipefail
+          bash deploy/tests/linux-integration.sh 2>&1 | tee /tmp/infra-selftest.log
+
+      - name: Upload diagnostics on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: infra-selftest-log-${{ github.sha }}
+          path: /tmp/infra-selftest.log
+          if-no-files-found: warn
+          retention-days: 7

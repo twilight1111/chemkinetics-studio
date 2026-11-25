@@ -1,0 +1,141 @@
+name: Rollback Deployment
+
+# Trust boundary (R01):
+#   * Dispatch from main only. The `github.ref` guard is defense in depth; the
+#     hard control is the GitHub Environment branch policy (main only) for the
+#     selected environment plus Environment Secrets.
+#   * The server script validates the environment and release id, takes the
+#     same environment lock as deploy/prune, and only reports success after a
+#     fresh smoke check. No arbitrary remote commands are accepted here.
+#
+# Required repository configuration (see docs/SECRETS.md):
+#   - Environments production and preview, branch policy main only.
+#   - Environment Secrets per environment: DEPLOY_SSH_PRIVATE_KEY,
+#     DEPLOY_KNOWN_HOSTS, DEPLOY_HOST, DEPLOY_PORT, DEPLOY_USER.
+#   - Variable DEPLOY_SITE_BASE (default /var/www/chemkinetics-studio).
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Target environment
+        required: true
+        type: choice
+        options:
+          - production
+          - preview
+      release_id:
+        description: Optional full 40-character release commit SHA (defaults to previous successful release)
+        required: false
+        type: string
+      confirm:
+        description: Type ROLLBACK to confirm
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-${{ inputs.environment }}
+  cancel-in-progress: false
+
+jobs:
+  rollback:
+    name: Rollback ${{ inputs.environment }}
+    if: github.ref == 'refs/heads/main' && inputs.confirm == 'ROLLBACK'
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    steps:
+      - name: Validate rollback input
+        env:
+          ENVIRONMENT: ${{ inputs.environment }}
+          RELEASE_ID: ${{ inputs.release_id }}
+        run: |
+          set -euo pipefail
+          case "$ENVIRONMENT" in production|preview) ;; *) echo "::error::invalid environment"; exit 1 ;; esac
+          if [ -n "${RELEASE_ID:-}" ]; then
+            if ! printf '%s' "$RELEASE_ID" | grep -Eq '^[0-9a-f]{40}$'; then
+              echo "::error::release_id must be a full 40-character lowercase hex SHA"
+              exit 1
+            fi
+          fi
+          echo "Rollback target environment: $ENVIRONMENT"
+
+      - name: Preflight deployment configuration
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_SSH_PRIVATE_KEY: ${{ secrets.DEPLOY_SSH_PRIVATE_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          SITE_BASE: ${{ vars.DEPLOY_SITE_BASE }}
+        run: |
+          set -euo pipefail
+          SITE_BASE="${SITE_BASE:-/var/www/chemkinetics-studio}"
+          missing=0
+          for name in DEPLOY_HOST DEPLOY_PORT DEPLOY_USER DEPLOY_SSH_PRIVATE_KEY DEPLOY_KNOWN_HOSTS; do
+            if [ -z "${!name:-}" ]; then echo "::error::$name is not configured"; missing=1; fi
+          done
+          [ "$missing" -eq 0 ] || exit 1
+          [[ "$DEPLOY_HOST" =~ ^[A-Za-z0-9._:-]+$ ]] || { echo "::error::DEPLOY_HOST has invalid characters"; exit 1; }
+          [[ "$DEPLOY_PORT" =~ ^[0-9]{1,5}$ ]] || { echo "::error::DEPLOY_PORT must be numeric"; exit 1; }
+          [[ "$DEPLOY_USER" =~ ^[a-z_][a-z0-9_-]*$ ]] || { echo "::error::DEPLOY_USER has invalid characters"; exit 1; }
+          [[ "$SITE_BASE" =~ ^/[A-Za-z0-9._/-]+$ ]] || { echo "::error::DEPLOY_SITE_BASE must be an absolute path with safe characters"; exit 1; }
+          case "$SITE_BASE" in *..*) echo "::error::DEPLOY_SITE_BASE must not contain '..'"; exit 1 ;; esac
+
+      - name: Configure SSH
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_SSH_PRIVATE_KEY: ${{ secrets.DEPLOY_SSH_PRIVATE_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          install -d -m 700 "$HOME/.ssh"
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          printf '%s\n' "$DEPLOY_SSH_PRIVATE_KEY" > "$HOME/.ssh/deploy_key"
+          cat > "$HOME/.ssh/config" <<EOF
+          Host ckdeploy
+            HostName $DEPLOY_HOST
+            Port $DEPLOY_PORT
+            User $DEPLOY_USER
+            IdentityFile ~/.ssh/deploy_key
+            IdentitiesOnly yes
+            StrictHostKeyChecking yes
+            UserKnownHostsFile ~/.ssh/known_hosts
+            BatchMode yes
+          EOF
+          chmod 600 "$HOME/.ssh/known_hosts" "$HOME/.ssh/deploy_key" "$HOME/.ssh/config"
+
+      - name: Execute rollback on server
+        id: rollback
+        env:
+          ENVIRONMENT: ${{ inputs.environment }}
+          RELEASE_ID: ${{ inputs.release_id }}
+        run: |
+          set -euo pipefail
+          case "$ENVIRONMENT" in production|preview) ;; *) echo "::error::invalid environment"; exit 1 ;; esac
+          if [ -n "${RELEASE_ID:-}" ]; then
+            output="$(ssh ckdeploy "/opt/chemkinetics-studio/bin/rollback-release.sh '$ENVIRONMENT' '$RELEASE_ID'")"
+          else
+            output="$(ssh ckdeploy "/opt/chemkinetics-studio/bin/rollback-release.sh '$ENVIRONMENT'")"
+          fi
+          printf '%s\n' "$output"
+          printf '%s\n' "$output" | grep -qx 'ROLLED_BACK_TO=[0-9a-f]\{40\}' || { echo "::error::rollback did not report a verified target"; exit 1; }
+          printf '%s\n' "$output" | sed -n 's/^ROLLED_BACK_TO=//p' > /tmp/rolled-back-to
+          echo "release=$(cat /tmp/rolled-back-to)" >> "$GITHUB_OUTPUT"
+
+      - name: Summary
+        if: always()
+        env:
+          ENVIRONMENT: ${{ inputs.environment }}
+          RELEASE_ID: ${{ inputs.release_id }}
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          {
+            echo "### Rollback ($ENVIRONMENT)"
+            echo ""
+            echo "- requested release: \`$RELEASE_ID\`"
+            echo "- result: $JOB_STATUS"
+          } >> "$GITHUB_STEP_SUMMARY"
