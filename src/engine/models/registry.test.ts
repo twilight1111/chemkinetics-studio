@@ -1,18 +1,34 @@
 import { describe, expect, it } from 'vitest';
 import { getModel, listModels } from './registry';
 
+const PRESET_IDS = [
+  'first-order-decay',
+  'consecutive-first-order',
+  'reversible-first-order',
+  'parallel-first-order',
+];
+
 describe('model registry', () => {
-  it('lists exactly the two preset models', () => {
+  it('lists exactly the four preset models in the frozen order', () => {
     const ids = listModels().map((m) => m.id);
-    expect(ids).toEqual(['first-order-decay', 'consecutive-first-order']);
+    expect(ids).toEqual(PRESET_IDS);
   });
 
   it('returns models by id', () => {
-    for (const id of ['first-order-decay', 'consecutive-first-order']) {
+    for (const id of PRESET_IDS) {
       const res = getModel(id);
       expect(res.ok).toBe(true);
       if (!res.ok) continue;
       expect(res.value.id).toBe(id);
+    }
+  });
+
+  it('getModel returns the same object that listModels exposes', () => {
+    for (const model of listModels()) {
+      const res = getModel(model.id);
+      expect(res.ok).toBe(true);
+      if (!res.ok) continue;
+      expect(res.value).toBe(model);
     }
   });
 
