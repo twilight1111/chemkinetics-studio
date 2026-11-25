@@ -6,6 +6,13 @@ import { modelJacobian } from './jacobian';
 const RANK_TOL = 1e-12;
 /** Condition number above which parameters are flagged as poorly identifiable. */
 const CONDITION_LIMIT = 1e8;
+/**
+ * Frozen pragmatic weak-identification caution threshold: R = SE/|estimate| >= 1.
+ * A pre-specified practical warning, NOT a strict statistical theorem and NOT
+ * a hypothesis test that the parameter equals zero; R < 1 is likewise no proof
+ * of strong identifiability.
+ */
+export const RELATIVE_SE_LIMIT = 1;
 
 /** Student-t 0.975 quantiles for nu = 1..30 (small-sample aware CIs). */
 const T_TABLE = [
@@ -205,8 +212,15 @@ export function computeFitUncertainty(input: UncertaintyInput): FitUncertainty {
   };
 }
 
-/** Human-readable cautions derived from the uncertainty diagnostics. */
-export function uncertaintyWarnings(u: FitUncertainty): string[] {
+/**
+ * Human-readable cautions derived from the uncertainty diagnostics.
+ * `estimates` maps parameter id to the final fitted estimate (all params);
+ * only ids present in u.params (the actual free parameters) are assessed.
+ */
+export function uncertaintyWarnings(
+  u: FitUncertainty,
+  estimates: Record<string, number>,
+): string[] {
   const warnings: string[] = [];
   if (u.residualVariance === null) {
     warnings.push(
@@ -221,6 +235,24 @@ export function uncertaintyWarnings(u: FitUncertainty): string[] {
     warnings.push(
       `加权信息矩阵条件数 κ=${u.conditionNumber.toExponential(2)} ≥ 1e8：参数高度相关或数据信息不足，SE/CI 可能严重失真。`,
     );
+  }
+  // Pragmatic relative-SE caution. Compare SE >= |estimate| BEFORE dividing so
+  // a finite pair whose ratio overflows to Infinity still triggers; the ratio
+  // is computed only for the message text. Skipped inputs (null/non-finite/
+  // negative SE, zero/non-finite/missing estimate) mean THIS diagnostic is not
+  // applicable — not that the fit is safe.
+  for (const [id, pu] of Object.entries(u.params)) {
+    const se = pu.standardError;
+    const est = estimates[id];
+    if (se === null || !Number.isFinite(se) || se < 0) continue;
+    if (!Number.isFinite(est) || est === 0) continue;
+    if (se >= RELATIVE_SE_LIMIT * Math.abs(est)) {
+      const pct = (se / Math.abs(est)) * 100;
+      const rText = Number.isFinite(pct) ? `${pct.toFixed(0)}%` : '远超 100%（比值溢出）';
+      warnings.push(
+        `参数 ${id} 的相对标准误为 ${rText}，标准误不小于估计值本身，提示当前数据对该参数的定量约束较弱；请谨慎解释参数估计及局部置信区间。`,
+      );
+    }
   }
   return warnings;
 }

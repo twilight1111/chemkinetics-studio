@@ -2,8 +2,15 @@ import type { KineticModel } from '../types/model';
 import { err, ok, type EngineResult } from '../types/errors';
 import { firstOrderDecay } from './firstOrderDecay';
 import { consecutiveFirstOrder } from './consecutiveFirstOrder';
+import { reversibleFirstOrder } from './reversibleFirstOrder';
+import { parallelFirstOrder } from './parallelFirstOrder';
 
-const MODELS: KineticModel[] = [firstOrderDecay, consecutiveFirstOrder];
+const MODELS: KineticModel[] = [
+  firstOrderDecay,
+  consecutiveFirstOrder,
+  reversibleFirstOrder,
+  parallelFirstOrder,
+];
 
 export function listModels(): KineticModel[] {
   return MODELS.slice();

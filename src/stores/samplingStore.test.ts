@@ -380,6 +380,172 @@ describe('samplingStore: suspect acknowledgment reference binding', () => {
   });
 });
 
+function seedObserved(
+  observed: string[],
+  sigma: Record<string, number>,
+  confirmed: Record<string, boolean>,
+): void {
+  useSamplingStore.setState((s) => ({
+    config: { ...s.config, observedSpecies: observed, sigma, sigmaConfirmed: confirmed },
+  }));
+}
+
+function configKeyOf(observed: string[], sigma: Record<string, number>, modelId: string): string {
+  const c = useSamplingStore.getState().config;
+  return designConfigKey({
+    modelId,
+    observedSpecies: observed,
+    sigma,
+    tRange: c.tRange,
+    budget: c.budget,
+    candidateCount: c.candidateCount,
+    minTimeSeparation: c.minTimeSeparation,
+    maxIterations: c.maxIterations,
+  });
+}
+
+describe('samplingStore: D-S6-01 config reconciliation', () => {
+  it('A: a model-identity change drops σ/confirmation entries outside the new model', () => {
+    seedObserved(['A', 'B', 'C'], { A: 0.01, B: 0.02, C: 0.03 }, { A: true, B: true, C: true });
+    useSamplingStore.getState().reconcileModelIdentity(['A', 'B']);
+    const c = useSamplingStore.getState().config;
+    expect(c.observedSpecies).toEqual(['A', 'B']);
+    expect(c.sigma).toEqual({ A: 0.01, B: 0.02 });
+    expect(c.sigmaConfirmed).toEqual({ A: false, B: false });
+  });
+
+  it('B: an observed-species change drops in-model but unobserved σ/confirmation history', () => {
+    seedObserved(['A'], { A: 0.01, B: 0.02 }, { A: true, B: true });
+    useSamplingStore.getState().setObservedSpecies(['A'], 0.01);
+    const c = useSamplingStore.getState().config;
+    expect(c.observedSpecies).toEqual(['A']);
+    expect(c.sigma).toEqual({ A: 0.01 });
+    expect(c.sigmaConfirmed).toEqual({ A: true });
+  });
+
+  it('C: shared species keep σ values but EVERY confirmation resets on a real model change', () => {
+    seedObserved(['A', 'B'], { A: 0.004, B: 0.002 }, { A: true, B: true });
+    useSamplingStore.getState().reconcileModelIdentity(['A', 'B', 'C']);
+    const c = useSamplingStore.getState().config;
+    // C is legal in the new model but was never observed: never auto-added.
+    expect(c.observedSpecies).toEqual(['A', 'B']);
+    expect(c.sigma).toEqual({ A: 0.004, B: 0.002 });
+    expect(c.sigmaConfirmed).toEqual({ A: false, B: false });
+  });
+
+  it('E/F: deselect removes declarations; reselect restores suggestion and stays unconfirmed', () => {
+    seedObserved(['A', 'B'], { A: 0.01, B: 0.02 }, { A: true, B: true });
+    useSamplingStore.getState().setObservedSpecies(['A'], 0.01);
+    let c = useSamplingStore.getState().config;
+    expect(c.sigma).toEqual({ A: 0.01 });
+    expect(c.sigmaConfirmed).toEqual({ A: true });
+    useSamplingStore.getState().setObservedSpecies(['A', 'B'], 0.01);
+    c = useSamplingStore.getState().config;
+    expect(c.sigma).toEqual({ A: 0.01, B: 0.01 });
+    expect(c.sigmaConfirmed).toEqual({ A: true, B: false });
+  });
+
+  it('F: an empty selection clears every σ/confirmation entry', () => {
+    seedObserved(['A', 'B'], { A: 0.01, B: 0.02 }, { A: true, B: true });
+    useSamplingStore.getState().setObservedSpecies([], 0.01);
+    const c = useSamplingStore.getState().config;
+    expect(c.observedSpecies).toEqual([]);
+    expect(c.sigma).toEqual({});
+    expect(c.sigmaConfirmed).toEqual({});
+  });
+
+  it('G: a σ edit after reconciliation still invalidates only that species', () => {
+    seedObserved(['A', 'B'], { A: 0.01, B: 0.02 }, { A: true, B: true });
+    useSamplingStore.getState().setConfig({ sigma: { A: 0.05 } });
+    const c = useSamplingStore.getState().config;
+    expect(c.sigma).toEqual({ A: 0.05, B: 0.02 });
+    expect(c.sigmaConfirmed).toEqual({ A: false, B: true });
+  });
+
+  it('H: a reconciliation with no actual change preserves the state object identity', () => {
+    seedObserved(['A', 'B'], { A: 0.01, B: 0.02 }, { A: false, B: false });
+    const beforeSwitch = useSamplingStore.getState();
+    beforeSwitch.reconcileModelIdentity(['A', 'B', 'C']);
+    expect(useSamplingStore.getState()).toBe(beforeSwitch);
+    const beforeSelect = useSamplingStore.getState();
+    beforeSelect.setObservedSpecies(['A', 'B'], 0.01);
+    expect(useSamplingStore.getState()).toBe(beforeSelect);
+  });
+
+  it('I: model-identity reconciliation is ONE atomic notification with final values', () => {
+    seedObserved(['A', 'B'], { A: 0.01, B: 0.02 }, { A: true, B: true });
+    const seen: { observed: string[]; sigmaA: number; confirmedA: boolean }[] = [];
+    const unsub = useSamplingStore.subscribe((s) =>
+      seen.push({
+        observed: [...s.config.observedSpecies],
+        sigmaA: s.config.sigma.A,
+        confirmedA: s.config.sigmaConfirmed.A,
+      }),
+    );
+    useSamplingStore.getState().reconcileModelIdentity(['A']);
+    unsub();
+    expect(seen).toHaveLength(1);
+    expect(seen[0]).toEqual({ observed: ['A'], sigmaA: 0.01, confirmedA: false });
+  });
+
+  it('I: an observed-species change is ONE atomic notification with final values', () => {
+    seedObserved(['A', 'B'], { A: 0.01, B: 0.02 }, { A: true, B: true });
+    const seen: { observed: string[]; sigmaB: number | undefined; confirmedB?: boolean }[] = [];
+    const unsub = useSamplingStore.subscribe((s) =>
+      seen.push({
+        observed: [...s.config.observedSpecies],
+        sigmaB: s.config.sigma.B,
+        confirmedB: s.config.sigmaConfirmed.B,
+      }),
+    );
+    useSamplingStore.getState().setObservedSpecies(['A'], 0.01);
+    unsub();
+    expect(seen).toHaveLength(1);
+    expect(seen[0].observed).toEqual(['A']);
+    expect(seen[0].sigmaB).toBeUndefined();
+    expect(seen[0].confirmedB).toBeUndefined();
+  });
+
+  it('J: reconciliation never touches execution state or the fit-bound risk acknowledgment', () => {
+    seedObserved(['A', 'B'], { A: 0.01, B: 0.02 }, { A: true, B: true });
+    useResultsStore.getState().setFitResult(fitA, null, cleanPreset.dataset);
+    useSamplingStore.getState().setSuspectAcknowledged(true);
+    beginRunning(1);
+    const before = useSamplingStore.getState();
+    before.setObservedSpecies(['A'], 0.01);
+    let s = useSamplingStore.getState();
+    expect(s.status).toBe('running');
+    expect(s.taskId).toBe(1);
+    expect(s.source).toBe(before.source);
+    expect(s.suspectAcknowledgedForFit).toBe(fitA);
+    s.reconcileModelIdentity(['A']);
+    s = useSamplingStore.getState();
+    expect(s.status).toBe('running');
+    expect(s.taskId).toBe(1);
+    expect(s.source).toBe(before.source);
+    expect(s.suspectAcknowledgedForFit).toBe(fitA);
+  });
+
+  it('K: pruning changes the math-input key; a no-op keeps it', () => {
+    seedObserved(['A', 'B', 'C'], { A: 0.01, B: 0.02, C: 0.03 }, { A: true, B: true, C: true });
+    const keyBefore = configKeyOf(
+      ['A', 'B', 'C'],
+      { A: 0.01, B: 0.02, C: 0.03 },
+      'consecutive-first-order',
+    );
+    useSamplingStore.getState().reconcileModelIdentity(['A', 'B']);
+    const c = useSamplingStore.getState().config;
+    const keyAfter = configKeyOf(c.observedSpecies, c.sigma, 'consecutive-first-order');
+    expect(keyAfter).toBe(
+      configKeyOf(['A', 'B'], { A: 0.01, B: 0.02 }, 'consecutive-first-order'),
+    );
+    expect(keyAfter).not.toBe(keyBefore);
+    const before = useSamplingStore.getState();
+    before.reconcileModelIdentity(['A', 'B']);
+    expect(useSamplingStore.getState()).toBe(before);
+  });
+});
+
 describe('samplingStore: rejectStale guards', () => {
   it('a matching running task is cleared to idle with no result and no fabricated error', () => {
     seedConfirmedConfig();
