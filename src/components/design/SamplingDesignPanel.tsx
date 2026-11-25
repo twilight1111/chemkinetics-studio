@@ -118,14 +118,7 @@ export default function SamplingDesignPanel() {
     if (st.config.observedSpecies.length > 0) return;
     const suggestion = dataset.species.filter((sp) => model.species.includes(sp));
     if (suggestion.length === 0) return;
-    const sigma: Record<string, number> = {};
-    for (const sp of suggestion) {
-      if (st.config.sigma[sp] === undefined) sigma[sp] = DEFAULT_SIGMA;
-    }
-    st.setConfig({
-      observedSpecies: suggestion,
-      ...(Object.keys(sigma).length > 0 ? { sigma } : {}),
-    });
+    st.setObservedSpecies(suggestion, DEFAULT_SIGMA);
   }, [fitResult, dataset, model]);
 
   const [now, setNow] = useState(() => Date.now());
@@ -307,15 +300,7 @@ export default function SamplingDesignPanel() {
               value={config.observedSpecies}
               disabled={!model}
               onChange={(species: string[]) => {
-                const st = useSamplingStore.getState();
-                const sigma: Record<string, number> = {};
-                for (const sp of species) {
-                  if (st.config.sigma[sp] === undefined) sigma[sp] = DEFAULT_SIGMA;
-                }
-                st.setConfig({
-                  observedSpecies: species,
-                  ...(Object.keys(sigma).length > 0 ? { sigma } : {}),
-                });
+                useSamplingStore.getState().setObservedSpecies(species, DEFAULT_SIGMA);
               }}
               options={(model?.species ?? []).map((sp) => ({ label: sp, value: sp }))}
             />

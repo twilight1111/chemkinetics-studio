@@ -11,6 +11,8 @@ export { integrateRk4 } from './solver/rk4';
 export { listModels, getModel } from './models/registry';
 export { firstOrderDecay } from './models/firstOrderDecay';
 export { consecutiveFirstOrder } from './models/consecutiveFirstOrder';
+export { reversibleFirstOrder } from './models/reversibleFirstOrder';
+export { parallelFirstOrder } from './models/parallelFirstOrder';
 export { mulberry32, gaussian } from './random/mulberry32';
 
 export {

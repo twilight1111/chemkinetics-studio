@@ -491,8 +491,6 @@ export function fitMultiParameterLM(
     })),
     weightedSse: best.objective,
   });
-  warnings.push(...uncertaintyWarnings(uncertainty));
-
   const params: Record<string, number> = {};
   const paramUnits: Record<string, string> = {};
   const boundsUsed: Record<string, [number, number]> = {};
@@ -501,6 +499,7 @@ export function fitMultiParameterLM(
     paramUnits[spec.id] = spec.unit;
     boundsUsed[spec.id] = bounds[j];
   });
+  warnings.push(...uncertaintyWarnings(uncertainty, params));
 
   return ok({
     modelId: model.id,
