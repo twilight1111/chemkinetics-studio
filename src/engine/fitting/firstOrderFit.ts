@@ -234,7 +234,7 @@ export function fitFirstOrderDecay(
     })),
     weightedSse: objectiveValue,
   });
-  warnings.push(...uncertaintyWarnings(uncertainty));
+  warnings.push(...uncertaintyWarnings(uncertainty, { [spec.id]: kBest }));
 
   // Scientific quality is assessed independently of optimizer convergence,
   // sharing the relative criteria with the LM path (see fitQuality.ts).

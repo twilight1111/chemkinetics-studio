@@ -1,10 +1,12 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { getModel, parseCsv, type FitResult } from '@/engine';
 import { validateInitialStateDraft } from '@/lib/initialStateDraft';
+import { PRESET_DATASETS } from '@/presets/datasets';
 import { useModelStore } from './modelStore';
 import { useDatasetStore } from './datasetStore';
 import { useResultsStore } from './resultsStore';
-import { runFit } from './actions';
+import { DEFAULT_SAMPLING_CONFIG, useSamplingStore } from './samplingStore';
+import { loadPreset, runFit } from './actions';
 
 const sMolar = { name: 'store', timeUnit: 's' as const, concentrationUnit: 'mol/L' as const };
 
@@ -12,6 +14,14 @@ beforeEach(() => {
   useModelStore.setState({ initialState: { t0: 0, values: {}, confirmed: false } });
   useDatasetStore.getState().clear();
   useResultsStore.getState().clear();
+  useSamplingStore.setState({
+    config: {
+      ...DEFAULT_SAMPLING_CONFIG,
+      observedSpecies: [],
+      sigma: {},
+      sigmaConfirmed: {},
+    },
+  });
 });
 
 describe('P1-R2 Task A: prefill must not zero-fill a missing initial species', () => {
@@ -242,5 +252,74 @@ describe('四: fitInitialParams are independent fit guesses, reset on model swit
 
     useModelStore.getState().selectModel('first-order-decay');
     expect(useModelStore.getState().fitInitialParams).toEqual({ k: 0.1 });
+  });
+});
+
+function seedSampling(
+  observed: string[],
+  sigma: Record<string, number>,
+  confirmed: Record<string, boolean>,
+): void {
+  useSamplingStore.setState((s) => ({
+    config: { ...s.config, observedSpecies: observed, sigma, sigmaConfirmed: confirmed },
+  }));
+}
+
+describe('D-S6-01: real model-identity entry points reconcile the sampling config', () => {
+  it('D: re-selecting the SAME model id keeps legal confirmations (no spurious reset)', () => {
+    useModelStore.getState().selectModel('reversible-first-order');
+    seedSampling(['A', 'B'], { A: 0.01, B: 0.02 }, { A: true, B: true });
+    useModelStore.getState().selectModel('reversible-first-order');
+    const c = useSamplingStore.getState().config;
+    expect(c.sigma).toEqual({ A: 0.01, B: 0.02 });
+    expect(c.sigmaConfirmed).toEqual({ A: true, B: true });
+  });
+
+  it('M: a different model id with an IDENTICAL species set still resets confirmations', () => {
+    const a = getModel('first-order-decay');
+    const b = getModel('reversible-first-order');
+    expect(a.ok && b.ok).toBe(true);
+    if (!a.ok || !b.ok) return;
+    expect(b.value.species).toEqual(a.value.species); // same species names, different model
+
+    useModelStore.getState().selectModel('first-order-decay');
+    seedSampling(['A', 'B'], { A: 0.01, B: 0.02 }, { A: true, B: true });
+    useModelStore.getState().selectModel('reversible-first-order');
+    const c = useSamplingStore.getState().config;
+    expect(c.observedSpecies).toEqual(['A', 'B']);
+    expect(c.sigma).toEqual({ A: 0.01, B: 0.02 });
+    expect(c.sigmaConfirmed).toEqual({ A: false, B: false });
+  });
+
+  it('L: M2→M1→M2 without the design page never revives the old C confirmation', () => {
+    useModelStore.getState().selectModel('consecutive-first-order');
+    seedSampling(['A', 'B', 'C'], { A: 0.01, B: 0.02, C: 0.03 }, { A: true, B: true, C: true });
+
+    useModelStore.getState().selectModel('reversible-first-order');
+    let c = useSamplingStore.getState().config;
+    expect(c.observedSpecies).toEqual(['A', 'B']);
+    expect(c.sigma).toEqual({ A: 0.01, B: 0.02 });
+    expect(c.sigmaConfirmed).toEqual({ A: false, B: false });
+
+    useModelStore.getState().selectModel('consecutive-first-order');
+    c = useSamplingStore.getState().config;
+    expect(c.observedSpecies).toEqual(['A', 'B']);
+    expect(c.sigma).toEqual({ A: 0.01, B: 0.02 });
+    expect(c.sigmaConfirmed).toEqual({ A: false, B: false });
+    expect(c.sigma.C).toBeUndefined();
+    expect(c.sigmaConfirmed.C).toBeUndefined();
+  });
+
+  it('N: a preset that switches model identity triggers the same reconciliation', () => {
+    useModelStore.getState().selectModel('first-order-decay');
+    seedSampling(['A', 'B'], { A: 0.01, B: 0.02 }, { A: true, B: true });
+    const abc = PRESET_DATASETS.find((p) => p.id === 'preset-abc');
+    if (!abc) throw new Error('preset-abc missing');
+    loadPreset(abc);
+    expect(useModelStore.getState().selectedModelId).toBe('consecutive-first-order');
+    const c = useSamplingStore.getState().config;
+    expect(c.observedSpecies).toEqual(['A', 'B']);
+    expect(c.sigma).toEqual({ A: 0.01, B: 0.02 });
+    expect(c.sigmaConfirmed).toEqual({ A: false, B: false });
   });
 });

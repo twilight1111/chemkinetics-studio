@@ -29,6 +29,15 @@ export const DEFAULT_SAMPLING_CONFIG: SamplingUiConfig = {
   maxIterations: 100,
 };
 
+function sameSpeciesList(a: SpeciesId[], b: SpeciesId[]): boolean {
+  return a.length === b.length && a.every((sp, i) => sp === b[i]);
+}
+
+function sameRecord<V>(a: Record<string, V>, b: Record<string, V>): boolean {
+  const keys = Object.keys(a);
+  return keys.length === Object.keys(b).length && keys.every((k) => a[k] === b[k]);
+}
+
 interface SamplingState {
   status: SamplingRunStatus;
   taskId: number | null;
@@ -43,6 +52,23 @@ interface SamplingState {
   startedAt: number | null;
   finishedAt: number | null;
   setConfig: (patch: Partial<SamplingUiConfig>) => void;
+  /**
+   * Observed-species change in ONE atomic write: selected species (re)gain a
+   * σ entry (existing value kept, suggestionSigma for newly added ones),
+   * entries of deselected species are removed, retained confirmations are
+   * kept. This is the UI entry point for observedSpecies changes; setConfig
+   * keeps its frozen merge semantics for σ/confirmation edits.
+   */
+  setObservedSpecies: (species: SpeciesId[], suggestionSigma: number) => void;
+  /**
+   * REAL model-ID change (wired in modelStore.selectModel only when the id
+   * actually changed): intersect observedSpecies with the new model's
+   * species, keep the surviving σ values, and reset EVERY surviving
+   * confirmation — a declaration about the previous model must never
+   * silently carry over, even when the species names are identical. Species
+   * that are new to the model are never auto-added.
+   */
+  reconcileModelIdentity: (modelSpecies: SpeciesId[]) => void;
   setSuspectAcknowledged: (checked: boolean) => void;
   resetSuspectAcknowledgment: () => void;
   begin: (taskId: number, source: SamplingSource, now: number) => void;
@@ -95,6 +121,47 @@ export const useSamplingStore = create<SamplingState>((set, get) => ({
       }
       return { config };
     }),
+  setObservedSpecies: (species, suggestionSigma) => {
+    const s = get();
+    const observedSpecies = [...species];
+    const sigma: Record<SpeciesId, number> = {};
+    const sigmaConfirmed: Record<SpeciesId, boolean> = {};
+    for (const sp of observedSpecies) {
+      const current = s.config.sigma[sp];
+      sigma[sp] = current === undefined ? suggestionSigma : current;
+      sigmaConfirmed[sp] = s.config.sigmaConfirmed[sp] === true;
+    }
+    if (
+      sameSpeciesList(observedSpecies, s.config.observedSpecies) &&
+      sameRecord(sigma, s.config.sigma) &&
+      sameRecord(sigmaConfirmed, s.config.sigmaConfirmed)
+    ) {
+      return;
+    }
+    set({ config: { ...s.config, observedSpecies, sigma, sigmaConfirmed } });
+  },
+  reconcileModelIdentity: (modelSpecies) => {
+    const s = get();
+    const valid = new Set(modelSpecies);
+    const observedSpecies = s.config.observedSpecies.filter((sp) => valid.has(sp));
+    const sigma: Record<SpeciesId, number> = {};
+    const sigmaConfirmed: Record<SpeciesId, boolean> = {};
+    for (const sp of observedSpecies) {
+      const current = s.config.sigma[sp];
+      if (current !== undefined) sigma[sp] = current;
+      // Confirmation is model-specific: a real model change always demands an
+      // explicit re-declaration, even for a shared species name.
+      sigmaConfirmed[sp] = false;
+    }
+    if (
+      sameSpeciesList(observedSpecies, s.config.observedSpecies) &&
+      sameRecord(sigma, s.config.sigma) &&
+      sameRecord(sigmaConfirmed, s.config.sigmaConfirmed)
+    ) {
+      return;
+    }
+    set({ config: { ...s.config, observedSpecies, sigma, sigmaConfirmed } });
+  },
   setSuspectAcknowledged: (checked) =>
     set({ suspectAcknowledgedForFit: checked ? useResultsStore.getState().fitResult : null }),
   resetSuspectAcknowledgment: () => set({ suspectAcknowledgedForFit: null }),

@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { getModel, type ExperimentDataset, type InitialState, type SpeciesId } from '@/engine';
 import { validateInitialStateDraft } from '@/lib/initialStateDraft';
 import { useResultsStore } from './resultsStore';
+import { useSamplingStore } from './samplingStore';
 
 export interface InitialStateDraft {
   /** null = empty field; negative/non-finite values are preserved as typed. */
@@ -68,6 +69,7 @@ export const useModelStore = create<ModelState>((set, get) => ({
   weightMode: 'ols',
   speciesSigma: {},
   selectModel: (selectedModelId) => {
+    const previousModelId = get().selectedModelId;
     invalidateResults();
     set((s) => ({
       selectedModelId,
@@ -76,6 +78,15 @@ export const useModelStore = create<ModelState>((set, get) => ({
       weightMode: 'ols',
       speciesSigma: {},
     }));
+    // Real model-ID change: reconcile the sampling config (prune species the
+    // new model cannot observe, reset confirmations for shared species). A
+    // re-selection of the same id must NOT reset legal confirmations.
+    if (selectedModelId !== previousModelId) {
+      const modelRes = getModel(selectedModelId);
+      if (modelRes.ok) {
+        useSamplingStore.getState().reconcileModelIdentity(modelRes.value.species);
+      }
+    }
   },
   setParam: (paramId, value) => {
     invalidateResults();

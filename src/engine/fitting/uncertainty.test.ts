@@ -5,7 +5,7 @@ import { firstOrderDecay } from '../models/firstOrderDecay';
 import { consecutiveFirstOrder } from '../models/consecutiveFirstOrder';
 import { generateSyntheticDataset } from '../data/synthetic';
 import type { ExperimentDataset, InitialState } from '../types/data';
-import type { FitConfig, WeightConfig } from '../types/fitting';
+import type { FitConfig, FitUncertainty, ParameterUncertainty, WeightConfig } from '../types/fitting';
 import type { KineticModel } from '../types/model';
 
 const IC_AB: InitialState = { t0: 0, values: { A: 1, B: 0 } };
@@ -86,7 +86,7 @@ describe('computeFitUncertainty — information matrix diagnostics', () => {
     expect(u.correlation.p1.p1).toBeNull();
     expect(u.correlation.p1.p2).toBeNull();
     expect(u.residualVariance).toBeCloseTo(0.1 / 3, 12);
-    const warnings = uncertaintyWarnings(u);
+    const warnings = uncertaintyWarnings(u, { p1: 1, p2: 1 });
     expect(warnings.some((w) => w.includes('秩'))).toBe(true);
   });
 
@@ -110,7 +110,7 @@ describe('computeFitUncertainty — information matrix diagnostics', () => {
     expect(u.identifiable).toBe(false);
     // Inverse exists, so SEs are computable but must be treated as unreliable.
     expect(u.params.p1.standardError).not.toBeNull();
-    const warnings = uncertaintyWarnings(u);
+    const warnings = uncertaintyWarnings(u, { p1: 1, p2: 1 });
     expect(warnings.some((w) => w.includes('条件数'))).toBe(true);
   });
 
@@ -389,5 +389,181 @@ describe('computeFitUncertainty — preliminary parameter correlation', () => {
     if (c.k1.k2 === null) return;
     expect(Math.abs(c.k1.k2)).toBeLessThanOrEqual(1);
     expect(Number.isFinite(c.k1.k2)).toBe(true);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// uncertaintyWarnings — relative-SE weak-identification caution
+// (S4-Closeout-II; frozen threshold RELATIVE_SE_LIMIT = 1, pre-registered)
+// ---------------------------------------------------------------------------
+
+/**
+ * Single non-log mock parameter with A = Σt² = 55 over UNIT_OBS and dof = 4:
+ * SE = sqrt(weightedSse/4/55). weightedSse = 880 gives SE = 2 EXACTLY, so an
+ * estimate of 2 sits exactly at R = 1 (no tolerance fudging).
+ */
+function singleParamU(estimate: number, weightedSse: number): FitUncertainty {
+  return computeFitUncertainty({
+    model: mockModel((t) => [[t]], 1),
+    t0: 0,
+    y0: [1],
+    params: [estimate],
+    freeIdx: [0],
+    observations: UNIT_OBS,
+    weightedSse,
+  });
+}
+
+/**
+ * Generic diagnostic-function INPUT fixture (not a model-specific rule):
+ * abnormal SE/estimate values that computeFitUncertainty itself never emits,
+ * used to pin the skip/trigger boundary rules of uncertaintyWarnings.
+ */
+function uFixture(
+  params: Record<string, ParameterUncertainty>,
+  over?: Partial<FitUncertainty>,
+): FitUncertainty {
+  const n = Object.keys(params).length;
+  return {
+    params,
+    conditionNumber: 1,
+    rank: n,
+    nFree: n,
+    correlation: {},
+    identifiable: true,
+    residualVariance: 1,
+    assumptions: '',
+    ...over,
+  };
+}
+
+describe('uncertaintyWarnings — relative-SE weak-identification caution', () => {
+  it('A: fires at exactly R = 1 (SE equals |estimate|)', () => {
+    const u = singleParamU(2, 880);
+    expect(u.params.p1.standardError).toBe(2);
+    const warnings = uncertaintyWarnings(u, { p1: 2 });
+    expect(warnings).toHaveLength(1);
+    expect(warnings[0]).toContain('参数 p1');
+    expect(warnings[0]).toContain('100%');
+  });
+
+  it('B/D: fires for R > 1; message names the parameter, percentage and cautions', () => {
+    const u = singleParamU(2, 3520); // SE = 4, R = 2
+    expect(u.params.p1.standardError).toBe(4);
+    const warnings = uncertaintyWarnings(u, { p1: 2 });
+    expect(warnings).toHaveLength(1);
+    const w = warnings[0];
+    expect(w).toContain('参数 p1');
+    expect(w).toContain('200%');
+    expect(w).toContain('标准误不小于估计值本身');
+    expect(w).toContain('定量约束较弱');
+    expect(w).toContain('谨慎解释');
+    // Pragmatic caution, not a structural-unidentifiability verdict.
+    expect(u.identifiable).toBe(true);
+  });
+
+  it('C: does not fire for R < 1, including just below the frozen threshold', () => {
+    const comfortable = singleParamU(2, 8.8); // SE = 0.2, R = 0.1
+    expect(uncertaintyWarnings(comfortable, { p1: 2 })).toHaveLength(0);
+    const justBelow = singleParamU(2, 880 * (1 - 1e-12));
+    const se = justBelow.params.p1.standardError;
+    expect(se).not.toBeNull();
+    if (se === null) return;
+    expect(se).toBeLessThan(2);
+    expect(uncertaintyWarnings(justBelow, { p1: 2 })).toHaveLength(0);
+  });
+
+  it('E: judges each free parameter independently', () => {
+    // Orthogonal sensitivities: A = diag(5, 10); s² = 15/3 = 5 =>
+    // SE_p1 = sqrt(5/5) = 1 (fires at estimate 1), SE_p2 = sqrt(0.5) < 1.
+    const model = mockModel((t) => [[1, t - 3]], 2);
+    const u = computeFitUncertainty({
+      model,
+      t0: 0,
+      y0: [1],
+      params: [1, 1],
+      freeIdx: [0, 1],
+      observations: UNIT_OBS,
+      weightedSse: 15,
+    });
+    expect(u.params.p1.standardError).toBe(1);
+    const warnings = uncertaintyWarnings(u, { p1: 1, p2: 1 });
+    expect(warnings).toHaveLength(1);
+    expect(warnings[0]).toContain('参数 p1');
+    expect(warnings[0]).not.toContain('p2');
+  });
+
+  it('F: never assesses fixed parameters (absent from u.params)', () => {
+    const model = mockModel((t) => [[1, t - 3]], 2);
+    const u = computeFitUncertainty({
+      model,
+      t0: 0,
+      y0: [1],
+      params: [1, 1],
+      freeIdx: [0],
+      observations: UNIT_OBS,
+      weightedSse: 20, // s² = 5, SE_p1 = sqrt(5/5) = 1 -> fires
+    });
+    expect(Object.keys(u.params)).toEqual(['p1']);
+    expect(u.params.p1.standardError).toBe(1);
+    // p2 is fixed; its entry in the estimates map must not be assessed.
+    const warnings = uncertaintyWarnings(u, { p1: 1, p2: 1e-12 });
+    expect(warnings).toHaveLength(1);
+    expect(warnings[0]).toContain('参数 p1');
+    expect(warnings[0]).not.toContain('p2');
+  });
+
+  it.each([
+    ['zero', 0],
+    ['null', null],
+    ['NaN', Number.NaN],
+    ['Infinity', Number.POSITIVE_INFINITY],
+    ['negative', -1],
+  ] as [string, number | null][])('G: skips the diagnostic for SE = %s', (_label, se) => {
+    const u = uFixture({ p1: { standardError: se, ci95: null } });
+    expect(uncertaintyWarnings(u, { p1: 1 })).toHaveLength(0);
+  });
+
+  it.each([
+    ['zero', 0],
+    ['NaN', Number.NaN],
+    ['Infinity', Number.POSITIVE_INFINITY],
+  ] as [string, number][])('H: skips the diagnostic for estimate = %s', (_label, est) => {
+    const u = uFixture({ p1: { standardError: 10, ci95: null } });
+    expect(uncertaintyWarnings(u, { p1: est })).toHaveLength(0);
+  });
+
+  it('H: skips a missing estimate entry', () => {
+    const u = uFixture({ p1: { standardError: 10, ci95: null } });
+    expect(uncertaintyWarnings(u, {})).toHaveLength(0);
+  });
+
+  it('I: still fires when both inputs are finite but the ratio overflows', () => {
+    const u = uFixture({ p1: { standardError: 1e308, ci95: null } });
+    const warnings = uncertaintyWarnings(u, { p1: 1e-308 });
+    expect(warnings).toHaveLength(1);
+    expect(warnings[0]).toContain('参数 p1');
+    expect(warnings[0]).toContain('溢出');
+    expect(warnings[0]).not.toContain('NaN');
+  });
+
+  it('J: keeps the residual-variance and rank warnings alongside the new diagnostic', () => {
+    const u = uFixture(
+      { p1: { standardError: 5, ci95: null }, p2: { standardError: null, ci95: null } },
+      { rank: 1, nFree: 2, conditionNumber: Number.POSITIVE_INFINITY, residualVariance: null },
+    );
+    const warnings = uncertaintyWarnings(u, { p1: 1, p2: 1 });
+    expect(warnings.some((w) => w.includes('n−p≤0'))).toBe(true);
+    expect(warnings.some((w) => w.includes('秩'))).toBe(true);
+    expect(warnings.some((w) => w.includes('参数 p1'))).toBe(true);
+    expect(warnings).toHaveLength(3);
+  });
+
+  it('K: uses the absolute value of a negative non-zero estimate', () => {
+    const u = singleParamU(-2, 880); // non-log mock: SE = 2 regardless of sign
+    expect(u.params.p1.standardError).toBe(2);
+    const warnings = uncertaintyWarnings(u, { p1: -2 });
+    expect(warnings).toHaveLength(1);
+    expect(warnings[0]).toContain('100%');
   });
 });
