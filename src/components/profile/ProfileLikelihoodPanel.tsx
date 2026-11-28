@@ -121,13 +121,16 @@ export default function ProfileLikelihoodPanel() {
         : [],
     [model, fitResult],
   );
-  const freeParameterKey = freeParameters.map((parameter) => parameter.id).join('|');
+  const freeParameterIds = useMemo(
+    () => freeParameters.map((parameter) => parameter.id),
+    [freeParameters],
+  );
 
   useEffect(() => {
-    if (freeParameters.length > 0 && !freeParameters.some((p) => p.id === config.parameter)) {
-      setConfig({ parameter: freeParameters[0].id });
+    if (freeParameterIds.length > 0 && !freeParameterIds.includes(config.parameter)) {
+      setConfig({ parameter: freeParameterIds[0] });
     }
-  }, [freeParameterKey, config.parameter, setConfig]);
+  }, [freeParameterIds, config.parameter, setConfig]);
 
   useEffect(() => {
     const state = useProfileStore.getState();
