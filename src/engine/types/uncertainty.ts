@@ -257,28 +257,78 @@ export interface BootstrapResult {
 }
 
 /**
- * Phase-3 reserved interface: profile likelihood re-optimizes all other free
- * parameters at each fixed value of the profiled parameter, yielding CIs that
- * do not rely on the local normal approximation. NOT_IMPLEMENTED for now.
+ * Profile likelihood is tied to the exact dataset and successful fit being
+ * analysed. The fit supplies the MLE, parameter bounds, initial state and
+ * per-observation weights; dataset/fit consistency is verified before work.
  */
+export interface ProfileLikelihoodRefitOptions {
+  /** LM iteration cap for each nuisance-parameter refit; integer >= 1. */
+  maxIterations?: number;
+  /** Objective-evaluation budget for each nuisance-parameter refit; integer >= 10. */
+  maxEvaluations?: number;
+  /** Relative objective-change tolerance; finite > 0. */
+  tolerance?: number;
+}
+
 export interface ProfileLikelihoodConfig {
-  modelId: string;
-  initialState: InitialState;
-  /** Parameter id to profile. */
+  dataset: ExperimentDataset;
+  fit: FitResult;
+  /** Free parameter id to profile. */
   parameter: string;
-  /** Grid of fixed values (parameter units) at which to re-optimize. */
+  /** Grid of fixed values (parameter units); the fitted estimate is inserted automatically. */
   grid: number[];
   /** Confidence level for the likelihood-ratio interval; default 0.95. */
   confidence?: number;
+  /** Optional nuisance-parameter refit budget overrides. */
+  refit?: ProfileLikelihoodRefitOptions;
 }
+
+export interface ProfileLikelihoodPoint {
+  value: number;
+  /** Weighted SSE (OLS SSE when method is OLS); retained for diagnostics. */
+  objectiveValue: number | null;
+  /** Likelihood-ratio statistic; null if this profile point did not converge. */
+  likelihoodRatio: number | null;
+  status: 'success' | 'failed';
+  converged: boolean;
+  iterations: number | null;
+  termination: OptimizationInfo['termination'] | null;
+  failureCode: EngineErrorCode | null;
+}
+
+export type ProfileIntervalStatus =
+  | 'closed'
+  | 'bound-limited'
+  | 'unbracketed'
+  | 'disconnected'
+  | 'incomplete'
+  | 'unavailable';
 
 export interface ProfileLikelihoodResult {
   parameter: string;
+  unit: string;
+  estimate: number;
+  method: 'ols' | 'wls';
+  confidence: number;
+  /** chi-square(1) likelihood-ratio cutoff. */
+  likelihoodRatioCutoff: number;
+  nObservations: number;
+  nuisanceParameterCount: number;
+  /** Evaluated grid, including the original fitted estimate. */
   grid: number[];
-  /** Weighted SSE at each grid point after re-optimizing the other parameters. */
-  profileSse: number[];
-  /** Likelihood-ratio confidence interval; null when the grid does not bracket it. */
+  points: ProfileLikelihoodPoint[];
+  /** Compatibility arrays; failed/non-converged points are null. */
+  profileSse: (number | null)[];
+  likelihoodRatio: (number | null)[];
+  /** Single interval only when exactly one connected interval is identified. */
   interval: [number, number] | null;
+  intervals: [number, number][];
+  intervalStatus: ProfileIntervalStatus;
+  boundaryLimited: { lower: boolean; upper: boolean };
+  baselineObjectiveValue: number;
+  assumptions: string;
+  warnings: string[];
+  elapsedMs: number;
 }
 
 /**

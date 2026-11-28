@@ -31,6 +31,8 @@ const CODE_MESSAGES: Record<EngineErrorCode, string> = {
     '观测权重配置非法：σ 须由用户声明且为有限正数（不得用残差估计），WLS 需覆盖全部观测物种，自定义权重须为有限正数且不重复',
   BOOTSTRAP_INPUT_MISMATCH:
     'Bootstrap 输入不一致：数据集与拟合结果不匹配（模型、时间点、观测值或缺失掩码已变化），请对当前数据集重新拟合后再执行 Bootstrap',
+  PROFILE_INPUT_MISMATCH:
+    'Profile Likelihood 输入不一致：数据集与拟合结果不匹配（模型、时间点、观测值、缺失掩码或权重已变化），请对当前数据集重新拟合后再执行分析',
   WORKER_INTERNAL_ERROR:
     '内部计算异常：计算过程中抛出未预期的内部错误（含数值稳定性保护触发），任务已终止且未产生结果；请重试，若反复出现请报告',
   NOT_IMPLEMENTED: '该功能尚未实现',
