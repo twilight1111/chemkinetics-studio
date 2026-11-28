@@ -248,6 +248,7 @@ export function fitFirstOrderDecay(
     boundsUsed: { [spec.id]: [lo, hi] },
     residuals,
     fittedCurve: { t: curveRes.value.t, y: curveRes.value.y },
+    solverUsed: { method: 'dopri5', rtol, atol, maxSteps },
     metrics,
     diagnostics: computeDiagnostics(residuals),
     uncertainty,
