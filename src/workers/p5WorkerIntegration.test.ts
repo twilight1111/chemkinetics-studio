@@ -236,13 +236,14 @@ function registryParamIds(modelId: string): string[] {
 // ---------------------------------------------------------------------------
 
 describe('P5-1 S5 W1: bootstrap worker real-engine integration (fit-in-worker boundary)', () => {
-  it('W1-0 boundary: the ONLY worker entries are bootstrap and sampling — no dedicated fit worker exists', () => {
+  it('W1-0 boundary: the ONLY worker entries are bootstrap, sampling and comparison — no dedicated fit worker exists', () => {
     // §6.1 honest boundary: fitModel runs on the main thread (stores/actions.ts);
     // a "fit worker" exists only as the bootstrap refit path asserted in W1a/W1b.
-    // Real-browser worker startup is S6 evidence, not simulated here.
+    // P6-1 adds a dedicated COMPARISON worker (a fit sweep over candidates), which
+    // is still not a standalone fit worker. Real-browser worker startup is S6 evidence.
     const workersDir = fileURLToPath(new URL('.', import.meta.url));
     const entries = fs.readdirSync(workersDir).filter((f) => f.endsWith('.worker.ts')).sort();
-    expect(entries).toEqual(['bootstrap.worker.ts', 'sampling.worker.ts']);
+    expect(entries).toEqual(['bootstrap.worker.ts', 'comparison.worker.ts', 'sampling.worker.ts']);
     // The refit path resolves models through the real registry.
     expect(registryParamIds(M1)).toEqual(['kf', 'kr']);
     expect(registryParamIds(M2)).toEqual(['k1', 'k2']);
