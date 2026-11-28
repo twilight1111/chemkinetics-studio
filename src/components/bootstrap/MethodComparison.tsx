@@ -8,15 +8,18 @@ function fmt(v: number | null | undefined, digits = 4): string {
   return v.toPrecision(digits);
 }
 
-function ciText(ci: [number, number] | null): string {
-  return ci ? `[${fmt(ci[0])}, ${fmt(ci[1])}]` : '—';
+function ciText(ci: readonly [number | null, number | null] | null): string {
+  if (!ci) return '—';
+  const lo = ci[0] === null ? '下溢' : fmt(ci[0]);
+  const hi = ci[1] === null ? '上溢' : fmt(ci[1]);
+  return `[${lo}, ${hi}]`;
 }
 
 interface Row {
   id: string;
   unit: string;
   p2se: number | null;
-  p2ci: [number, number] | null;
+  p2ci: [number | null, number | null] | null;
   p3se: number | null;
   p3ci: [number, number] | null;
 }
@@ -73,7 +76,7 @@ export default function MethodComparison({ fit, result }: Props) {
       title: 'P2 95% CI（Student-t，固定 95%）',
       dataIndex: 'p2ci',
       key: 'p2ci',
-      render: (v: [number, number] | null) => ciText(v),
+      render: (v: [number | null, number | null] | null) => ciText(v),
     },
     {
       title: 'P3 Bootstrap SE（经验分布 SD）',
