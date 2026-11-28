@@ -13,6 +13,9 @@ export { firstOrderDecay } from './models/firstOrderDecay';
 export { consecutiveFirstOrder } from './models/consecutiveFirstOrder';
 export { reversibleFirstOrder } from './models/reversibleFirstOrder';
 export { parallelFirstOrder } from './models/parallelFirstOrder';
+export { secondOrderDecay } from './models/secondOrderDecay';
+export { bimolecularSecondOrder } from './models/bimolecularSecondOrder';
+export { reversibleBimolecular } from './models/reversibleBimolecular';
 export { mulberry32, gaussian } from './random/mulberry32';
 
 export {

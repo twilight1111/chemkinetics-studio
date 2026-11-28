@@ -162,8 +162,14 @@ export interface ParameterUncertainty {
    * 95% confidence interval using the Student-t quantile with n−p degrees of
    * freedom (small-sample aware). Log-scale parameters get an asymmetric
    * log-space interval. Null under the same conditions as standardError.
+   *
+   * A null *endpoint* inside a present interval means the endpoint is finite in
+   * exact arithmetic but not representable as a double (lower endpoint underflow
+   * toward 0, upper endpoint overflow beyond Number.MAX_VALUE). It is never
+   * clipped to the parameter bounds and never replaced by an arbitrary finite
+   * value; the uncertainty itself is real, only its double representation fails.
    */
-  ci95: [number, number] | null;
+  ci95: [number | null, number | null] | null;
 }
 
 export interface FitUncertainty {

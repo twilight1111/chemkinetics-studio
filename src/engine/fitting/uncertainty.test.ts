@@ -161,7 +161,7 @@ describe('computeFitUncertainty — information matrix diagnostics', () => {
     expect(ci).not.toBeNull();
     if (!ci) return;
     // Log-space CI is symmetric in log: k/ciLo === ciHi/k.
-    expect(Math.log(K_TRUE / ci[0])).toBeCloseTo(Math.log(ci[1] / K_TRUE), 10);
+    expect(Math.log(K_TRUE / ci[0]!)).toBeCloseTo(Math.log(ci[1]! / K_TRUE), 10);
     expect(ci[0]).toBeLessThan(K_TRUE);
     expect(ci[1]).toBeGreaterThan(K_TRUE);
   });
@@ -195,9 +195,9 @@ describe('fit uncertainty — A -> B integration', () => {
       const ci = fit.uncertainty.params.k.ci95;
       expect(ci).not.toBeNull();
       if (!ci) continue;
-      expect(ci[0]).toBeLessThanOrEqual(fit.params.k);
-      expect(ci[1]).toBeGreaterThanOrEqual(fit.params.k);
-      if (ci[0] <= K_TRUE && K_TRUE <= ci[1]) covered++;
+      expect(ci[0]!).toBeLessThanOrEqual(fit.params.k);
+      expect(ci[1]!).toBeGreaterThanOrEqual(fit.params.k);
+      if (ci[0]! <= K_TRUE && K_TRUE <= ci[1]!) covered++;
     }
     // Nominal coverage is 95%; require >= 75% over these fixed seeds.
     expect(covered).toBeGreaterThanOrEqual(15);
@@ -215,7 +215,7 @@ describe('fit uncertainty — A -> B integration', () => {
       if (se === null || !ci) continue;
       expect(fit.uncertainty.residualVariance).not.toBeNull();
       // logScale: half-width in log space = t_crit * SE_z, SE_z = SE_p / k.
-      const tUsed = Math.log(ci[1] / fit.params.k) / (se / fit.params.k);
+      const tUsed = Math.log(ci[1]! / fit.params.k) / (se / fit.params.k);
       expect(tUsed).toBeCloseTo(tTrue, 2);
       expect(tUsed).toBeGreaterThan(1.96);
       expect(nu).toBe(fit.metrics.n - fit.metrics.p);
@@ -229,7 +229,7 @@ describe('fit uncertainty — A -> B integration', () => {
     expect(se).not.toBeNull();
     expect(ci).not.toBeNull();
     if (se === null || !ci) return;
-    const tUsed = Math.log(ci[1] / fit.params.k) / (se / fit.params.k);
+    const tUsed = Math.log(ci[1]! / fit.params.k) / (se / fit.params.k);
     // True t(0.975, 50) = 2.0086; Cornish-Fisher approximation is within 0.2%.
     expect(tUsed).toBeCloseTo(2.0086, 2);
   });

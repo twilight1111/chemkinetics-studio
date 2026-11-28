@@ -119,6 +119,7 @@ export function integrateDopri5(
     }
 
     if (errNorm <= 1) {
+      const tBefore = t;
       t = clipped ? tNext : t + h;
       y = y5.slice();
       k1 = k7;
@@ -127,15 +128,24 @@ export function integrateDopri5(
         yOut.push(y.slice());
         outIdx++;
       }
+      if (t === tBefore) {
+        // Accepted step that cannot advance t (h below its ulp): genuine
+        // stagnation, distinct from a legitimately tiny clipped remainder.
+        return err('SOLVER_DIVERGED', `DOPRI5 stalled near t=${t}`, { t, h });
+      }
       const factor =
         errNorm === 0 ? 5 : Math.min(5, Math.max(0.2, 0.9 * Math.pow(errNorm, -0.2)));
       h *= factor;
     } else {
       h *= Math.max(0.2, 0.9 * Math.pow(errNorm, -0.2));
-    }
-
-    if (h < 1e-14 * Math.max(1, Math.abs(t))) {
-      return err('SOLVER_DIVERGED', `DOPRI5 step size underflow near t=${t}`, { t, h });
+      // Only a rejected step can stall: h shrank, so if it is now below the
+      // resolution of t the error control will never make progress. An
+      // ACCEPTED clipped step always advances t to tNext (progress) even when
+      // the remaining distance is ~1 ulp; treating that as divergence was a
+      // false failure for smooth trajectories with sparse output times.
+      if (h < 1e-14 * Math.max(1, Math.abs(t))) {
+        return err('SOLVER_DIVERGED', `DOPRI5 step size underflow near t=${t}`, { t, h });
+      }
     }
   }
 

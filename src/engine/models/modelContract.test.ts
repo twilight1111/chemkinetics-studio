@@ -7,14 +7,17 @@ import * as engine from '../index';
  * Generic public-contract regression over listModels() (P5-1 S3, option A).
  *
  * Capability matrix frozen by the S3 supplemental ruling (a regression
- * assertion on the CURRENT four models, not a universal interface demand —
+ * assertion on the CURRENT seven models, not a universal interface demand —
  * analytical/jacobian are optional in types/model.ts):
- *   first-order-decay       rhs + analytical + jacobian
- *   consecutive-first-order rhs + analytical (jacobian absent by signed-off
- *                           design; the engine's documented central-difference
- *                           fallback in fitting/jacobian.ts covers it)
- *   reversible-first-order  rhs + analytical + jacobian
- *   parallel-first-order    rhs + analytical + jacobian
+ *   first-order-decay        rhs + analytical + jacobian
+ *   consecutive-first-order  rhs + analytical (jacobian absent by signed-off
+ *                            design; the engine's documented central-difference
+ *                            fallback in fitting/jacobian.ts covers it)
+ *   reversible-first-order   rhs + analytical + jacobian
+ *   parallel-first-order     rhs + analytical + jacobian
+ *   second-order-decay       rhs + analytical + jacobian (P5-2 M3)
+ *   bimolecular-second-order rhs + analytical + jacobian (P5-2 M4)
+ *   reversible-bimolecular   rhs + analytical + jacobian (P5-2 M6)
  *
  * Pre-registered tolerances (fixed before the first run, ordinary inputs only;
  * extreme-value stress belongs to the signed-off model-specific suites):
@@ -36,11 +39,17 @@ const EXPECTED_IDS = [
   'consecutive-first-order',
   'reversible-first-order',
   'parallel-first-order',
+  'second-order-decay',
+  'bimolecular-second-order',
+  'reversible-bimolecular',
 ];
 const JACOBIAN_PROVIDERS = [
   'first-order-decay',
   'reversible-first-order',
   'parallel-first-order',
+  'second-order-decay',
+  'bimolecular-second-order',
+  'reversible-bimolecular',
 ];
 const JACOBIAN_ABSENT = ['consecutive-first-order'];
 
@@ -66,8 +75,8 @@ function requireAnalytical(model: KineticModel): NonNullable<KineticModel['analy
 }
 
 describe('A: public metadata', () => {
-  it('registry exposes exactly four models with unique non-empty ids', () => {
-    expect(models.length).toBe(4);
+  it('registry exposes exactly seven models with unique non-empty ids', () => {
+    expect(models.length).toBe(7);
     const ids = models.map((m) => m.id);
     expect(ids).toEqual(EXPECTED_IDS);
     expect(new Set(ids).size).toBe(ids.length);
@@ -100,7 +109,7 @@ describe('A: public metadata', () => {
   }
 });
 
-describe('B: rhs contract (all four models)', () => {
+describe('B: rhs contract (all seven models)', () => {
   for (const model of models) {
     it(`${model.id}: dimension, finiteness, input purity, repeatability`, () => {
       const params = initialParams(model);
@@ -121,12 +130,12 @@ describe('B: rhs contract (all four models)', () => {
   }
 });
 
-describe('C: analytical contract (all four models)', () => {
+describe('C: analytical contract (all seven models)', () => {
   it('every registered model provides analytical (frozen capability matrix)', () => {
     for (const model of models) {
       expect(typeof model.analytical).toBe('function');
     }
-    expect(models.filter((m) => m.analytical).length).toBe(4);
+    expect(models.filter((m) => m.analytical).length).toBe(7);
   });
 
   for (const model of models) {
@@ -163,8 +172,8 @@ describe('C: analytical contract (all four models)', () => {
   }
 });
 
-describe('D: jacobian contract (three providers) and known absence', () => {
-  it('analytical jacobian provider set is exactly the signed-off three', () => {
+describe('D: jacobian contract (six providers) and known absence', () => {
+  it('analytical jacobian provider set is exactly the signed-off six', () => {
     expect(models.filter((m) => m.jacobian).map((m) => m.id)).toEqual(JACOBIAN_PROVIDERS);
   });
 
@@ -239,6 +248,9 @@ describe('E: public API consistency', () => {
       'consecutive-first-order': engine.consecutiveFirstOrder,
       'reversible-first-order': engine.reversibleFirstOrder,
       'parallel-first-order': engine.parallelFirstOrder,
+      'second-order-decay': engine.secondOrderDecay,
+      'bimolecular-second-order': engine.bimolecularSecondOrder,
+      'reversible-bimolecular': engine.reversibleBimolecular,
     };
     expect(Object.keys(barrelById).sort()).toEqual(models.map((m) => m.id).sort());
     for (const model of models) {
@@ -255,10 +267,10 @@ describe('E: public API consistency', () => {
 });
 
 describe('F: coverage accounting (no vacuous passes)', () => {
-  it('metadata/RHS 4, analytical 4, analytical jacobian 3, known absence 1', () => {
-    expect(models.length).toBe(4);
-    expect(models.filter((m) => typeof m.analytical === 'function').length).toBe(4);
-    expect(models.filter((m) => typeof m.jacobian === 'function').length).toBe(3);
+  it('metadata/RHS 7, analytical 7, analytical jacobian 6, known absence 1', () => {
+    expect(models.length).toBe(7);
+    expect(models.filter((m) => typeof m.analytical === 'function').length).toBe(7);
+    expect(models.filter((m) => typeof m.jacobian === 'function').length).toBe(6);
     expect(models.filter((m) => m.jacobian === undefined).map((m) => m.id)).toEqual(JACOBIAN_ABSENT);
   });
 });

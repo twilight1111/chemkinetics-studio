@@ -4,12 +4,18 @@ import { firstOrderDecay } from './firstOrderDecay';
 import { consecutiveFirstOrder } from './consecutiveFirstOrder';
 import { reversibleFirstOrder } from './reversibleFirstOrder';
 import { parallelFirstOrder } from './parallelFirstOrder';
+import { secondOrderDecay } from './secondOrderDecay';
+import { bimolecularSecondOrder } from './bimolecularSecondOrder';
+import { reversibleBimolecular } from './reversibleBimolecular';
 
 const MODELS: KineticModel[] = [
   firstOrderDecay,
   consecutiveFirstOrder,
   reversibleFirstOrder,
   parallelFirstOrder,
+  secondOrderDecay,
+  bimolecularSecondOrder,
+  reversibleBimolecular,
 ];
 
 export function listModels(): KineticModel[] {

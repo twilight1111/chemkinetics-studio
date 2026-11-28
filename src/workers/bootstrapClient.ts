@@ -11,6 +11,7 @@ export interface WorkerLike {
   terminate(): void;
   onmessage: ((e: { data: unknown }) => void) | null;
   onerror: ((e: { message?: string }) => void) | null;
+  onmessageerror: ((e: { message?: string }) => void) | null;
 }
 
 export type WorkerFactory = () => WorkerLike;
@@ -62,19 +63,30 @@ export class BootstrapClient {
     this.activeTaskId = taskId;
     this.lastForwardedCompleted = 0;
     this.progressStep = Math.max(1, Math.floor(input.config.nResamples / MAX_PROGRESS_UPDATES));
-    const worker = this.createWorker();
-    this.worker = worker;
-    worker.onmessage = (e) => this.handleMessage(e.data);
-    worker.onerror = (e) => {
-      if (this.activeTaskId !== taskId) return;
+    try {
+      const worker = this.createWorker();
+      this.worker = worker;
+      worker.onmessage = (e) => this.handleMessage(e.data);
+      worker.onerror = (e) =>
+        this.handleWorkerFailure(worker, taskId, e.message ?? 'Bootstrap worker crashed');
+      worker.onmessageerror = (e) =>
+        this.handleWorkerFailure(
+          worker,
+          taskId,
+          e.message ?? 'Bootstrap worker message deserialization failed',
+        );
+      worker.postMessage({ type: 'run', taskId, input });
+    } catch (e) {
+      // A synchronous failure while constructing the worker, wiring handlers or
+      // cloning the input must end the task exactly once; otherwise the store
+      // (already 'running') would hang forever with no result and no error.
       this.activeTaskId = null;
       this.terminateWorker();
       this.callbacks.onError(taskId, {
         code: 'WORKER_INTERNAL_ERROR',
-        message: e.message ?? 'Bootstrap worker crashed',
+        message: e instanceof Error ? e.message : String(e),
       });
-    };
-    worker.postMessage({ type: 'run', taskId, input });
+    }
   }
 
   /** True cancellation: the worker thread is terminated, no result is emitted. */
@@ -93,9 +105,18 @@ export class BootstrapClient {
     if (this.worker) {
       this.worker.onmessage = null;
       this.worker.onerror = null;
+      this.worker.onmessageerror = null;
       this.worker.terminate();
       this.worker = null;
     }
+  }
+
+  /** Shared terminal path for onerror / onmessageerror; guarded by instance AND taskId. */
+  private handleWorkerFailure(worker: WorkerLike, taskId: number, message: string): void {
+    if (this.worker !== worker || this.activeTaskId !== taskId) return;
+    this.activeTaskId = null;
+    this.terminateWorker();
+    this.callbacks.onError(taskId, { code: 'WORKER_INTERNAL_ERROR', message });
   }
 
   private handleMessage(data: unknown): void {

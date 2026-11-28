@@ -46,3 +46,20 @@ export function err<T = never>(
 ): EngineResult<T> {
   return { ok: false, error: { code, message, details } };
 }
+
+/**
+ * Normalize an unexpected thrown exception into the engine's single internal-
+ * error result. Numeric non-convergence and illegal inputs never reach here:
+ * they are returned as EngineResult failures with their own codes
+ * (FIT_NOT_CONVERGED / SOLVER_DIVERGED / DATA_* / PARAM_* / INITIAL_STATE_INVALID),
+ * so they are never misreported as a crash. Only a genuine unhandled throw — e.g.
+ * the model's H_MAX_TERMS numerical-stability guard — is mapped here. The
+ * synchronous fit path and the worker handlers share this helper so both report
+ * identical semantics: an internal failure, never a fabricated result.
+ */
+export function toInternalError(e: unknown): EngineError {
+  return {
+    code: 'WORKER_INTERNAL_ERROR',
+    message: e instanceof Error ? e.message : String(e),
+  };
+}

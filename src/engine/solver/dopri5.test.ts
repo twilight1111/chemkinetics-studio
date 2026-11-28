@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { solveOde } from './index';
 import { firstOrderDecay } from '../models/firstOrderDecay';
 import { consecutiveFirstOrder } from '../models/consecutiveFirstOrder';
+import { reversibleBimolecular } from '../models/reversibleBimolecular';
 import type { KineticModel } from '../types/model';
 
 function grid(tEnd: number, n = 201): number[] {
@@ -110,6 +111,52 @@ describe('dopri5 vs analytical: A → B → C stability matrix', () => {
     for (const row of res.value.y) {
       expect(Math.abs(row[0] + row[1] + row[2] - 1.4)).toBeLessThanOrEqual(1e-9);
     }
+  });
+});
+
+describe('dopri5 sparse output with long horizon (C3-2 finding)', () => {
+  // Regression for a false SOLVER_DIVERGED: after an ACCEPTED clipped step
+  // whose remaining distance to tEval was ~1 ulp, the old code applied the
+  // underflow test to the updated (still tiny) h and reported divergence even
+  // though t had just landed exactly on the output time. Slow M6 kinetics
+  // (kf=0.01, kr=0.001, A0=1, B0=0.8, C0=0) with this 0..40 s grid triggered
+  // it deterministically. Reference: frozen C2 mpmath (dps=60) closed form.
+  const times = [0, 0.5, 1, 2, 4, 6, 10, 16, 24, 32, 40];
+  // 20-digit mpmath (dps=60) reference decimals: the extra digits beyond an
+  // IEEE-754 double are intentional (preserved verbatim from the frozen C2
+  // reference), so no-loss-of-precision is disabled for this block only.
+  /* eslint-disable no-loss-of-precision */
+  const ref = [
+    [1, 0.8, 0],
+    [0.99601891356109554815, 0.79601891356109559256, 0.0039810864389044518479],
+    [0.99207531161565145516, 0.79207531161565149957, 0.0079246883843485448352],
+    [0.98429854228263225558, 0.78429854228263229998, 0.015701457717367744424],
+    [0.96917310711469472452, 0.76917310711469476893, 0.030826892885305275483],
+    [0.95459374156329449627, 0.75459374156329454068, 0.045406258436705503729],
+    [0.92696342690177220329, 0.7269634269017722477, 0.073036573098227796708],
+    [0.88897317229298004419, 0.6889731722929800886, 0.11102682770701995581],
+    [0.84389827959004456479, 0.6438982795900446092, 0.15610172040995543521],
+    [0.80420593505915512541, 0.60420593505915516982, 0.19579406494084487459],
+    [0.76902989726927972902, 0.56902989726927977343, 0.23097010273072027098],
+  ];
+  /* eslint-enable no-loss-of-precision */
+
+  it('returns every output time instead of a false step-size underflow', () => {
+    const res = solveOde(
+      { rhs: reversibleBimolecular.rhs, t0: 0, y0: [1, 0.8, 0], params: [0.01, 0.001] },
+      { method: 'dopri5', tEval: times, rtol: 1e-10, atol: 1e-12, maxSteps: 100000 },
+    );
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    expect(res.value.t).toEqual(times);
+    let maxAbs = 0;
+    for (let i = 0; i < times.length; i++) {
+      for (let j = 0; j < 3; j++) {
+        maxAbs = Math.max(maxAbs, Math.abs(res.value.y[i][j] - ref[i][j]));
+      }
+    }
+    // Pre-registered: reference rounded to 20 digits; rtol 1e-10 => O(1e-12).
+    expect(maxAbs).toBeLessThanOrEqual(1e-9);
   });
 });
 
