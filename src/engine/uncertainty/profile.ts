@@ -89,7 +89,6 @@ function observationRows(
 }
 
 function verifyFitSource(
-  dataset: ExperimentDataset,
   fit: FitResult,
   observations: readonly Observation[],
   excludedMissing: number,
@@ -349,7 +348,7 @@ export function profileLikelihood(
   if (observations.length === 0) {
     return err('FIT_NO_VALID_OBSERVATIONS', 'No non-missing observations are available for profile likelihood');
   }
-  const sourceCheck = verifyFitSource(dataset, fit, observations, excludedMissing);
+  const sourceCheck = verifyFitSource(fit, observations, excludedMissing);
   if (!sourceCheck.ok) return sourceCheck;
 
   const rawGrid = config.grid;

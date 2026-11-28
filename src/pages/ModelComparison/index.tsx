@@ -29,6 +29,7 @@ import ResidualChart from '@/components/charts/ResidualChart';
 import ResidualVsPredictedChart from '@/components/charts/ResidualVsPredictedChart';
 import InitialStatePanel from '@/components/InitialStatePanel';
 import BootstrapPanel from '@/components/bootstrap/BootstrapPanel';
+import ProfileLikelihoodPanel from '@/components/profile/ProfileLikelihoodPanel';
 import MultiModelComparisonPanel from '@/components/comparison/MultiModelComparisonPanel';
 import { describeError } from '@/lib/errorMessages';
 import { downloadTextFile } from '@/lib/download';
@@ -558,6 +559,7 @@ export default function ModelComparison() {
 
       <MultiModelComparisonPanel />
       <BootstrapPanel />
+      <ProfileLikelihoodPanel />
     </Space>
   );
 }
