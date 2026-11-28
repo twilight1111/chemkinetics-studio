@@ -85,3 +85,16 @@ describe('describeError — parameter label follows error semantics (P2-01)', ()
     expect(text).toContain('不可辨识参数：k2');
   });
 });
+
+describe('describeError — profile likelihood provenance', () => {
+  it('explains a dataset/fit mismatch without mislabeling it as Bootstrap', () => {
+    const error: EngineError = {
+      code: 'PROFILE_INPUT_MISMATCH',
+      message: 'raw mismatch',
+    };
+    const text = describeError(error);
+    expect(text).toContain('Profile Likelihood');
+    expect(text).toContain('重新拟合');
+    expect(text).not.toContain('Bootstrap');
+  });
+});
