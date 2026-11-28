@@ -3,6 +3,7 @@ export * from './types/model';
 export * from './types/solver';
 export * from './types/fitting';
 export * from './types/uncertainty';
+export * from './types/comparison';
 export * from './types/errors';
 
 export { solveOde } from './solver';
@@ -82,3 +83,28 @@ export {
   type ImprovementDto,
   type SamplingMathConfig,
 } from './data/samplingExport';
+export { compareModels } from './comparison/multiModel';
+export {
+  gaussianInformationCriteria,
+  computeAkaikeRanking,
+  chooseComparisonMetric,
+  type AkaikeRanking,
+  type ChosenMetric,
+} from './comparison/ic';
+export {
+  collectCanonicalObservationSet,
+  collectModelObservationSet,
+  compareObservationSets,
+  compareInitialStates,
+  initialFingerprint,
+  fingerprintOf,
+  type ObservationSet,
+  type ObservationRecord,
+  type ObservationSetComparison,
+  type ObservationSetMismatch,
+  type InitialStateComparison,
+} from './comparison/observationSet';
+export {
+  comparisonResultToJson,
+  comparisonRankingToCsv,
+} from './comparison/comparisonExport';
