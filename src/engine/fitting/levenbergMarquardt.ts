@@ -73,9 +73,15 @@ function solveLinearSystem(a: number[][], b: number[]): number[] | null {
  * Convergence is reported honestly: termination reason, iterations and starts
  * are part of the result; a converged fit can still carry warnings.
  */
+export interface LmInternalOptions {
+  /** Only the profile-likelihood engine may bypass pre-fit flatness gates. */
+  allowProfileFlatness?: boolean;
+}
+
 export function fitMultiParameterLM(
   dataset: ExperimentDataset,
   config: FitConfig,
+  internal: LmInternalOptions = {},
 ): EngineResult<FitResult> {
   const modelRes = getModel(config.modelId);
   if (!modelRes.ok) return modelRes;
@@ -291,27 +297,29 @@ export function fitMultiParameterLM(
   // (different units) and not against an absolute 1 (breaks dilute data).
   const concScale = observations.reduce((m, ob) => Math.max(m, Math.abs(ob.observed)), 0);
   const sensFloor = 1e-12 * concScale;
-  for (let k = 0; k < nFree; k++) {
-    let colMax = 0;
-    for (const row of startSens) colMax = Math.max(colMax, Math.abs(row[k]));
-    if (colMax <= sensFloor) {
-      const spec = model.parameters[freeIdx[k]];
+  if (!internal.allowProfileFlatness) {
+    for (let k = 0; k < nFree; k++) {
+      let colMax = 0;
+      for (const row of startSens) colMax = Math.max(colMax, Math.abs(row[k]));
+      if (colMax <= sensFloor) {
+        const spec = model.parameters[freeIdx[k]];
+        return err(
+          'FIT_NOT_IDENTIFIABLE',
+          `Parameter ${spec.id} has no prediction sensitivity for any observation: the data carry no information about it`,
+          { parameter: spec.id, sensitivityMax: colMax },
+        );
+      }
+    }
+    // Flat-objective backstop (all observations at t0, degenerate data).
+    const fStart = objectiveAt(startZ).f;
+    const probe = objectiveAt(clampZ(startZ.map((v, k) => v + 0.1 * (zHi[k] - zLo[k])))).f;
+    if (Number.isFinite(fStart) && Number.isFinite(probe) && Math.abs(probe - fStart) <= 1e-12 * obsScale) {
       return err(
         'FIT_NOT_IDENTIFIABLE',
-        `Parameter ${spec.id} has no prediction sensitivity for any observation: the data carry no information about it`,
-        { parameter: spec.id, sensitivityMax: colMax },
+        'Objective is flat near the initial parameters relative to the observation scale: the data carry no information about the free parameters',
+        { objectiveStart: fStart, objectiveProbe: probe, observationScale: obsScale },
       );
     }
-  }
-  // Flat-objective backstop (all observations at t0, degenerate data).
-  const fStart = objectiveAt(startZ).f;
-  const probe = objectiveAt(clampZ(startZ.map((v, k) => v + 0.1 * (zHi[k] - zLo[k])))).f;
-  if (Number.isFinite(fStart) && Number.isFinite(probe) && Math.abs(probe - fStart) <= 1e-12 * obsScale) {
-    return err(
-      'FIT_NOT_IDENTIFIABLE',
-      'Objective is flat near the initial parameters relative to the observation scale: the data carry no information about the free parameters',
-      { objectiveStart: fStart, objectiveProbe: probe, observationScale: obsScale },
-    );
   }
 
   const runStart = (z0: number[], budget: number): LmStartResult => {
@@ -395,7 +403,18 @@ export function fitMultiParameterLM(
       }
       if (termination === 'converged') break;
       if (!accepted) {
-        termination = 'stalled';
+        // At a profile point the nuisance objective can be locally flat by
+        // construction. Only this internal path may accept a small normalized
+        // gradient as convergence; ordinary fits retain the original guard.
+        const scaledGradient = Math.max(
+          ...g.map((value, u) =>
+            Math.abs(value) /
+            Math.max(Math.sqrt(Math.max(a[u][u], 0) * Math.max(f, obsScale)), 1e-30),
+          ),
+        );
+        termination = internal.allowProfileFlatness && scaledGradient <= 1e-8
+          ? 'converged'
+          : 'stalled';
         break;
       }
     }
@@ -509,6 +528,7 @@ export function fitMultiParameterLM(
     boundsUsed,
     residuals,
     fittedCurve: { t: curveRes.value.t, y: curveRes.value.y },
+    solverUsed: { method: 'dopri5', rtol, atol, maxSteps },
     metrics,
     diagnostics: computeDiagnostics(residuals),
     uncertainty,

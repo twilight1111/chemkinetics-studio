@@ -206,6 +206,8 @@ export interface FitResult {
   boundsUsed: Record<string, [number, number]>;
   residuals: ResidualPoint[];
   fittedCurve: { t: number[]; y: number[][] };
+  /** Numerical integration settings used for the fitted observations and curve. */
+  solverUsed?: { method: 'dopri5'; rtol: number; atol: number; maxSteps: number };
   metrics: FitMetrics;
   /** Overall and per-species residual diagnostics (unweighted, mol/L). */
   diagnostics: FitDiagnostics;
