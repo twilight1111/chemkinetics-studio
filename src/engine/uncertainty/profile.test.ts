@@ -166,8 +166,12 @@ describe('profile likelihood', () => {
 
   it('keeps the LM identifiability/flatness bypass private to profile refits', () => {
     const flat: ExperimentDataset = {
+      id: 'flat-profile-gate',
       name: 'flat-profile-gate',
+      source: 'preset',
+      synthetic: true,
       species: ['A', 'B', 'C'],
+      units: { time: 's', concentration: 'mol/L' },
       points: Array.from({ length: 8 }, (_, i) => ({
         t: i * 2,
         concentrations: { A: 0, B: 0, C: 0 },
