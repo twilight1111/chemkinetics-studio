@@ -13,6 +13,8 @@ import { useDatasetStore } from '@/stores/datasetStore';
 import { useModelStore } from '@/stores/modelStore';
 import { useResultsStore } from '@/stores/resultsStore';
 import {
+  activeProfileTaskId,
+  cancelProfile,
   disposeProfile,
   startProfile,
 } from './profileManager';
@@ -138,5 +140,127 @@ describe('profileManager', () => {
     worker.emit({ type: 'done', taskId: request.taskId, result: stubResult });
     expect(worker.terminateCalls).toBe(1);
     expect(useProfileStore.getState().result).toBeNull();
+  });
+
+  it('reflects a worker engine error into the store', () => {
+    const worker = new FakeProfileWorker();
+    startProfile(() => worker);
+    const request = worker.posted[0];
+    if (!request) throw new Error('missing worker request');
+    const error = { code: 'FIT_NOT_CONVERGED' as const, message: 'boom' };
+    worker.emit({ type: 'error', taskId: request.taskId, error });
+    const state = useProfileStore.getState();
+    expect(state.status).toBe('error');
+    expect(state.error).toEqual(error);
+    expect(state.result).toBeNull();
+    expect(state.finishedAt).not.toBeNull();
+  });
+
+  it('reflects worker progress into the store', () => {
+    const worker = new FakeProfileWorker();
+    startProfile(() => worker);
+    const request = worker.posted[0];
+    if (!request) throw new Error('missing worker request');
+    worker.emit({ type: 'progress', taskId: request.taskId, completed: 3, total: 9 });
+    expect(useProfileStore.getState().status).toBe('running');
+    expect(useProfileStore.getState().progress).toEqual({ completed: 3, total: 9 });
+  });
+
+  it('cancelProfile terminates the worker and marks the task cancelled without a result', () => {
+    const worker = new FakeProfileWorker();
+    startProfile(() => worker);
+    const request = worker.posted[0];
+    if (!request) throw new Error('missing worker request');
+    cancelProfile();
+    worker.emit({ type: 'done', taskId: request.taskId, result: stubResult });
+    const state = useProfileStore.getState();
+    expect(state.status).toBe('cancelled');
+    expect(state.result).toBeNull();
+    expect(worker.terminateCalls).toBe(1);
+  });
+
+  it('handles rapid successive tasks without crosstalk', () => {
+    const workers: FakeProfileWorker[] = [];
+    const factory: ProfileWorkerFactory = () => {
+      const worker = new FakeProfileWorker();
+      workers.push(worker);
+      return worker;
+    };
+    const first = startProfile(factory);
+    expect(first.ok).toBe(true);
+    if (!first.ok) return;
+    const second = startProfile();
+    expect(second.ok).toBe(true);
+    if (!second.ok) return;
+    expect(workers).toHaveLength(2);
+    const [firstWorker, secondWorker] = workers;
+    expect(firstWorker.terminateCalls).toBe(1);
+    const request = secondWorker.posted[0];
+    if (!request) throw new Error('missing worker request');
+    // A late completion from the superseded task is ignored.
+    firstWorker.emit({ type: 'done', taskId: first.taskId, result: stubResult });
+    expect(useProfileStore.getState().status).toBe('running');
+    expect(useProfileStore.getState().taskId).toBe(second.taskId);
+    // The current task completes normally.
+    secondWorker.emit({ type: 'done', taskId: request.taskId, result: stubResult });
+    expect(useProfileStore.getState().status).toBe('completed');
+    expect(useProfileStore.getState().result).toBe(stubResult);
+  });
+
+  it('rejects a result after the current dataset changes mid-run', () => {
+    const worker = new FakeProfileWorker();
+    startProfile(() => worker);
+    const request = worker.posted[0];
+    if (!request) throw new Error('missing worker request');
+    const original = useDatasetStore.getState().dataset;
+    if (!original) throw new Error('missing dataset');
+    useDatasetStore.setState({ dataset: { ...original } });
+    worker.emit({ type: 'done', taskId: request.taskId, result: stubResult });
+    expect(useProfileStore.getState().status).toBe('idle');
+    expect(useProfileStore.getState().result).toBeNull();
+  });
+
+  it('rejects a result after the reference fit is replaced mid-run', () => {
+    const worker = new FakeProfileWorker();
+    startProfile(() => worker);
+    const request = worker.posted[0];
+    if (!request) throw new Error('missing worker request');
+    const fit = useResultsStore.getState().fitResult;
+    if (!fit) throw new Error('missing fit');
+    useResultsStore.setState({ fitResult: { ...fit } });
+    worker.emit({ type: 'done', taskId: request.taskId, result: stubResult });
+    expect(useProfileStore.getState().status).toBe('idle');
+    expect(useProfileStore.getState().result).toBeNull();
+  });
+
+  it('rejects a result after the profile configuration changes mid-run', () => {
+    const worker = new FakeProfileWorker();
+    startProfile(() => worker);
+    const request = worker.posted[0];
+    if (!request) throw new Error('missing worker request');
+    useProfileStore.getState().setConfig({ gridPoints: 15 });
+    worker.emit({ type: 'done', taskId: request.taskId, result: stubResult });
+    expect(useProfileStore.getState().status).toBe('idle');
+    expect(useProfileStore.getState().result).toBeNull();
+  });
+
+  it('disposeProfile terminates the running worker and releases the client', () => {
+    const worker = new FakeProfileWorker();
+    startProfile(() => worker);
+    expect(activeProfileTaskId()).not.toBeNull();
+    disposeProfile();
+    expect(worker.terminateCalls).toBe(1);
+    expect(activeProfileTaskId()).toBeNull();
+    expect(useProfileStore.getState().status).toBe('cancelled');
+  });
+
+  it('tracks the active task id and clears it on completion', () => {
+    const worker = new FakeProfileWorker();
+    const started = startProfile(() => worker);
+    expect(started.ok).toBe(true);
+    if (!started.ok) return;
+    expect(activeProfileTaskId()).toBe(started.taskId);
+    worker.emit({ type: 'done', taskId: started.taskId, result: stubResult });
+    expect(activeProfileTaskId()).toBeNull();
   });
 });
