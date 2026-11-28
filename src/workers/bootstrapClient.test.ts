@@ -4,7 +4,11 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { BootstrapInput, BootstrapResult, EngineError } from '@/engine';
-import { BootstrapClient, type BootstrapClientCallbacks } from './bootstrapClient';
+import {
+  BootstrapClient,
+  type BootstrapClientCallbacks,
+  type WorkerLike,
+} from './bootstrapClient';
 import { FakeWorker } from './fakeWorker';
 
 const input = {
@@ -198,5 +202,67 @@ describe('BootstrapClient: worker crash and dispose', () => {
     client.dispose();
     client.dispose();
     expect(workers).toHaveLength(0);
+  });
+});
+
+/**
+ * WP3 (Batch B-Review): the bootstrap client must end the task with a single
+ * WORKER_INTERNAL_ERROR — never leave it running forever — when worker
+ * construction, handler wiring or postMessage throws synchronously, and when a
+ * message fails to deserialize (onmessageerror). This mirrors the hardened
+ * SamplingClient contract; the bootstrap path previously lacked it, so a
+ * synchronous throw during start() left the store stuck in 'running'.
+ */
+describe('BootstrapClient: synchronous start failures never leave a permanent running task', () => {
+  const inp = { ...input };
+
+  function recordingClient(factory: () => WorkerLike) {
+    const rec: Recorded = { progress: [], done: [], errors: [] };
+    const client = new BootstrapClient(
+      {
+        onProgress: (t, c, total) => rec.progress.push([t, c, total]),
+        onDone: (t, r) => rec.done.push([t, r]),
+        onError: (t, e) => rec.errors.push([t, e]),
+      },
+      factory,
+    );
+    return { client, rec };
+  }
+
+  it('createWorker throwing ends the task with WORKER_INTERNAL_ERROR', () => {
+    const { client, rec } = recordingClient(() => {
+      throw new Error('worker construction failed');
+    });
+    expect(() => client.start(1, inp)).not.toThrow();
+    expect(client.runningTaskId).toBeNull();
+    expect(rec.done).toHaveLength(0);
+    expect(rec.errors).toHaveLength(1);
+    expect(rec.errors[0]?.[1].code).toBe('WORKER_INTERNAL_ERROR');
+    expect(rec.errors[0]?.[1].message).toContain('worker construction failed');
+  });
+
+  it('postMessage throwing terminates the worker and ends the task with WORKER_INTERNAL_ERROR', () => {
+    const worker = new FakeWorker();
+    worker.postMessage = () => {
+      throw new Error('DataCloneError: not cloneable');
+    };
+    const { client, rec } = recordingClient(() => worker);
+    expect(() => client.start(1, inp)).not.toThrow();
+    expect(worker.terminateCalls).toBe(1);
+    expect(client.runningTaskId).toBeNull();
+    expect(rec.done).toHaveLength(0);
+    expect(rec.errors).toHaveLength(1);
+    expect(rec.errors[0]?.[1].code).toBe('WORKER_INTERNAL_ERROR');
+  });
+
+  it('onmessageerror ends the task with WORKER_INTERNAL_ERROR', () => {
+    const worker = new FakeWorker();
+    const { client, rec } = recordingClient(() => worker);
+    client.start(1, inp);
+    worker.onmessageerror?.({ message: 'message deserialization failed' });
+    expect(client.runningTaskId).toBeNull();
+    expect(worker.terminateCalls).toBe(1);
+    expect(rec.errors).toHaveLength(1);
+    expect(rec.errors[0]?.[1].code).toBe('WORKER_INTERNAL_ERROR');
   });
 });

@@ -1,4 +1,5 @@
 import type { BootstrapInput, BootstrapResult, EngineResult } from '@/engine';
+import { toInternalError } from '../engine/types/errors';
 import {
   isBootstrapRunRequest,
   type BootstrapWorkerResponse,
@@ -36,10 +37,7 @@ export function handleBootstrapRequest(
     post({
       type: 'error',
       taskId,
-      error: {
-        code: 'WORKER_INTERNAL_ERROR',
-        message: e instanceof Error ? e.message : String(e),
-      },
+      error: toInternalError(e),
     });
   }
 }
