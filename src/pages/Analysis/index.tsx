@@ -227,7 +227,7 @@ export default function Analysis() {
               {
                 key: 'internalUnits',
                 label: '内部计算单位',
-                children: 's / mol/L（速率常数 s⁻¹）',
+                children: 's / mol/L',
               },
               {
                 key: 'conversion',
@@ -257,6 +257,11 @@ export default function Analysis() {
             style={{ width: 340 }}
           />
           {model && <Typography.Text type="secondary">{model.description}</Typography.Text>}
+          {model && (
+            <Typography.Text type="secondary">
+              参数单位：{model.parameters.map((p) => `${p.id}（${p.unit}）`).join('，')}
+            </Typography.Text>
+          )}
         </Space>
       </Card>
 

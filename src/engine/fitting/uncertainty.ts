@@ -112,8 +112,25 @@ const ASSUMPTIONS =
   'SE/CI 基于局部正态近似与加权残差方差 s²=SSE_w/(n−p)：假设模型正确、噪声独立高斯、权重为用户声明的测量误差。' +
   's² 是噪声尺度的估计而非仪器误差本身；s²≫1 提示模型失配或 σ 被低估。' +
   '95% CI 使用 n−p 自由度的 Student-t 分位数（小样本感知）；logScale 参数给出对数空间非对称区间。' +
+  'CI 端点在双精度浮点中不可表示时（下界下溢趋近 0、上界上溢超过最大可表示数）以 null 标记，' +
+  '不截断到参数上下界，也不以 0/Infinity 伪造端点；null 端点表示"数学上有限但浮点不可表示"，而非区间缺失。' +
   '参数相关性 ρ 由 (JᵀWJ)⁻¹ 在工作空间（logScale 为对数空间）导出，是局部线性近似诊断；|ρ|→1 提示参数高度相关，须结合条件数/秩判断。' +
   '收敛不等同于拟合质量合格：条件数/秩诊断与残差诊断须一并查看。';
+
+/**
+ * Represent a log-space CI endpoint. For a positive parameter both endpoints are
+ * strictly positive in exact arithmetic, so a 0 result means underflow and a
+ * non-finite result means overflow; neither is representable as a double and
+ * both become null instead of fabricated 0/Infinity values.
+ */
+function logScaleEndpoint(value: number): number | null {
+  return Number.isFinite(value) && value > 0 ? value : null;
+}
+
+/** Represent a linear CI endpoint; overflow to ±Infinity or NaN becomes null. */
+function linearEndpoint(value: number): number | null {
+  return Number.isFinite(value) ? value : null;
+}
 
 /**
  * Lightweight uncertainty from the weighted information matrix JᵀWJ at the
@@ -155,7 +172,14 @@ export function computeFitUncertainty(input: UncertaintyInput): FitUncertainty {
 
   const dof = n - nFree;
   const residualVariance = dof > 0 ? weightedSse / dof : null;
-  const inv = invert(a);
+  // Invert only a numerically full-rank information matrix. A rank-deficient
+  // JᵀWJ can still pass the absolute-pivot Gauss-Jordan test (the pivot floor is
+  // 1e-30) and yield large finite SE/CI for directions the data do not actually
+  // constrain. The eigenvalue rank is the authoritative numerical rank, so a
+  // deficient matrix must report SE/CI/correlation as null rather than
+  // fabricating finite values. Full-rank-but-ill-conditioned matrices (rank ===
+  // nFree, conditionNumber >= 1e8) still get their (flagged) SE/CI.
+  const inv = rank === nFree ? invert(a) : null;
   const tCrit = tQuantile975(dof);
 
   const paramUnc: Record<string, ParameterUncertainty> = {};
@@ -163,16 +187,31 @@ export function computeFitUncertainty(input: UncertaintyInput): FitUncertainty {
     const spec = model.parameters[j];
     const p = params[j];
     let standardError: number | null = null;
-    let ci95: [number, number] | null = null;
+    let ci95: [number | null, number | null] | null = null;
     if (inv !== null && residualVariance !== null && inv[k][k] >= 0) {
       const seZ = Math.sqrt(residualVariance * inv[k][k]);
-      if (spec.logScale) {
-        // Delta method: p = exp(z) => SE_p ≈ p·SE_z; CI in log space.
-        standardError = p * seZ;
-        ci95 = [p * Math.exp(-tCrit * seZ), p * Math.exp(tCrit * seZ)];
-      } else {
-        standardError = seZ;
-        ci95 = [p - tCrit * seZ, p + tCrit * seZ];
+      if (Number.isFinite(seZ)) {
+        const se = spec.logScale ? p * seZ : seZ;
+        standardError = Number.isFinite(se) ? se : null;
+        const half = tCrit * seZ;
+        if (Number.isFinite(half)) {
+          if (spec.logScale) {
+            // Delta method: p = exp(z) => SE_p ≈ p·SE_z; CI in log space.
+            // Exponentiate log(p) ± h directly: p·exp(h) can overflow in the
+            // intermediate exp(h) even when the product itself is representable.
+            const logP = Math.log(p);
+            ci95 = [
+              logScaleEndpoint(Math.exp(logP - half)),
+              logScaleEndpoint(Math.exp(logP + half)),
+            ];
+          } else {
+            ci95 = [linearEndpoint(p - half), linearEndpoint(p + half)];
+          }
+        } else {
+          // Half-width itself is not representable: both limits are unbounded
+          // in double terms, so neither endpoint can be reported honestly.
+          ci95 = [null, null];
+        }
       }
     }
     paramUnc[spec.id] = { standardError, ci95 };
@@ -180,8 +219,9 @@ export function computeFitUncertainty(input: UncertaintyInput): FitUncertainty {
 
   // Preliminary pairwise correlation of the estimates in working space:
   // ρ_uv = inv[u][v] / sqrt(inv[u][u]·inv[v][v]); the s² factor cancels, so this
-  // is defined whenever the information matrix is invertible with positive
-  // variances, independent of whether the residual variance is estimable.
+  // is defined whenever the information matrix is numerically full-rank and
+  // invertible with positive variances, independent of whether the residual
+  // variance is estimable. Rank-deficient matrices give null entries.
   const correlation: Record<string, Record<string, number | null>> = {};
   freeIdx.forEach((j, u) => {
     const row: Record<string, number | null> = {};
@@ -229,12 +269,33 @@ export function uncertaintyWarnings(
   }
   if (u.rank < u.nFree) {
     warnings.push(
-      `加权信息矩阵秩 ${u.rank} < 自由参数数 ${u.nFree}：参数联合不可辨识（存在线性相关方向），SE/CI 仅供参考。`,
+      `加权信息矩阵秩 ${u.rank} < 自由参数数 ${u.nFree}：参数联合不可辨识（存在线性相关方向），标准误与置信区间不予报告（null），不提供任何有限数值。`,
     );
   } else if (u.conditionNumber >= CONDITION_LIMIT) {
     warnings.push(
       `加权信息矩阵条件数 κ=${u.conditionNumber.toExponential(2)} ≥ 1e8：参数高度相关或数据信息不足，SE/CI 可能严重失真。`,
     );
+  }
+  // Representability caution: a null endpoint inside a present CI means the
+  // endpoint is finite in exact arithmetic but outside the double range. Report
+  // it explicitly instead of showing a fabricated 0/Infinity or clipping.
+  for (const [id, pu] of Object.entries(u.params)) {
+    const ci = pu.ci95;
+    if (ci === null) continue;
+    const sides: string[] = [];
+    if (ci[0] === null) sides.push('下界');
+    if (ci[1] === null) sides.push('上界');
+    if (sides.length > 0) {
+      const cause =
+        sides.length === 2
+          ? '下界下溢趋近 0、上界上溢超过最大可表示数'
+          : sides[0] === '下界'
+            ? '下界下溢趋近 0'
+            : '上界上溢超过最大可表示数';
+      warnings.push(
+        `参数 ${id} 的 95% CI ${sides.join('与')}超出双精度浮点可表示范围（数学上有限：${cause}），已标记为 null；未截断至参数上下界，也不代表区间缺失。`,
+      );
+    }
   }
   // Pragmatic relative-SE caution. Compare SE >= |estimate| BEFORE dividing so
   // a finite pair whose ratio overflows to Infinity still triggers; the ratio

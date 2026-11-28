@@ -3,6 +3,7 @@ import {
   fitModel,
   getModel,
   solveOde,
+  toInternalError,
   type EngineError,
   type SpeciesErrorModel,
   type WeightConfig,
@@ -135,13 +136,23 @@ export function runFit(): void {
     }
     weights = { mode: 'wls', bySpecies };
   }
-  const res = fitModel(dataset, {
-    modelId: selectedModelId,
-    initialState: ic,
-    bounds,
-    weights,
-    optimizer: { initialParams: fitInitialParams },
-  });
-  if (res.ok) setFitResult(res.value, null, dataset);
-  else setFitResult(null, res.error);
+  // fitModel reports illegal input, non-identifiability and non-convergence as
+  // EngineResult failures with their own codes; those pass through unchanged and
+  // are never misreported as a crash. Only a genuine unhandled throw (e.g. a
+  // model's numerical-stability guard) is caught here and surfaced with the same
+  // internal-error semantics the workers use, so the synchronous and worker
+  // paths stay consistent and the UI never crashes on a thrown exception.
+  try {
+    const res = fitModel(dataset, {
+      modelId: selectedModelId,
+      initialState: ic,
+      bounds,
+      weights,
+      optimizer: { initialParams: fitInitialParams },
+    });
+    if (res.ok) setFitResult(res.value, null, dataset);
+    else setFitResult(null, res.error);
+  } catch (e) {
+    setFitResult(null, toInternalError(e));
+  }
 }

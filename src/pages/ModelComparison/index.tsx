@@ -43,6 +43,18 @@ function fmt(v: number | null | undefined, digits = 4): string {
   return v.toPrecision(digits);
 }
 
+/**
+ * A null endpoint means "finite in exact arithmetic, not representable as a
+ * double" (lower underflow / upper overflow). It is shown explicitly rather
+ * than as 0/Infinity or clipped to the parameter bounds.
+ */
+function ciText(ci: [number | null, number | null] | null): string {
+  if (!ci) return '—';
+  const lo = ci[0] === null ? '下溢' : fmt(ci[0]);
+  const hi = ci[1] === null ? '上溢' : fmt(ci[1]);
+  return `[${lo}, ${hi}]`;
+}
+
 const QUALITY_LABEL: Record<FitQualityStatus, { color: string; text: string }> = {
   ok: { color: 'green', text: '科学有效' },
   suspect: { color: 'orange', text: '存疑（严重警告）' },
@@ -62,7 +74,7 @@ interface ParamRow {
   unit: string;
   estimate: number;
   se: number | null;
-  ci: [number, number] | null;
+  ci: [number | null, number | null] | null;
   bounds: [number, number];
 }
 
@@ -182,7 +194,7 @@ export default function ModelComparison() {
       title: '95% CI',
       dataIndex: 'ci',
       key: 'ci',
-      render: (v: [number, number] | null) => (v ? `[${fmt(v[0])}, ${fmt(v[1])}]` : '—'),
+      render: (v: [number | null, number | null] | null) => ciText(v),
     },
     {
       title: '使用边界',

@@ -10,6 +10,7 @@ export class FakeWorker implements WorkerLike {
   terminateCalls = 0;
   onmessage: ((e: { data: unknown }) => void) | null = null;
   onerror: ((e: { message?: string }) => void) | null = null;
+  onmessageerror: ((e: { message?: string }) => void) | null = null;
 
   postMessage(message: BootstrapRunRequest): void {
     this.posted.push(message);

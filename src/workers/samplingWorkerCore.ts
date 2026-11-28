@@ -1,4 +1,5 @@
 import type { EngineResult, SamplingDesignConfig, SamplingDesignResult } from '@/engine';
+import { toInternalError } from '../engine/types/errors';
 import { isSamplingRunRequest, type SamplingWorkerResponse } from './samplingProtocol';
 
 /** Injectable engine runner so the handler is testable in a node environment. */
@@ -38,10 +39,7 @@ export function handleSamplingRequest(
     finish({
       type: 'error',
       taskId,
-      error: {
-        code: 'WORKER_INTERNAL_ERROR',
-        message: e instanceof Error ? e.message : String(e),
-      },
+      error: toInternalError(e),
     });
   }
 }
