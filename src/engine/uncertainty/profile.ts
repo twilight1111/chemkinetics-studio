@@ -193,7 +193,9 @@ function midpoint(a: number, b: number, logScale: boolean): number {
   return logScale ? Math.exp((Math.log(a) + Math.log(b)) / 2) : (a + b) / 2;
 }
 
-function extractIntervals(
+// Pure segmentation helper, exported for deterministic numerical verification
+// of bound truncation / disconnected / unbracketed interval classification.
+export function extractIntervals(
   grid: readonly number[],
   points: readonly ProfileLikelihoodPoint[],
   cutoff: number,
