@@ -57,7 +57,7 @@ const ASSUMPTIONS =
   '可靠性状态（reliability）独立报告抽样充分性与统计有效性：任一参数触界率超过阈值即视为触界风险，区间不再标记为可靠。' +
   'Bootstrap 区间不是无条件可靠的真实参数区间。';
 
-const BCA_ASSUMPTIONS =
+export const PARAMETRIC_BCA_ASSUMPTIONS =
   'Parametric BCa（附加区间，不替代百分位）：偏差校正 z₀ 由参数化 Bootstrap 成功复制中 θ*<θ̂ 的比例经 Φ⁻¹ 得到；' +
   '加速度 a 由原始数据逐标量观测删除 Jackknife（每条 (t,species) 观测删除一次，保留完整时间网格与其余观测）得到；' +
   '调整分位数按标准 BCa 公式计算，端点取排序成功复制的 type-7 分位数。' +
@@ -330,7 +330,7 @@ export function runBootstrap(
     correlation,
     intervalsReliable,
     reliability,
-    assumptions: includeBca ? ASSUMPTIONS + BCA_ASSUMPTIONS : ASSUMPTIONS,
+    assumptions: includeBca ? ASSUMPTIONS + PARAMETRIC_BCA_ASSUMPTIONS : ASSUMPTIONS,
     warnings,
     ...(jackknife !== undefined
       ? { jackknife, bcaMethod: 'parametric-bca' as const }

@@ -1,6 +1,7 @@
 import type { ExperimentDataset } from '../types/data';
 import type { FitResult } from '../types/fitting';
 import type { BootstrapConfig, BootstrapResult } from '../types/uncertainty';
+import { PARAMETRIC_BCA_ASSUMPTIONS } from '../uncertainty/bootstrap';
 
 /**
  * Bootstrap export serializers. Provenance convention matches export.ts:
@@ -15,6 +16,38 @@ import type { BootstrapConfig, BootstrapResult } from '../types/uncertainty';
  */
 const SIMULATED_OBSERVATIONS_NOTE =
   '内部重采样观测为合成模拟数据（synthetic=true，高斯噪声可产生负浓度），不是真实测量，未随本文件导出；导出仅含每次重拟合的结果记录。';
+
+function bcaMeta(result: BootstrapResult): string[] {
+  if (result.bcaMethod !== 'parametric-bca') return [];
+  const jk = result.jackknife;
+  return [
+    '# bca_method=parametric-bca',
+    ...(jk
+      ? [
+          `# bca_jackknife_deletion_unit=${jk.deletionUnit}`,
+          `# bca_jackknife_n_observations=${jk.nObservations}`,
+          `# bca_jackknife_n_successful=${jk.nSuccessful}`,
+          `# bca_jackknife_n_failed=${jk.nFailed}`,
+          `# bca_jackknife_bound_hit_observations=${jk.boundHitObservations}`,
+          `# bca_jackknife_valid=${jk.valid}`,
+          ...Object.entries(jk.failureCounts).map(
+            ([k, n]) => `# bca_jackknife_failure_count_${k}=${n}`,
+          ),
+        ]
+      : []),
+    ...result.parameters.flatMap((p) =>
+      p.bca === undefined
+        ? []
+        : [
+            `# bca_status_${p.id}=${p.bca.status}`,
+            ...(p.bca.rejectionReasons.length > 0
+              ? [`# bca_rejection_${p.id}=${p.bca.rejectionReasons.join('|')}`]
+              : []),
+          ],
+    ),
+    `# bca_assumptions=${PARAMETRIC_BCA_ASSUMPTIONS}`,
+  ];
+}
 
 function provenanceMeta(
   result: BootstrapResult,
@@ -56,6 +89,7 @@ function provenanceMeta(
     ...failureLines,
     ...result.warnings.map((w, i) => `# warning_${i}=${w}`),
     `# assumptions=${result.assumptions}`,
+    ...bcaMeta(result),
     `# simulated_observations_note=${SIMULATED_OBSERVATIONS_NOTE}`,
   ];
 }
@@ -92,6 +126,46 @@ export function bootstrapResultToJson(
       },
       config,
       result,
+      // §8.5: a percentile-only run must not add bca/jackknife keys at all.
+      ...(result.bcaMethod === 'parametric-bca'
+        ? {
+            bca: {
+              method: result.bcaMethod,
+              assumptions: PARAMETRIC_BCA_ASSUMPTIONS,
+              deletionUnit: result.jackknife?.deletionUnit ?? null,
+              jackknife:
+                result.jackknife === undefined
+                  ? null
+                  : {
+                      nObservations: result.jackknife.nObservations,
+                      nSuccessful: result.jackknife.nSuccessful,
+                      nFailed: result.jackknife.nFailed,
+                      boundHitObservations: result.jackknife.boundHitObservations,
+                      failureCounts: result.jackknife.failureCounts,
+                      valid: result.jackknife.valid,
+                    },
+              parameters: result.parameters.map((p) => ({
+                parameter: p.id,
+                unit: p.unit,
+                originalEstimate: p.estimate,
+                percentileCi: p.ci,
+                bca:
+                  p.bca === undefined
+                    ? null
+                    : {
+                        status: p.bca.status,
+                        ci: p.bca.ci,
+                        z0: p.bca.z0,
+                        acceleration: p.bca.acceleration,
+                        adjustedAlpha: p.bca.adjustedAlpha,
+                        rejectionReasons: p.bca.rejectionReasons,
+                        nBootstrap: p.bca.nBootstrap,
+                        nJackknife: p.bca.nJackknife,
+                      },
+              })),
+            },
+          }
+        : {}),
       simulatedObservationsNote: SIMULATED_OBSERVATIONS_NOTE,
     },
     null,
@@ -184,6 +258,103 @@ export function bootstrapParamsToCsv(
       p.boundHitRate,
       result.intervalsReliable,
       result.reliability.status,
+    ].join(','),
+  );
+  return [...provenanceMeta(result, fit, dataset), header, ...rows].join('\n') + '\n';
+}
+
+/**
+ * Parametric BCa summary: one row per parameter, separate from the legacy
+ * 15-column parameter CSV (that file is frozen for old consumers). Rejected
+ * BCa rows export empty endpoints and their machine-readable reasons; the
+ * percentile endpoints stay populated because they remain valid (D8).
+ */
+export function bootstrapBcaToCsv(
+  result: BootstrapResult,
+  fit: FitResult,
+  dataset: ExperimentDataset,
+): string {
+  const jk = result.jackknife;
+  const header = [
+    'parameter',
+    'unit',
+    'original_estimate',
+    'percentile_ci_lower',
+    'percentile_ci_upper',
+    'bca_ci_lower',
+    'bca_ci_upper',
+    'z0',
+    'acceleration',
+    'adjusted_alpha1',
+    'adjusted_alpha2',
+    'bca_status',
+    'rejection_reasons',
+    'n_bootstrap',
+    'n_jackknife',
+    'jackknife_n_observations',
+    'jackknife_n_successful',
+    'jackknife_n_failed',
+  ].join(',');
+  const rows = result.parameters.map((p) => {
+    const b = p.bca;
+    return [
+      p.id,
+      p.unit,
+      p.estimate,
+      csvCell(p.ci?.[0]),
+      csvCell(p.ci?.[1]),
+      csvCell(b?.ci?.[0]),
+      csvCell(b?.ci?.[1]),
+      csvCell(b?.z0),
+      csvCell(b?.acceleration),
+      csvCell(b?.adjustedAlpha?.[0]),
+      csvCell(b?.adjustedAlpha?.[1]),
+      csvCell(b?.status),
+      b === undefined ? '' : b.rejectionReasons.join('|'),
+      csvCell(b?.nBootstrap),
+      csvCell(b?.nJackknife),
+      csvCell(jk?.nObservations),
+      csvCell(jk?.nSuccessful),
+      csvCell(jk?.nFailed),
+    ].join(',');
+  });
+  return [...provenanceMeta(result, fit, dataset), header, ...rows].join('\n') + '\n';
+}
+
+/** Every observation-deletion jackknife refit — successes AND failures. */
+export function bootstrapJackknifeToCsv(
+  result: BootstrapResult,
+  fit: FitResult,
+  dataset: ExperimentDataset,
+): string {
+  const paramIds = Object.keys(fit.params);
+  const header = [
+    'index',
+    't',
+    'species',
+    'status',
+    'converged',
+    'bound_hit',
+    'bound_hit_params',
+    'quality_status',
+    'failure_reason',
+    'failure_code',
+    ...paramIds,
+  ].join(',');
+  const records = result.jackknife?.records ?? [];
+  const rows = records.map((r) =>
+    [
+      r.index,
+      r.t,
+      r.species,
+      r.status,
+      r.converged,
+      r.boundHit,
+      r.boundHitParams.join('|'),
+      csvCell(r.qualityStatus),
+      csvCell(r.failureReason),
+      csvCell(r.failureCode),
+      ...paramIds.map((id) => csvCell(r.params?.[id])),
     ].join(','),
   );
   return [...provenanceMeta(result, fit, dataset), header, ...rows].join('\n') + '\n';

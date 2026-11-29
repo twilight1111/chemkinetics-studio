@@ -198,6 +198,36 @@ describe('handleBootstrapRequest: real engine integration', () => {
     expect(done.result.bcaMethod).toBe('parametric-bca');
   });
 
+  it('includeBca pre-check refusal emits ONLY the terminal done: no fake progress, no BCa/jackknife keys', () => {
+    const { dataset, fit } = fixture();
+    // A non-converged original fit is not a valid resampling center: the engine
+    // refuses BEFORE any resampling, so no replicate and no jackknife refit runs.
+    const nonConverged: FitResult = { ...fit, converged: false };
+    const input: BootstrapInput = {
+      dataset,
+      fit: nonConverged,
+      config: { method: 'parametric', nResamples: 10, seed: 2026, includeBca: true },
+    };
+    const { posts, post } = collect();
+    handleBootstrapRequest({ type: 'run', taskId: 21, input }, post, bootstrapUncertainty);
+
+    // A refusal must not fabricate progress: the only message is the terminal done.
+    expect(posts.map((m) => m.type)).toEqual(['done']);
+    const done = posts[0];
+    if (done?.type !== 'done') throw new Error('expected done message');
+    expect(done.taskId).toBe(21);
+    expect(done.result.status).toBe('not-executed');
+    expect(done.result.notExecutedReason).toBe('fit-not-converged');
+    expect(done.result.nAttempted).toBe(0);
+    expect(done.result.nSuccessful).toBe(0);
+    expect(done.result.parameters).toEqual([]);
+    expect(done.result.replicates).toEqual([]);
+    expect(done.result.reliability.status).toBe('not-executed');
+    // No partial BCa is fabricated: neither jackknife summary nor method label exist.
+    expect(done.result.jackknife).toBeUndefined();
+    expect(done.result.bcaMethod).toBeUndefined();
+  });
+
   it('same input twice through the handler is reproducible', () => {
     const { dataset, fit } = fixture();
     const input: BootstrapInput = {
