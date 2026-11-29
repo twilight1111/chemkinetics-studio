@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1348" height="500" viewBox="0 0 1348 500">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="74" y="28" font-size="17" font-family="'Times New Roman', Times, serif" fill="#111827">P6-4-F: S8 Jackknife LOO failures over sampling time</text>
+<text x="74" y="48" font-size="11" font-family="'Microsoft YaHei','SimSun','Noto Sans CJK SC',sans-serif" fill="#4b5563">S8：CFO 生成、仅观测 A/B、FO 拟合（模型错设）。柱高为逐删除点失败次数，注释为该时间点的失败率 q。</text>
+<text x="74" y="64" font-size="11" font-family="'Microsoft YaHei','SimSun','Noto Sans CJK SC',sans-serif" fill="#4b5563">每个时间点有 1,990 次 LOO 尝试（995 trial × 2 物种）；D8 要求零失败，故任一失败即拒绝 BCa。</text>
+<rect x="90" y="83" width="12" height="12" fill="#d62728"/>
+<text x="107" y="93" font-size="11" font-family="'Times New Roman', Times, serif" fill="#111827">LOO failures</text>
+<line x1="74" y1="404" x2="1324" y2="404" stroke="#e5e7eb" stroke-width="1"/>
+<text x="65" y="408" text-anchor="end" font-size="11" font-family="'Times New Roman', Times, serif" fill="#374151">0</text>
+<line x1="74" y1="345.6" x2="1324" y2="345.6" stroke="#e5e7eb" stroke-width="1"/>
+<text x="65" y="349.6" text-anchor="end" font-size="11" font-family="'Times New Roman', Times, serif" fill="#374151">260</text>
+<line x1="74" y1="287.2" x2="1324" y2="287.2" stroke="#e5e7eb" stroke-width="1"/>
+<text x="65" y="291.2" text-anchor="end" font-size="11" font-family="'Times New Roman', Times, serif" fill="#374151">520</text>
+<line x1="74" y1="228.8" x2="1324" y2="228.8" stroke="#e5e7eb" stroke-width="1"/>
+<text x="65" y="232.8" text-anchor="end" font-size="11" font-family="'Times New Roman', Times, serif" fill="#374151">780</text>
+<line x1="74" y1="170.39999999999998" x2="1324" y2="170.39999999999998" stroke="#e5e7eb" stroke-width="1"/>
+<text x="65" y="174.39999999999998" text-anchor="end" font-size="11" font-family="'Times New Roman', Times, serif" fill="#374151">1040</text>
+<line x1="74" y1="112" x2="1324" y2="112" stroke="#e5e7eb" stroke-width="1"/>
+<text x="65" y="116" text-anchor="end" font-size="11" font-family="'Times New Roman', Times, serif" fill="#374151">1300</text>
+<text x="20" y="258" transform="rotate(-90 20 258)" text-anchor="middle" font-size="12" font-family="'Times New Roman', Times, serif" fill="#111827">LOO refit failures</text>
+<rect x="82" y="113.3476923076923" width="40.523809523809526" height="290.6523076923077" fill="#d62728" opacity="0.9"><title>t=0 LOO failures: 1294</title></rect>
+<text x="103.76190476190476" y="422" text-anchor="middle" font-size="11" font-family="'Times New Roman', Times, serif" fill="#111827">t=0</text>
+<text x="103.76190476190476" y="438" text-anchor="middle" font-size="9" font-family="'Microsoft YaHei','SimSun','Noto Sans CJK SC',sans-serif" fill="#6b7280">q=0.65</text>
+<rect x="141.52380952380952" y="394.11692307692306" width="40.523809523809526" height="9.883076923076942" fill="#d62728" opacity="0.9"><title>t=3 LOO failures: 44</title></rect>
+<text x="163.28571428571428" y="422" text-anchor="middle" font-size="11" font-family="'Times New Roman', Times, serif" fill="#111827">t=3</text>
+<text x="163.28571428571428" y="438" text-anchor="middle" font-size="9" font-family="'Microsoft YaHei','SimSun','Noto Sans CJK SC',sans-serif" fill="#6b7280">q=0.02</text>
+<rect x="201.04761904761904" y="229.9230769230769" width="40.523809523809526" height="174.0769230769231" fill="#d62728" opacity="0.9"><title>t=6 LOO failures: 775</title></rect>
+<text x="222.8095238095238" y="422" text-anchor="middle" font-size="11" font-family="'Times New Roman', Times, serif" fill="#111827">t=6</text>
+<text x="222.8095238095238" y="438" text-anchor="middle" font-size="9" font-family="'Microsoft YaHei','SimSun','Noto Sans CJK SC',sans-serif" fill="#6b7280">q=0.39</text>
+<rect x="260.57142857142856" y="188.36923076923074" width="40.523809523809526" height="215.63076923076926" fill="#d62728" opacity="0.9"><title>t=9 LOO failures: 960</title></rect>
+<text x="282.33333333333337" y="422" text-anchor="middle" font-size="11" font-family="'Times New Roman', Times, serif" fill="#111827">t=9</text>
+<text x="282.33333333333337" y="438" text-anchor="middle" font-size="9" font-family="'Microsoft YaHei','SimSun','Noto Sans CJK SC',sans-serif" fill="#6b7280">q=0.48</text>
+<rect x="320.0952380952381" y="197.12923076923076" width="40.523809523809526" height="206.87076923076924" fill="#d62728" opacity="0.9"><title>t=12 LOO failures: 921</title></rect>
+<text x="341.85714285714283" y="422" text-anchor="middle" font-size="11" font-family="'Times New Roman', Times, serif" fill="#111827">t=12</text>
+<text x="341.85714285714283" y="438" text-anchor="middle" font-size="9" font-family="'Microsoft YaHei','SimSun','Noto Sans CJK SC',sans-serif" fill="#6b7280">q=0.46</text>
+<rect x="379.61904761904765" y="247.6676923076923" width="40.523809523809526" height="156.3323076923077" fill="#d62728" opacity="0.9"><title>t=15 LOO failures: 696</title></rect>
+<text x="401.3809523809524" y="422" text-anchor="middle" font-size="11" font-family="'Times New Roman', Times, serif" fill="#111827">t=15</text>
+<text x="401.3809523809524" y="438" text-anchor="middle" font-size="9" font-family="'Microsoft YaHei','SimSun','Noto Sans CJK SC',sans-serif" fill="#6b7280">q=0.35</text>
+<rect x="439.14285714285717" y="318.4215384615385" width="40.523809523809526" height="85.57846153846151" fill="#d62728" opacity="0.9"><title>t=18 LOO failures: 381</title></rect>
+<text x="460.9047619047619" y="422" text-anchor="middle" font-size="11" font-family="'Times New Roman', Times, serif" fill="#111827">t=18</text>
+<text x="460.9047619047619" y="438" text-anchor="middle" font-size="9" font-family="'Microsoft YaHei','SimSun','Noto Sans CJK SC',sans-serif" fill="#6b7280">q=0.19</text>
+<rect x="498.6666666666667" y="366.48923076923074" width="40.523809523809526" height="37.510769230769256" fill="#d62728" opacity="0.9"><title>t=21 LOO failures: 167</title></rect>
+<text x="520.4285714285714" y="422" text-anchor="middle" font-size="11" font-family="'Times New Roman', Times, serif" fill="#111827">t=21</text>
+<text x="520.4285714285714" y="438" text-anchor="middle" font-size="9" font-family="'Microsoft YaHei','SimSun','Noto Sans CJK SC',sans-serif" fill="#6b7280">q=0.08</text>
+<rect x="558.1904761904761" y="377.27076923076925" width="40.523809523809526" height="26.729230769230753" fill="#d62728" opacity="0.9"><title>t=24 LOO failures: 119</title></rect>
+<text x="579.952380952381" y="422" text-anchor="middle" font-size="11" font-family="'Times New Roman', Times, serif" fill="#111827">t=24</text>
+<text x="579.952380952381" y="438" text-anchor="middle" font-size="9" font-family="'Microsoft YaHei','SimSun','Noto Sans CJK SC',sans-serif" fill="#6b7280">q=0.06</text>
+<rect x="617.7142857142858" y="378.61846153846153" width="40.523809523809526" height="25.38153846153847" fill="#d62728" opacity="0.9"><title>t=27 LOO failures: 113</title></rect>
+<text x="639.4761904761906" y="422" text-anchor="middle" font-size="11" font-family="'Times New Roman', Times, serif" fill="#111827">t=27</text>
+<text x="639.4761904761906" y="438" text-anchor="middle" font-size="9" font-family="'Microsoft YaHei','SimSun','Noto Sans CJK SC',sans-serif" fill="#6b7280">q=0.06</text>
+<rect x="677.2380952380953" y="379.2923076923077" width="40.523809523809526" height="24.707692307692298" fill="#d62728" opacity="0.9"><title>t=30 LOO failures: 110</title></rect>
+<text x="699.0000000000001" y="422" text-anchor="middle" font-size="11" font-family="'Times New Roman', Times, serif" fill="#111827">t=30</text>
+<text x="699.0000000000001" y="438" text-anchor="middle" font-size="9" font-family="'Microsoft YaHei','SimSun','Noto Sans CJK SC',sans-serif" fill="#6b7280">q=0.06</text>
+<rect x="736.7619047619048" y="377.94461538461536" width="40.523809523809526" height="26.05538461538464" fill="#d62728" opacity="0.9"><title>t=33 LOO failures: 116</title></rect>
+<text x="758.5238095238096" y="422" text-anchor="middle" font-size="11" font-family="'Times New Roman', Times, serif" fill="#111827">t=33</text>
+<text x="758.5238095238096" y="438" text-anchor="middle" font-size="9" font-family="'Microsoft YaHei','SimSun','Noto Sans CJK SC',sans-serif" fill="#6b7280">q=0.06</text>
+<rect x="796.2857142857143" y="377.72" width="40.523809523809526" height="26.279999999999973" fill="#d62728" opacity="0.9"><title>t=36 LOO failures: 117</title></rect>
+<text x="818.0476190476192" y="422" text-anchor="middle" font-size="11" font-family="'Times New Roman', Times, serif" fill="#111827">t=36</text>
+<text x="818.0476190476192" y="438" text-anchor="middle" font-size="9" font-family="'Microsoft YaHei','SimSun','Noto Sans CJK SC',sans-serif" fill="#6b7280">q=0.06</text>
+<rect x="855.8095238095239" y="375.6984615384616" width="40.523809523809526" height="28.301538461538428" fill="#d62728" opacity="0.9"><title>t=39 LOO failures: 126</title></rect>
+<text x="877.5714285714287" y="422" text-anchor="middle" font-size="11" font-family="'Times New Roman', Times, serif" fill="#111827">t=39</text>
+<text x="877.5714285714287" y="438" text-anchor="middle" font-size="9" font-family="'Microsoft YaHei','SimSun','Noto Sans CJK SC',sans-serif" fill="#6b7280">q=0.06</text>
+<rect x="915.3333333333334" y="377.94461538461536" width="40.523809523809526" height="26.05538461538464" fill="#d62728" opacity="0.9"><title>t=42 LOO failures: 116</title></rect>
+<text x="937.0952380952382" y="422" text-anchor="middle" font-size="11" font-family="'Times New Roman', Times, serif" fill="#111827">t=42</text>
+<text x="937.0952380952382" y="438" text-anchor="middle" font-size="9" font-family="'Microsoft YaHei','SimSun','Noto Sans CJK SC',sans-serif" fill="#6b7280">q=0.06</text>
+<rect x="974.8571428571429" y="373.67692307692306" width="40.523809523809526" height="30.32307692307694" fill="#d62728" opacity="0.9"><title>t=45 LOO failures: 135</title></rect>
+<text x="996.6190476190477" y="422" text-anchor="middle" font-size="11" font-family="'Times New Roman', Times, serif" fill="#111827">t=45</text>
+<text x="996.6190476190477" y="438" text-anchor="middle" font-size="9" font-family="'Microsoft YaHei','SimSun','Noto Sans CJK SC',sans-serif" fill="#6b7280">q=0.07</text>
+<rect x="1034.3809523809523" y="374.8" width="40.523809523809526" height="29.19999999999999" fill="#d62728" opacity="0.9"><title>t=48 LOO failures: 130</title></rect>
+<text x="1056.142857142857" y="422" text-anchor="middle" font-size="11" font-family="'Times New Roman', Times, serif" fill="#111827">t=48</text>
+<text x="1056.142857142857" y="438" text-anchor="middle" font-size="9" font-family="'Microsoft YaHei','SimSun','Noto Sans CJK SC',sans-serif" fill="#6b7280">q=0.07</text>
+<rect x="1093.904761904762" y="374.8" width="40.523809523809526" height="29.19999999999999" fill="#d62728" opacity="0.9"><title>t=51 LOO failures: 130</title></rect>
+<text x="1115.6666666666667" y="422" text-anchor="middle" font-size="11" font-family="'Times New Roman', Times, serif" fill="#111827">t=51</text>
+<text x="1115.6666666666667" y="438" text-anchor="middle" font-size="9" font-family="'Microsoft YaHei','SimSun','Noto Sans CJK SC',sans-serif" fill="#6b7280">q=0.07</text>
+<rect x="1153.4285714285716" y="370.5323076923077" width="40.523809523809526" height="33.46769230769229" fill="#d62728" opacity="0.9"><title>t=54 LOO failures: 149</title></rect>
+<text x="1175.1904761904764" y="422" text-anchor="middle" font-size="11" font-family="'Times New Roman', Times, serif" fill="#111827">t=54</text>
+<text x="1175.1904761904764" y="438" text-anchor="middle" font-size="9" font-family="'Microsoft YaHei','SimSun','Noto Sans CJK SC',sans-serif" fill="#6b7280">q=0.07</text>
+<rect x="1212.952380952381" y="366.48923076923074" width="40.523809523809526" height="37.510769230769256" fill="#d62728" opacity="0.9"><title>t=57 LOO failures: 167</title></rect>
+<text x="1234.7142857142858" y="422" text-anchor="middle" font-size="11" font-family="'Times New Roman', Times, serif" fill="#111827">t=57</text>
+<text x="1234.7142857142858" y="438" text-anchor="middle" font-size="9" font-family="'Microsoft YaHei','SimSun','Noto Sans CJK SC',sans-serif" fill="#6b7280">q=0.08</text>
+<rect x="1272.4761904761906" y="355.70769230769235" width="40.523809523809526" height="48.292307692307645" fill="#d62728" opacity="0.9"><title>t=60 LOO failures: 215</title></rect>
+<text x="1294.2380952380954" y="422" text-anchor="middle" font-size="11" font-family="'Times New Roman', Times, serif" fill="#111827">t=60</text>
+<text x="1294.2380952380954" y="438" text-anchor="middle" font-size="9" font-family="'Microsoft YaHei','SimSun','Noto Sans CJK SC',sans-serif" fill="#6b7280">q=0.11</text>
+<text x="74" y="486" font-size="10" font-family="'Microsoft YaHei','SimSun','Noto Sans CJK SC',sans-serif" fill="#6b7280">失败原因：invalid-quality 6,347 与 not-converged 634（独立重放，S8_jackknife_diag.json）。</text>
+</svg>

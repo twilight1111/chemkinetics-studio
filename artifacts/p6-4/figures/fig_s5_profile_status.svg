@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="500" viewBox="0 0 760 500">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="74" y="28" font-size="17" font-family="'Times New Roman', Times, serif" fill="#111827">P6-4-F: S5 Profile interval status distribution by parameter</text>
+<text x="74" y="48" font-size="11" font-family="'Microsoft YaHei','SimSun','Noto Sans CJK SC',sans-serif" fill="#4b5563">S5 弱可辨识（RFO，WLS，R=2000）。closed（双侧）才进入主覆盖分母；unbracketed / error 均计为不可用。</text>
+<text x="74" y="64" font-size="11" font-family="'Microsoft YaHei','SimSun','Noto Sans CJK SC',sans-serif" fill="#4b5563">bound-limited / disconnected / unavailable / incomplete 在本场景均为 0，未从图中省略（见 S5_S8_deep.json）。</text>
+<rect x="90" y="83" width="12" height="12" fill="#9467bd"/>
+<text x="107" y="93" font-size="11" font-family="'Times New Roman', Times, serif" fill="#111827">closed</text>
+<rect x="158" y="83" width="12" height="12" fill="#f59e0b"/>
+<text x="175" y="93" font-size="11" font-family="'Times New Roman', Times, serif" fill="#111827">unbracketed</text>
+<rect x="261" y="83" width="12" height="12" fill="#6b7280"/>
+<text x="278" y="93" font-size="11" font-family="'Times New Roman', Times, serif" fill="#111827">error</text>
+<line x1="74" y1="404" x2="736" y2="404" stroke="#e5e7eb" stroke-width="1"/>
+<text x="65" y="408" text-anchor="end" font-size="11" font-family="'Times New Roman', Times, serif" fill="#374151">0</text>
+<line x1="74" y1="258" x2="736" y2="258" stroke="#e5e7eb" stroke-width="1"/>
+<text x="65" y="262" text-anchor="end" font-size="11" font-family="'Times New Roman', Times, serif" fill="#374151">1000</text>
+<line x1="74" y1="112" x2="736" y2="112" stroke="#e5e7eb" stroke-width="1"/>
+<text x="65" y="116" text-anchor="end" font-size="11" font-family="'Times New Roman', Times, serif" fill="#374151">2000</text>
+<text x="20" y="258" transform="rotate(-90 20 258)" text-anchor="middle" font-size="12" font-family="'Times New Roman', Times, serif" fill="#111827">trials</text>
+<rect x="82" y="330.562" width="102" height="73.43799999999999" fill="#9467bd" opacity="0.9"><title>kf closed: 503</title></rect>
+<rect x="187" y="191.278" width="102" height="212.722" fill="#f59e0b" opacity="0.9"><title>kf unbracketed: 1457</title></rect>
+<rect x="292" y="398.15999999999997" width="102" height="5.840000000000032" fill="#6b7280" opacity="0.9"><title>kf error: 40</title></rect>
+<text x="239.5" y="422" text-anchor="middle" font-size="11" font-family="'Times New Roman', Times, serif" fill="#111827">kf</text>
+<text x="239.5" y="438" text-anchor="middle" font-size="9" font-family="'Microsoft YaHei','SimSun','Noto Sans CJK SC',sans-serif" fill="#6b7280">closed 503 / unbracketed 1457</text>
+<rect x="413" y="371.004" width="102" height="32.99599999999998" fill="#9467bd" opacity="0.9"><title>kr closed: 226</title></rect>
+<rect x="518" y="150.836" width="102" height="253.164" fill="#f59e0b" opacity="0.9"><title>kr unbracketed: 1734</title></rect>
+<rect x="623" y="398.15999999999997" width="102" height="5.840000000000032" fill="#6b7280" opacity="0.9"><title>kr error: 40</title></rect>
+<text x="570.5" y="422" text-anchor="middle" font-size="11" font-family="'Times New Roman', Times, serif" fill="#111827">kr</text>
+<text x="570.5" y="438" text-anchor="middle" font-size="9" font-family="'Microsoft YaHei','SimSun','Noto Sans CJK SC',sans-serif" fill="#6b7280">closed 226 / unbracketed 1734</text>
+<text x="74" y="486" font-size="10" font-family="'Microsoft YaHei','SimSun','Noto Sans CJK SC',sans-serif" fill="#6b7280">Profile 在弱可辨识下大量无法括根；网格 31/81/201 配对显示这不是网格假象（见 profile_grid_sensitivity.json）。</text>
+</svg>

@@ -40,8 +40,8 @@
 | S6 | CFO 近边界 | consecutive-first-order | 2000 | 1000 | ✓ | ✓ | 52969ae3f066 |
 | S7 | 异方差 5% 噪声按 OLS（假设错配） | consecutive-first-order | 1000 | 1000 | ✓ | ✓ | 1bf3fa5528b4 |
 | S8 | 模型错设：CFO 生成、仅 A/B、FO 拟合（伪真值） | first-order-decay | 1000 | 1000 | ✓ | ✓ | beb2b4269ed4 |
-| S9-A | 优化器起点：固定初值 multiStart=1 | CFO on S1 data | 300 | 1000 | ✓ | ✓ | 3f9088696ce9 |
-| S9-B | 优化器起点：默认初值 multiStart=3 | CFO on S1 data | 300 | 1000 | ✓ | ✓ | 750b91f1b089 |
+| S9-A | 优化器起点：显式初值(=模型默认 {0.1,0.05}) multiStart=1 | CFO on S1 data | 300 | 1000 | ✓ | ✓ | 3f9088696ce9 |
+| S9-B | 优化器起点：省略初值(=模型默认 {0.1,0.05}) multiStart=3 | CFO on S1 data | 300 | 1000 | ✓ | ✓ | 750b91f1b089 |
 | S10-1000-a | B 审计：B=1000，boot 流 a | CFO on S1 data | 200 | 1000 | ✗ | ✗ | ab7076a991c4 |
 | S10-1000-b | B 审计：B=1000，boot-alt 流 b | CFO on S1 data | 200 | 1000 | ✗ | ✗ | 27f6d1666b0c |
 | S10-2000-a | B 审计：B=2000，流 a | CFO on S1 data | 200 | 2000 | ✗ | ✗ | e2c2d6a9fe9d |
@@ -274,7 +274,7 @@ MC_AUDIT=1 npx vitest run src/engine/analysis/monteCarlo/mcAudit.gated.test.ts
 
 - 可用性：拟合有效即可用，除拟合失败外几乎恒可用（S1–S6 ≥0.98）。
 - 覆盖：良态（S1/S4/S6）CP 含 0.95；弱可辨识（S5）**过覆盖**（0.968，CP 下界 >0.95）；假设错配（S7）对 k2 **欠覆盖**至 0.888。
-- 弱可辨识下的区间宽度（S5）：中位宽 kf 0.341 / kr 0.817；但均值被少数发散区间严重拉高——kr 有 **38/1999（1.9%）区间端点不可表示（`null_endpoint_count=38`，对数尺度变换溢出），另有 10 个有限宽 >1e6（最大 2.8e303）**，故 `mean_width(kr)=1.44e300`、`mean_width(kf)=6.42` 不具代表性，应以中位数 + 不可表示端点计数为准。这是 Wald 在近奇异 Fisher 信息下发散的直接证据，并非计算错误。
+- 弱可辨识下的区间宽度（S5）：中位宽 kf 0.341 / kr 0.817；但均值被少数发散区间严重拉高——kr 有 **38/2000 个 trial 区间端点不可表示（`null_endpoint_count=38`，对数尺度变换溢出；这 38 个恰落在 40 个不可用 trial 内，故不计入可用宽度），另有 10 个可用区间有限宽 >1e6（最大 2.8e303）**，故 `mean_width(kr)=1.44e300`、`mean_width(kf)=6.42` 不具代表性，应以中位数 + 不可表示端点计数为准。这是 Wald 在近奇异 Fisher 信息下发散的直接证据，并非计算错误。
 - 解读：Wald 的校准完全由局部 Fisher 信息决定；良态准确，弱可辨识偏保守，错设下失调。SE_boot/SE_local 中位比（S5）1.44，说明 bootstrap 标准误明显大于局部标准误，正是弱可辨识信号。
 
 ### 6.2 Percentile Bootstrap
@@ -295,7 +295,7 @@ MC_AUDIT=1 npx vitest run src/engine/analysis/monteCarlo/mcAudit.gated.test.ts
 - 良态：S1/S4/S6 条件 CP 含 0.95，可用率 ≥0.997，覆盖率与 Wald/BCa 相当。
 - 弱可辨识：S5 大范围 **unbracketed**（3191/4000 槽），closed 仅 kf 503/2000、kr 226/2000；已有 closed 区间覆盖率偏高且极宽。
 - 错设：S8 closed 945/1000，覆盖 100%（宽区间平凡覆盖），无 BCa 那样的全面崩塌，但 unbracketed 50、error 5。
-- `profile-bound-limited` 状态在全部 16 臂中**出现 0 次**：本次 DGP 未触发边界受限分支，故该覆盖率行恒为 n/a（如实呈现，不隐藏）。
+- `profile-bound-limited` 状态在全部 16 臂中**出现 0 次**：本次 DGP 未触发边界受限分支，故该覆盖率行恒为 n/a（如实呈现，不隐藏）。该分支的分类与记账逻辑另以确定性场景单独验证（§8.5），证明单侧区间能被如实标记且不混入双侧分母。
 
 ### 6.5 S5 弱可辨识 Profile 状态专项（状态分层，不混合单双侧）
 
@@ -377,7 +377,7 @@ Profile 的状态词汇表中**没有独立的 "one-sided"**：`bound-limited` �
 
 ### 8.1 S9：优化器起点（multiStart 1 vs 3，同 S1 数据，R=300）
 
-配对设计：S9-A 固定初值 `{k1:0.1,k2:0.05}`、multiStart=1；S9-B 模型默认初值、multiStart=3。两臂 **utils 数据集与种子完全配对**（`datasetMismatch=0`、`seedMismatch=0`），差异仅来自起点策略。完整配对结果 `artifacts/p6-4/summary/S9B_paired.json`。
+**实际配置（按存储 config + 模型定义解析，非报告文字）**：S9-A 的配置含显式 `initialParams {k1:0.1,k2:0.05}`、`multiStart=1`；S9-B 的配置省略 `initialParams`、`multiStart=3`。`consecutive-first-order` 的模型默认初值恰为 `{k1:0.1,k2:0.05}`（[consecutiveFirstOrder.ts:22](file:///D:/图片/workspace/src/engine/models/consecutiveFirstOrder.ts#L22)、[:31](file:///D:/图片/workspace/src/engine/models/consecutiveFirstOrder.ts#L31)），两臂 bounds 均为模型默认 `[1e-6,1e3]`。因此 **有效初值与 bounds 完全相同，唯一有效差异是 multiStart（1 vs 3）**；`multiStart=3` 还额外加入 2 个种子随机起点并把单起点评估预算三等分（[levenbergMarquardt.ts:424](file:///D:/图片/workspace/src/engine/fitting/levenbergMarquardt.ts#L424)）。两臂 `configHash` 不同仅因序列化字段不同（一处显式、一处省略），不代表数值差异。两臂数据集与种子完全配对（`datasetMismatch=0`、`seedMismatch=0`）。完整配对结果 [S9B_paired.json](file:///D:/图片/workspace/artifacts/p6-4/summary/S9B_paired.json)；配置解析与翻转重放证据 [S9B_attribution.json](file:///D:/图片/workspace/artifacts/p6-4/summary/S9B_attribution.json)。
 
 #### (A) BCa 可用性翻转方向
 
@@ -409,13 +409,29 @@ Profile 的状态词汇表中**没有独立的 "one-sided"**：`bound-limited` �
 - 每 trial 失败数：均值 0.681 → 0.919；中位均为 0；分布 A {0:192,1:55,2:25,3+:26}，B {0:171,1:56,2:24,3+:47}——差异集中在 **3+ 失败尾部**（26 → 47）。
 - 39 个 trial 失败数增加、11 个减少、248 不变；符号检验双侧 **p = 9.0e-5**；平均差 +0.238，95% CI [0.134, 0.342]。
 - Spearman（相对参数变化量，Δ失败数）= **0.35**（探索性关联，不作因果解释）。
-- 拟合变化计数（诚实披露两种定义）：严格不等 **96/300**；容差 >1e-12 视为变化 **93/300**；Percentile CI 端点在浮点末位变化 **95/300**。
+- 拟合变化计数（精确定义与分布，来源 [S9B_attribution.json](file:///D:/图片/workspace/artifacts/p6-4/summary/S9B_attribution.json) 的 `fitDiffDistribution`）：
+  - **严格逐位不等**（`fa !== fb`）**96/300**；按 `|Δ| > 1e-12` 计为变化 **93/300**（差的 3 个 trial 其 Δ 落在 (1e-15,1e-12]）。两者都如实保留：前者是逐位浮点判据，后者是数值判据。
+  - k1：204 个逐位相等、3 个 Δ∈(1e-15,1e-12]、56 个 Δ∈(1e-12,1e-10]、37 个 Δ>1e-10；非零中位 6.79e-11、P95 3.20e-10、最大 **5.07e-10**。
+  - k2：204 个逐位相等、24 个 Δ∈(1e-15,1e-12]、72 个 Δ∈(1e-12,1e-10]、0 个 Δ>1e-10；非零中位 7.24e-12、P95 3.46e-11、最大 **5.07e-11**。
+  - Percentile CI 端点末位浮点变化的 trial 数 **95/300**（覆盖标志不变）。
 
 #### (D) LOO 重拟合是否因优化器改变更易失败
 
 - 机制事实：`jackknife.ts` 的 LOO 重拟合**总是**以引用拟合的 `fit.params` 热启动、`multiStart=1`（见 [jackknife.ts:135](file:///D:/图片/workspace/src/engine/uncertainty/jackknife.ts#L135)），不继承 S9-B 的 multiStart=3。两臂引用拟合仅差 ~5e-10，却导致 41 个可用性翻转。
 - 因此效应不是"multiStart=3 的 LOO 更强/更弱"，而是 **BCa 可用性在极小起点扰动下对 D8 阈值呈高敏感性**：0.07 的可用率差与 1e-10 量级的拟合差异并存，说明可用率是一个接近数值噪声放大的离散判据。
 - 不能把 multiStart=3 简单定义为更优：它未改善参数恢复或 Percentile 推断，且在本数据上显著降低 BCa 可用率并增加 LOO 失败。优化器配置应视为**影响 BCa 可用性报告的敏感性因素**，而非质量优劣指标。
+
+#### (E) 翻转的可确定性重放与机制定位
+
+对 41 个翻转 trial 以相同 scenario、相同种子逐 trial 重放两臂（数据集哈希、拟合参数、Jackknife `nFailed`、`jk.valid` 全部逐字段比对），证据见 [S9B_attribution.json](file:///D:/图片/workspace/artifacts/p6-4/summary/S9B_attribution.json) 的 `replayReproducibility` 与 `perTrial`。
+
+- **可复现性**：41/41 翻转 trial 重放结果与归档记录**逐位一致**——`datasetHashMismatch=0`、`fitExactMismatch=0`、`fitMaxAbsMismatch=0`、`jackknifeFailedMismatch=0`、`jackknifeValidMismatch=0`、`reproducedFlips=41`。翻转不是记录误差或随机噪声，而是该配置下**确定性的数值路径差异**。
+- **拟合—Jackknife 因果控制**：202 个逐位拟合相同的 trial，Jackknife 失败数差 **0**；96 个拟合发生（≤5.07e-10）变化的 trial 贡献全部 50 处失败数差与全部 41 次有效性翻转。即**引用拟合的 ~1e-10 差异是 Jackknife 结果变化的必要条件，也是本次对照内变化的充分来源**（控制组零差异）。
+- **翻转定位**（额外失败原因全部为 `not-converged`，无 `bound-hit`）：
+  - 31 次 A 可用 / B 不可用：B 额外产生 **68** 个 LOO 失败，其中 **42 个位于 t=0**（A@0 13、B@0 14、C@0 15），其余散落中后段；按物种 A/B/C = 18/26/24。
+  - 10 次 B 可用 / A 不可用：A 额外产生 **14** 个 LOO 失败（A/B/C = 6/3/5），量级远小于反向。
+- **机制**：`jackknife.ts` 的 LOO **不**以 multiStart=3 运行，而是以各臂引用拟合的 `fit.params` 热启动、`multiStart=1`（[jackknife.ts:135](file:///D:/图片/workspace/src/engine/uncertainty/jackknife.ts#L135)）。multiStart=3 只把引用拟合参数推离 ~1e-10，却经热启动把这一扰动传入每个 LOO 重拟合，在 t=0 附近（删除初始锚点后信息最弱）跨过 `not-converged` 阈值。故 D8 的 `nFailed===0` 全或无判据把 ~1e-10 的起点差异放大成 0.07 的可用率差。
+- **结论（修正 P6-4-E 的混杂描述）**：两臂**确实只有 multiStart 不同**（有效初值、bounds 相同），此前"初值策略与 multiStart 两因素"的表述不成立，**予以撤回**。效应归因于**引用拟合极小扰动 + D8 全或无阈值 + t=0 弱信息**三者叠加，不应解读为某一优化器配置更优。
 
 ### 8.2 S10：B=1000 是否足够（G8）
 
@@ -434,11 +450,91 @@ Profile 的状态词汇表中**没有独立的 "one-sided"**：`bound-limited` �
 - 端点中位相对差全部 ≤4.0e-3 < 0.01。
 - **G8 判定：通过（在流 b 边界处通过）**。如实标注：B=1000 足够支持当前结论，但 Percentile 在部分流的覆盖存在 1 个试验量级的抽样抖动，处于阈值边界；若未来要求更紧的结论，建议 B=2000 复核。
 
+#### 8.2.1 预登记一致性审计（P6-4-F 阶段 3）
+
+对预登记原文、S10 实际配置、种子派生与可估计变异来源逐项直接核对（证据 [S10_prereg_audit.json](file:///D:/图片/workspace/artifacts/p6-4/summary/S10_prereg_audit.json)，由 `mcS10PreregAudit.gated.test.ts` 在 `MC_S10AUDIT=1` 下从原始 JSONL 复算）。
+
+- **配置一致**：预登记 §4 冻结 4 臂 `{B=1000,2000}×{boot,boot-alt}`，`K='S1'`、`r=0..199`、仅 fit+percentile。实测四臂 `dataSeedKey='S1'`、`R=200`、`includeBca=false`、`runProfile=false`、`bootStream` 分别为 `boot/boot-alt/boot/boot-alt`——与预登记**逐字段一致**。
+- **数据配对**：同 trial 索引下四臂的 `dataSeed` 与 `datasetHash` **完全相同**（200×4 零失配）——同数据成立。
+- **种子嵌套**：同流内 B=1000 与 B=2000 的 `boot` 主种子相同；因 `replicateSeed(boot,b)` 只依赖 `(boot,b)`，B=1000 的 1000 个重复种子是 B=2000 的**严格前缀**（逐 trial 逐 b 校验零失配）。跨流 `boot` 主种子互不相同（a/b 独立，零碰撞）。
+- **可估计变异来源（诚实界定）**：
+  - *流内 B1000 vs B2000* 只能估计"加入后 1000 个重复副本"的**有限 B 截断效应**，因为 B=1000 是 B=2000 的前缀，**不是独立重抽**；
+  - *跨流 a vs b* 才是 bootstrap RNG 实现之间的独立差异，但仅有 2 条子流（df=1），只能作粗略稳定性检查，不能当作方差估计；
+  - "两个独立 B=1000 重抽之差"需要不相交的重复种子或多个 master，**不在冻结的 G8 判据内**。
+- **与 Backlog 字面的偏离**：Backlog P6-4-07 写作"2 个 master seed"，冻结预登记改为"单 master seed 的两条 boot 子流"。由于数据与 B 固定，两种表述在统计上等价（都是两条独立 bootstrap 实现）；这是**术语收敛，不是设计缺口**，不再视为偏离。
+
+**端点子判据的定义敏感性（重要披露，未擅自改判）**：G8 原文"端点中位差 ≤ 0.01×区间中位宽"未固定"端点中位差"的统计量。对同一对原始数据按三种可行读法复算（每格为配对试验的中位数）：
+
+| 流/参数 | (A) 每 trial max(|Δ下|,|Δ上|)/宽（最严） | (B) 合并端点 |Δ|/宽 | (C) 端点中位水平差/宽（下/上） |
+|---|---|---|---|
+| a / k1 | **1.47e-2** ✗ | 8.46e-3 ✓ | 8.9e-4 / 7.9e-4 ✓ |
+| a / k2 | **1.50e-2** ✗ | 8.84e-3 ✓ | 3.4e-3 / 4.9e-4 ✓ |
+| b / k1 | **1.53e-2** ✗ | 9.35e-3 ✓ | 8.6e-3 / **1.14e-2** ✗ |
+| b / k2 | **1.55e-2** ✗ | 8.78e-3 ✓ | 8.6e-4 / 3.8e-3 ✓ |
+
+- 读法 (A)（每 trial 取两端较差值再取中位，最保守）在**四格全部 > 0.01**，即端点子判据在严格读法下**不通过**；读法 (B)(C) 基本通过（C 的 b/k1 上端除外）。
+- 已发布的 §8.2 端点列（4.02e-3、1.83e-3、3.99e-4、3.18e-3）比上述任何读法都小约一个量级，且无对应脚本可**逐字节复现**——在定义未落实前应视为**未验证派生值**，不作为 G8 端点子判据的唯一依据。
+
+**结论与处置**：
+1. S10 设计与种子**忠实实现**冻结预登记，数据配对与嵌套关系经原始字节证实；覆盖率子判据（Δuncond ≤0.005）复算通过（流 b 恰为 1/200 边界）。**不需要补跑**——补跑无法改变"前缀嵌套"这一设计性质，也不能消除端点统计量的定义歧义。
+2. 端点子判据的**统计量定义**存在实质歧义，且严格读法会改变 G8 端点部分为"不通过"。这属于**统计判据定义问题**，按"不得自行修改既有统计定义"的要求，**保留已登记的 G8 判定并明确标记该歧义**，提交用户裁决端点统计量口径；不得为求得通过而挑选宽松读法。
+3. 覆盖率子判据的"通过（边界）"结论保持成立；端点子判据的最终判定待口径确认后锁定。
+
 ### 8.3 S11：截断生成敏感性（S1 数据 max(0,y)，R=500）
 
 - 截断生效核实：S1 有 **1766/2000** 个 trial 含负观测；S11 **0/500** 含负观测。
 - 覆盖率（条件）：Wald k1 0.9379 / k2 0.9459；Pct k1 0.9359 / k2 0.9419；BCa k1 0.9371 / k2 0.9536（可用 302/500 = 0.604）；Profile k1 0.9359 / k2 0.9439（可用 499/500）。
 - 对比 S1 未截断（Wald k1 0.9549、Pct k1 0.9473）：截断使覆盖率略降约 1–2 个百分点。截断把本应出现在负侧的噪声堆到 0，轻微扭曲了误差分布，但未造成灾难性失调。BCa 可用率在截断数据上仍约 0.60，与 S1 同量级。
+
+### 8.4 Profile 网格密度敏感性（31 / 81 / 201 点，S1 与 S5）
+
+口径：同一 trial 的**同一数据集、同一引用拟合**上，用同一 `[lo,hi]` 端点、仅改变几何网格点数（31/81/201）计算 Profile 区间；Profile 算法、卡方截断与收敛容差**不变**。81 点经断言与冻结场景网格逐点相等（差 <1e-15）。S1（良态 CFO）与 S5（弱可辨识 RFO）各取前 200 个官方 trial 重放。证据 [profile_grid_sensitivity.json](file:///D:/图片/workspace/artifacts/p6-4/summary/profile_grid_sensitivity.json)（`mcProfileGridSensitivity.gated.test.ts`，`MC_GRIDTEST=1`）。
+
+| 场景/参数 | 网格 | closed 可用 | 条件覆盖 | 中位宽度 | 平均评估点 | 平均耗时 (ms) | 状态分布 |
+|---|---|---|---|---|---|---|---|
+| S1 / k1 | 31 | 199/200 | 0.9296 | 2.334e-3 | 61.3 | 56.7 | closed 199 / fit-not-converged 1 |
+| S1 / k1 | 81 | 199/200 | 0.9296 | 2.334e-3 | 107.5 | 104.0 | 同上 |
+| S1 / k1 | 201 | 199/200 | 0.9296 | 2.334e-3 | 224.9 | 224.8 | 同上 |
+| S1 / k2 | 31 | 199/200 | 0.9598 | 6.119e-4 | 58.7 | 61.2 | closed 199 / fit-not-converged 1 |
+| S1 / k2 | 201 | 199/200 | 0.9598 | 6.119e-4 | 224.9 | 238.7 | 同上 |
+| S5 / kf | 31 | 45/200 | 0.9333 | 3.222e-1 | 49.9 | 10.0 | unbracketed 149 / closed 45 / fit-invalid 6 |
+| S5 / kf | 201 | 45/200 | 0.9333 | 3.222e-1 | 211.7 | 40.9 | 同上 |
+| S5 / kr | 31 | 18/200 | 1.0000 | 5.546e-1 | 47.2 | 8.7 | unbracketed 176 / closed 18 / fit-invalid 6 |
+| S5 / kr | 201 | 18/200 | 1.0000 | 5.546e-1 | 209.3 | 38.9 | 同上 |
+
+- **区间对网格密度不敏感**：在共同 closed 的 trial 上，三种密度两两配对的端点最大绝对差 ≤3.9e-12（相对宽度 ≤1.7e-9）；状态、条件覆盖、中位宽度**逐 trial 完全一致**（配对不一致 0，S1 与 S5 均为 0）。原因是 Profile 端点在相邻网格点间做根细化，密度只影响展示曲线的平滑度，不改变 CI 值。
+- **弱可辨识不是网格假象**：S5 的 149/176 个 `unbracketed`（LR 未在本参数 bounds 内穿过截断）在 31/81/201 下**完全相同**；加密网格不能把 unbracketed 变成 closed。6 个 `FIT_CONFIG_INVALID` 是引用拟合质量 invalid 时 Profile 依冻结规则拒绝，与网格无关。
+- **计算成本近似随点数线性**：平均耗时 31→81→201 约 57→104→225 ms（S1/k1），主要来自代价项而非端点精度；31 点已足以确定端点，81 点的额外成本仅换来曲线平滑度。
+- **结论**：Profile 覆盖与可用性结论**不由网格密度驱动**；无需为网格密度补跑或升级点数。Backlog P6-4-08 网格敏感性子项**已用配对实验关闭**（本记录为证据）。
+
+### 8.5 bound-limited 专项确定性验证（先小规模确定性，后记账语义）
+
+目的：验证参数边界约束下的**单侧识别**能被正确记录为 `bound-limited`（而非误记 `closed` 或 `unbracketed`），并确认受边界限制区间**不计入双侧闭合覆盖率**。分两层，均为确定性（固定种子，无随机抽样）。证据 [bound_limited_verification.json](file:///D:/图片/workspace/artifacts/p6-4/summary/bound_limited_verification.json)（`profileBoundLimited.gated.test.ts`，`MC_BOUNDTEST=1`，9/9 通过）。
+
+**(a) `extractIntervals` 分类矩阵（纯函数，构造 LR 序列）**：截断 `cutoff=4`、网格 `[0.05, 0.11]`，逐一构造 8 种拓扑，断言状态、区间与 `boundaryLimited` 标志精确匹配：
+
+| 构造 | 期望状态 | interval | boundaryLimited |
+|---|---|---|---|
+| 两处内点穿越 | `closed` | 双有限 | {false,false} |
+| 低 LR 段触及参数下界 | `bound-limited` | 下界→内点 | **{lower:true, upper:false}** |
+| 低 LR 段触及参数上界 | `bound-limited` | 内点→上界 | **{lower:false, upper:true}** |
+| 两端均触及参数界 | `bound-limited` | 双界 | {true,true} |
+| 低 LR 段触及**非界**网格边缘 | `unbracketed` | 无 | — |
+| 两段分离低 LR | `disconnected` | 两段 | — |
+| LR 全 null | `unavailable` | 无 | — |
+| LR 处处 > cutoff 且无 null | `incomplete` | 无 | — |
+
+关键区分：`bound-limited` 与 `unbracketed` 是**不同状态**——前者在参数真实边界处截断并保留有限单侧区间，后者是低 LR 段在**非界**网格边缘处未完成双侧穿越、不给区间。二者不可混同。
+
+**(b) 端到端单侧触发（真实拟合 + Profile）**：对一阶衰减合成数据（seed=71，相对噪声 σ=0.02）拟合后先算一个双侧闭合区间 `closedCI=[0.0786310, 0.0802784]`；随后**只**把该参数下界收缩到 `lo2=(estimate+closedL)/2=0.0790399`（上界保持模型默认 1e3，不触碰 Profile 算法与收敛容差），重算得到：
+
+- `intervalStatus = bound-limited`，`boundaryLimited = {lower:true, upper:false}`（**单侧**记录正确）；
+- `interval = [0.0790399, 0.0802784]`：下端被钳在参数下界 `lo2`，上端仍为内点穿越——正是单侧可识别；
+- `wouldCountAsClosed = false`：该区间不进入双侧闭合覆盖率。
+
+**(c) 记账语义（与冻结实现一致）**：见 `trial.ts` 的 `profileParam`（[src/engine/analysis/monteCarlo/trial.ts:296](file:///D:/图片/workspace/src/engine/analysis/monteCarlo/trial.ts#L296)）——`available = fitValid && status==='closed' && 有限`，因此 `bound-limited` **不计入** closed 可用/覆盖率；其覆盖单独记入 `boundLimitedCovered`（`aggregate.ts` MC-D2 与 `audit.test.ts` 的“拒绝将 bound-limited 计为 closed”用例锁定该语义）。
+
+结论：边界钳制导致的单侧区间会被**如实标记为 bound-limited 并保留单侧端点**，不会被伪装成闭合双侧区间；主矩阵 `closed` 覆盖率口径不受边界钳制稀释。
 
 ---
 
@@ -453,7 +549,7 @@ Profile 的状态词汇表中**没有独立的 "one-sided"**：`bound-limited` �
 | G5 | Fit-valid ≥0.90 | S1–S5 | S1 .997 / S2 .997 / S3 .9885 / S4 1.0 / S5 .98 | **通过** |
 | G6 | Fit-valid ≥0.70 | S6 | 1.000 | **通过** |
 | G7 | 会计恒等式+嵌套精确成立；同种子重放一致 | 全部 | 16/16 accountingOk；审计重放一致 | **通过** |
-| G8 | B=1000 足够（Δuncond ≤0.005 且端点中位 ≤0.01×宽） | S10 | 流 a 0.000；流 b 0.005（边界）；端点 ≤4e-3 | **通过（边界）** |
+| G8 | B=1000 足够（Δuncond ≤0.005 且端点中位 ≤0.01×宽） | S10 | 覆盖率：流 a 0.000；流 b 0.005（1/200 边界，通过）；端点子判据依定义：(A)1.5%>1% / (B)0.9%<1%（定义待裁决，见 §8.2.1） | **覆盖率通过（边界）；端点定义待裁决** |
 
 > **G4 不通过是正式实验的确定性结论**，而非缺陷掩盖。根因是冻结的 D8 规则（任一 LOO 失败即拒绝 BCa）在真实 DGP+优化器下触发频繁；S0 专项（§7）与 S8 错设提供了完整解释。该项作为方法适用性结论如实登记，**不放宽 D8 以求通过**。
 
@@ -492,14 +588,16 @@ Profile 的状态词汇表中**没有独立的 "one-sided"**：`bound-limited` �
 ## 11. 局限与未完成项（如实登记）
 
 1. **G4 不通过**：BCa 可用率不达 0.95（S1/S4）。这是结论，不是待修复缺陷；如需提升须修改冻结的 D8 规则，属于另立的算法变更任务，需人工批准，本轮不做。
-2. **Profile 网格密度敏感性（Backlog P6-4-08 的 31/81/201 点同数据对比）未运行**。本轮只用了单一 81 点网格。网格密度对 Profile 区间的影响未在本批实验量化，作为遗留项。
-3. **`profile-bound-limited` 分支在全部臂中 0 触发**：本次 DGP 未覆盖边界受限情形，该分支的表格行恒为 n/a。未构造专门触发该分支的场景，作为适用范围说明。
-4. **S10 的"独立性"实现说明**：Backlog 原写"2 master seed × B∈{1000,2000}"；实际实现为**同一 master seed 下两条 bootstrap 子流（boot / boot-alt）**，用于检验 B 与流的联合稳健性。这是对"同数据、同 master 流"G8 口径的等价强化，但与 Backlog 字面描述略有差异，特此披露。
+2. **Profile 网格密度敏感性已用配对实验关闭**（P6-4-F 阶段 4）：同一数据集/同一引用拟合、同端点仅改 31/81/201 点数，状态、条件覆盖、中位宽度逐 trial 完全一致，端点差 ≤3.9e-12；主实验仍按预登记使用 81 点网格，未改动定义（§8.4）。
+3. **`profile-bound-limited` 在全部臂中 0 触发**：主 DGP 未进入参数边界受限区，故 16 臂该行恒为 n/a。该分支的分类与记账已用**专门确定性场景**验证（§8.5）：单侧识别被标为 `bound-limited` 并保留单侧端点，且依 `trial.ts` 规则不计入双侧闭合覆盖率；主干结论不受影响。
+4. **S10 的"独立性"实现说明**：Backlog 原写"2 master seed × B∈{1000,2000}"；冻结预登记改为**同一 master seed 下两条 bootstrap 子流（boot / boot-alt）**，实际实现与预登记一致。二者在"数据与 B 固定"下统计等价，属术语收敛而非设计缺口（§8.2.1）。
 5. **S7/S8 为"假设错配"场景**：其欠覆盖/过覆盖反映模型或权重错设，不是实现缺陷；已在结果中明确区分。
 6. **S5 弱可辨识的 Profile 覆盖率基于很小的 closed 子集**（kf 503、kr 226），条件覆盖率的解释力有限，应以可用率 + unbracketed 计数为主。
-7. **S9-A/B 对照捆绑了两个因素**（初始值策略 + multiStart），不是单一 multiStart 的随机对照；结论"multiStart=3 未改善"仅适用于本配对对照，不能外推到所有起点/优化器配置。
-8. **S8 的目标值是伪真值** `k = 0.2413`（失配 A→B 模型下的概率极限），不是生成器动力学常数；其 99.5%–100% 覆盖是宽区间对伪真值的平凡覆盖，不表示对生成器参数的有效推断。
-9. **S8 Jackknife 逐删除点信息来自确定性重放**（1,195 秒），不是原始 JSONL 常驻字段；重放已逐 trial 校验数据集指纹、种子、fit 参数、bootstrap/BCa 区间与 Jackknife 计数一致（995/995），原始数据未修改。
+7. **S9-A/B 的有效差异只有 multiStart（1 vs 3）**：S9-A 显式 `initialParams {k1:0.1,k2:0.05}`，S9-B 省略但模型默认同为 `{0.1,0.05}`，bounds 均为 `[1e-6,1e3]`，`configHash` 差异仅来自序列化。P6-4-E 曾表述为"初值策略 + multiStart 两因素"，该表述**已撤回**；41/41 可用性翻转已逐位复现（§8.1(E)）。即便如此，"multiStart=3 更优"仍**不成立**，该对照只说明 BCa 可用性对起点微扰敏感。
+8. **S8 的目标值是伪真值** `k = 0.2413036791`（失配 A→B 模型下的概率极限），不是生成器动力学常数；其 99.5%–100% 覆盖是宽区间对伪真值的平凡覆盖，不表示对生成器参数的有效推断。
+9. **S8 Jackknife 逐删除点信息来自确定性重放**（约 1,195 秒），不是原始 JSONL 常驻字段；重放已逐 trial 校验数据集指纹、种子、fit 参数、bootstrap/BCa 区间与 Jackknife 计数一致（995/995），原始数据未修改。
+10. **G8 端点子判据的统计量定义待裁决**：预登记"端点中位差 ≤0.01×宽度"未固定统计量；严格读法（每 trial 取两端较差值再取中位）四格均 >0.01，宽松读法基本通过；已发布 §8.2 端点值无法逐字节复现，视为未验证派生值。按"不得自行修改统计定义"，**保留已登记的 G8 判定并标记歧义**，提交用户裁决（§8.2.1）。覆盖率子判据（Δuncond ≤0.005）复算通过，流 b 恰为 1/200 边界。
+11. **原始数据运行版本与当前 HEAD 的差异**：raw 数据在 `b77b4b7` 生成，当前 HEAD 为 `7389226`（P6-4-F 前）；`git diff --stat b77b4b7 HEAD -- src/engine/uncertainty src/engine/fitting src/engine/models` 为空，冻结引擎未变，差异全部位于分析层，不影响结果。
 
 ---
 
@@ -535,6 +633,76 @@ Profile 的状态词汇表中**没有独立的 "one-sided"**：`bound-limited` �
 **Q6. 结论是否依赖场景？**
 是，且依赖性强。良态（S1/S4/S6）四方法条件覆盖均接近 0.95，差异主要在可用率（BCa 0.60–0.90，其余 ≥0.99）；弱可辨识（S5）Wald/Pct 过覆盖、Profile 括根崩塌；低 SNR/小样本（S2/S3）Pct/BCa 轻度欠覆盖；异方差错配（S7）四方法对 k2 一致欠覆盖；模型错设（S8）BCa 完全不可用、其余以极宽区间平凡覆盖。**没有任何方法在所有场景全面占优；方法选择必须由场景与可用率共同决定。**
 
+### 12.2 八项最终统计结论（P6-4-F 综合）
+
+> 以下八项是 P6-4-F 要求逐条回答的最终结论。每条只引正式产物（S0–S11）或已标注的确定性验证；**不排序、不宣称某一方法普遍最优**。
+
+**(1) 四方法的适用条件与统计假设**
+
+| 方法 | 统计假设 | 本实验中失效/受限的触发场景 |
+|---|---|---|
+| Wald | 似然局部二次、θ̂ 渐近正态、Fisher 信息良态（WLS 还要求权重正确） | S5 近奇异信息 → 区间发散（kr 38 个端点不可表示、10 个 >1e6）；S7 权重错设 → k2 欠覆盖 0.8883 |
+| Percentile | bootstrap 重采样分布近似抽样分布（无学生化、尊重变换） | S2/S3 尾部 k2 轻度欠覆盖；S10 流 b 对 B 有 1/200 覆盖抖动 |
+| Parametric BCa | 平滑统计量 + 偏差/加速度校正；**运维假设 D8：全部 LOO 重拟合收敛** | D8 在真实 DGP 下频繁不满足 → 可用率崩塌（S1 0.597、S8 0） |
+| Profile | Wilks 正则性、 nuisance 重优化有效、根在参数界内可括 | S5 弱可辨识 → 大量 unbracketed（3191/4000 槽）；S8 失配 → 50 unbracketed/5 error |
+
+良态（S1/S4/S6）四方法条件覆盖 CP 均含 0.95（G1/G2 通过），说明在本 DGP 内四种近似都成立；差异来自**假设失效时的行为**，不是"谁更准"。
+
+**(2) 条件覆盖 vs 无条件覆盖**
+
+- 恒等式 `C_uncond = Availability × C_cond` 在 `summary.csv` 的全部方法×参数单元逐项成立（审计 H，容差 1e-12）。
+- BCa：条件覆盖接近名义（S1 k1 0.9514 / k2 0.9464，S4 kf 0.9509 / kr 0.9531），但可用率 0.597 / 0.896，无条件随之降至 0.568/0.565 与 0.851/0.853。
+- Profile(S5)：closed 条件覆盖 0.976 / 1.000，但可用 0.252 / 0.113，无条件仅 0.2455 / 0.1130。
+- 关键语义：**条件覆盖回答"给出区间时是否校准"，无条件覆盖回答"一直调用该方法的人实际得到什么频率"**。两者不可互相替代；BCa/Profile 的"条件优势"部分来自**可用子集的选择**（S0 专项显示不可用 trial 的估计误差更高，§7.3）。
+
+**(3) 可用性与失败机制**
+
+- 层级嵌套成立：Fit-valid ⊇ Wald/Bootstrap ⊇ BCa；Profile-closed ⊆ Fit-valid。
+- BCa 失败是**方法层**而非数据层：S8 的 995 个可 bootstrap trial **全部**至少 1 次 LOO 失败（0 失败 trial = 0），41,790 次删除重拟合失败 6,981（invalid-quality 6,347 + not-converged 634，边界命中 0），故 D8 下可用 0/995；同一数据上 Wald/Pct 可用 995/1000、Profile-closed 945/1000。
+- Profile 失败是**括根**问题：S5 unbracketed 3191、FIT_CONFIG_INVALID 76（对应 40 个无效引用拟合 ×2 参数槽）；网格加密不改善（§8.4）。
+- 拟合失败：S1/S2 各 6 个 not-converged、S5 38 invalid-quality + 2 not-converged，均保留为完整显式记录（§3.1）。
+
+**(4) 优化器配置对 Jackknife 稳定性的影响**
+
+- S9 配对（R=300，同数据同种子）中，S9-A/B 的**有效初值与 bounds 完全相同**，唯一差异是 multiStart（1 vs 3）。
+- 41 个 BCa 可用性翻转**逐位复现**（数据集哈希/拟合参数/JK 计数零失配）；对照：202 个拟合完全相等的 trial 有 **0** 次 JK 失败差异，96 个拟合相差 ≤5.07e-10 的 trial 产生 50 次 JK 失败差异、41 次可用性翻转。
+- A-only 翻转多出的 68 次 LOO 失败中 **42 次落在 t=0**（物种 A@0 13 / B@0 14 / C@0 15），原因全部为 `not-converged`；B-only 仅 14 次。机制：LOO 以参考拟合热启动（`multiStart=1`），~1e-10 的参考扰动在 t=0 弱信息点改变重拟合收敛路径，经 D8 全或无规则放大为可用性翻转。
+- **结论**：BCa 可用率不能作为优化器优劣或方法质量的指标；"multiStart=3 更好"不成立。
+
+**(5) 模型/权重失配的局限**
+
+- S7（相对 5% 噪声按 OLS 拟合）：四方法对 k2 **一致欠覆盖**（Wald 0.8883、Percentile 0.8823、BCa 0.8850、Profile 0.8853），且可用率不低——说明**可用 ≠ 校准**，错设主导，方法间无本质优劣。
+- S8（CFO 生成、仅 A/B、FO 拟合）：目标是伪真值 π_k = 0.2413036791（失配模型概率极限，非动力学常数）；BCa 0/995 可用；Wald/Pct 无条件 0.995、Profile closed 945/1000 覆盖 100%，但区间极宽，属**对伪真值的平凡覆盖**，不能解读为对生成器参数的有效推断。
+- 因此本实验的结论**只适用于所列 DGP**；跨模型外推需新的预登记实验。
+
+**(6) 弱可辨识下 Wald 与 Profile 的对照**
+
+- S5（RFO，WLS，kf=0.1/kr=0.2）：Wald 可用率 0.980，但条件覆盖 **0.968（过覆盖）**；kr 中位宽 0.817，且有 38 个 trial 端点不可表示（均属 40 个不可用 trial）、10 个可用区间有限宽 >1e6（最大 2.8e303），均值宽度（1.44e300）不具代表性。
+- Profile：unbracketed kf 1457 / kr 1734（占 72.9% / 86.7%），closed 仅 503 / 226；closed 子集覆盖 0.976 / 1.000 但区间很宽（中位 0.328 / 0.572），且是否 closed 与点误差仅弱相关（kf closed 的 MAE 反而略高）。
+- 31/81/201 网格配对显示该 unbracketed 是似然面本征，不是网格假象（§8.4）。
+- **对照意义**：Wald 几乎总能给出区间（偶尔荒谬地宽/溢出），Profile 在弱可辨识下多数时候**拒绝给出**双侧区间、但给出时较校准且更宽。二者是"可用性—校准"的两种不同取舍，数据不支持把任一称为弱可辨识下的通用优选。
+
+**(7) BCa D8 严格拒绝的收益与代价**
+
+- 收益：凡可用时条件覆盖最接近名义（S1/S4/S6 条件 CP 含 0.95；G1 通过），在"可用子集"上校准表现好。
+- 代价：可用率 0.597（S1）、0.896（S4）、0.606（S6）、0.840（S2）、0.827（S3）、0.765（S7）、0.000（S8），**G4 不通过**；无条件损失恰等于可用率损失。
+- 选择效应：不可用与更高估计误差相关（§7.3），故单看条件覆盖会高估实践价值。
+- **判定**：这是冻结 D8 下的确定性结论，数据同时量化了"严格拒绝"的收益（校准）和代价（可用）。**不放宽 D8 以求通过 G4**；是否调整属算法变更，需人工批准、另立任务。
+
+**(8) 全部预登记偏离及其影响**
+
+| 偏离/歧义 | 性质 | 影响与处置 |
+|---|---|---|
+| S9-A/B 曾描述为"初值策略 + multiStart 两因素" | 报告文字错误（P6-4-E） | 已撤回并更正为"仅 multiStart 不同"；**未改动任何实验数据**，结论方向不变（§8.1(E)） |
+| S10 表述：Backlog"2 master seed" vs 预登记"单 master 两子流" | 术语收敛 | 实际实现匹配冻结预登记；统计等价，无影响（§8.2.1） |
+| G8 端点统计量定义未固定；已发布端点值不可复现 | 判据定义歧义 | 保留已登记判定，标记歧义待用户裁决；严格读法将使端点子判据不通过（§8.2.1） |
+| G8 覆盖率 1/200 = 0.005 浮点边界 | 数值边界 | 用精确整数比较判定"≤0.005"成立；如实标注"通过（边界）" |
+| 主臂 `profile-bound-limited` 0 触发 | 场景覆盖缺口 | 用专门确定性场景验证分支逻辑与记账（§8.5）；不影响主干结论 |
+| raw 运行于 `b77b4b7`，HEAD 为 `7389226` | 版本差异（仅分析层） | 冻结引擎 diff 为空；不影响结果 |
+| S8 伪真值、S8 Jackknife 重放来源 | 预登记内/分析产物 | 已在 §11 与 §12.1 Q2 明示，不改变结论 |
+
+> 除上表外，**未发现其他预登记偏离**；S1–S11 的 R/B、种子、网格、分母、状态映射与门槛均按冻结预登记执行。
+
 ---
 
 ## 13. 复现命令
@@ -550,6 +718,18 @@ MC_FIGURES=1  npx vitest run src/engine/analysis/monteCarlo/mcFigures.gated.test
 MC_DIAG=1     npx vitest run src/engine/analysis/monteCarlo/mcJackknifeDiag.gated.test.ts
 # S8 失配专项重放（约 20 分钟，输出 S8_jackknife_diag.json）
 MC_DIAG=1 MC_DIAG_SCENARIO=S8 npx vitest run src/engine/analysis/monteCarlo/mcJackknifeDiag.gated.test.ts
+# P6-4-F 阶段2：S9-A/B 有效配置解析 + 翻转确定性重放（输出 S9B_attribution.json）
+MC_S9AUDIT=1  npx vitest run src/engine/analysis/monteCarlo/mcS9Attribution.gated.test.ts
+# P6-4-F 阶段3：S10 预登记一致性审计（输出 S10_prereg_audit.json）
+MC_S10AUDIT=1 npx vitest run src/engine/analysis/monteCarlo/mcS10PreregAudit.gated.test.ts
+# P6-4-F 阶段4：Profile 网格密度配对敏感性 31/81/201（输出 profile_grid_sensitivity.json）
+MC_GRIDTEST=1 npx vitest run src/engine/analysis/monteCarlo/mcProfileGridSensitivity.gated.test.ts
+# P6-4-F 阶段5：bound-limited 确定性验证（输出 bound_limited_verification.json）
+MC_BOUNDTEST=1 npx vitest run src/engine/uncertainty/profileBoundLimited.gated.test.ts
+# P6-4-F 阶段7a：S5 Wald 宽度分区（输出 S5_wald_widths.json/.csv，分桶之和恒等于 R）
+MC_WALDAUDIT=1 npx vitest run src/engine/analysis/monteCarlo/mcS5WaldWidths.gated.test.ts
+# P6-4-F 阶段7b：六张最终图渲染 + 逐项追溯断言（输出 figures/fig_*.svg 与 figures_manifest.json）
+MC_FINALFIG=1  npx vitest run src/engine/analysis/monteCarlo/mcFinalFigures.gated.test.ts
 ```
 
-图表产物：`artifacts/p6-4/figures/{coverage,width,availability}.svg`（见 `P6-4_Implementation_Report.md` §图表）。
+图表产物：`artifacts/p6-4/figures/{coverage,width,availability}.svg`（P6-4-D）与 `figures/fig_{joint_availability_coverage,s9_pair,s8_jk_time,s5_profile_status,s5_wald_widths,profile_grid}.svg`（P6-4-F，英文图题 Times New Roman，中文注释）以及 `figures/figures_manifest.json`（见 `P6-4_Implementation_Report.md` §图表）。

@@ -1,0 +1,33 @@
+{
+  "generatedAt": "2026-11-29T11:21:14.965Z",
+  "extractIntervalsMatrix": {
+    "closed": "both crossings interior",
+    "bound-limited:lower": "run starts at lower bound; lower=true,upper=false",
+    "bound-limited:upper": "run ends at upper bound; lower=false,upper=true",
+    "bound-limited:both": "both edges at bounds",
+    "unbracketed": "low-LR run touches a grid edge that is not the parameter bound; no interval",
+    "disconnected": "two separate low-LR runs",
+    "unavailable": "all likelihood ratios null",
+    "incomplete": "LR above cutoff everywhere, none null"
+  },
+  "oneSided": {
+    "lowerBound": 0.07903988600724114,
+    "upperBound": 1000,
+    "estimate": 0.07944876593399196,
+    "closedCI": [
+      0.07863100608049033,
+      0.08027841969299752
+    ],
+    "status": "bound-limited",
+    "boundaryLimited": {
+      "lower": true,
+      "upper": false
+    },
+    "interval": [
+      0.07903988600724114,
+      0.08027841969360658
+    ],
+    "wouldCountAsClosed": false,
+    "note": "bound-limited is excluded from closed (two-sided) coverage by trial.ts profileParam: available = fitValid && status===closed && finite; boundLimitedCovered is tracked separately (aggregate MC-D2, audit reject test)"
+  }
+}
