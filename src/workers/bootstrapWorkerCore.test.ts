@@ -152,6 +152,52 @@ describe('handleBootstrapRequest: real engine integration', () => {
     expect(viaWorker.result.nAttempted).toBe(20);
   });
 
+  it('passes includeBca through, reports unified progress, and matches the direct call', () => {
+    const dsRes = generateSyntheticDataset(consecutiveFirstOrder, ic, [0.08, 0.025], {
+      name: 'worker-core-bca',
+      tGrid: Array.from({ length: 7 }, (_, i) => i * 10),
+      noiseSd: 0.002,
+      relativeNoise: true,
+      seed: 11,
+    });
+    if (!dsRes.ok) throw new Error(dsRes.error.message);
+    const fitRes = fitModel(dsRes.value, {
+      modelId: 'consecutive-first-order',
+      initialState: ic,
+    });
+    if (!fitRes.ok) throw new Error(fitRes.error.message);
+    const input: BootstrapInput = {
+      dataset: dsRes.value,
+      fit: fitRes.value,
+      config: { method: 'parametric', nResamples: 5, seed: 2026, includeBca: true },
+    };
+    const direct = bootstrapUncertainty(input);
+    if (!direct.ok) throw new Error(direct.error.message);
+    const n = fitRes.value.residuals.length;
+    expect(n).toBe(21);
+
+    const { posts, post } = collect();
+    handleBootstrapRequest({ type: 'run', taskId: 11, input }, post, bootstrapUncertainty);
+
+    const progress = posts.filter((m) => m.type === 'progress');
+    expect(progress).toHaveLength(5 + n);
+    expect(progress[progress.length - 1]).toEqual({
+      type: 'progress',
+      taskId: 11,
+      completed: 5 + n,
+      total: 5 + n,
+    });
+    expect(progress.every((m) => m.type === 'progress' && m.total === 5 + n)).toBe(true);
+
+    const done = posts.find((m) => m.type === 'done');
+    if (done?.type !== 'done') throw new Error('expected done message');
+    const { elapsedMs: _a, ...workerBody } = done.result;
+    const { elapsedMs: _b, ...directBody } = direct.value;
+    expect(workerBody).toEqual(directBody);
+    expect(done.result.jackknife).toBeDefined();
+    expect(done.result.bcaMethod).toBe('parametric-bca');
+  });
+
   it('same input twice through the handler is reproducible', () => {
     const { dataset, fit } = fixture();
     const input: BootstrapInput = {

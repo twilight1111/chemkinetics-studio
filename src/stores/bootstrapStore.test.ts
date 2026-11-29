@@ -28,6 +28,12 @@ function reset() {
 
 beforeEach(reset);
 
+describe('bootstrapStore: UI defaults', () => {
+  it('enables Parametric BCa explicitly (engine default stays false)', () => {
+    expect(DEFAULT_BOOTSTRAP_CONFIG.includeBca).toBe(true);
+  });
+});
+
 describe('bootstrapStore: normal run', () => {
   it('begin → progress → complete', () => {
     const s = useBootstrapStore.getState();

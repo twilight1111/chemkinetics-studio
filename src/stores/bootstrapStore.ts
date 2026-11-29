@@ -9,12 +9,18 @@ export interface BootstrapUiConfig {
   seed: number;
   /** Percentile CI confidence level, in (0, 1). */
   confidence: number;
+  /**
+   * Parametric BCa intervals (adds n observation-deletion refits). The engine
+   * default is false; the UI opts in explicitly.
+   */
+  includeBca: boolean;
 }
 
 export const DEFAULT_BOOTSTRAP_CONFIG: BootstrapUiConfig = {
   nResamples: 200,
   seed: 2026,
   confidence: 0.95,
+  includeBca: true,
 };
 
 interface BootstrapState {
