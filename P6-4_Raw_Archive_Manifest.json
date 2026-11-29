@@ -1,0 +1,1031 @@
+{
+  "title": "P6-4 raw experiment archive manifest",
+  "generatedAt": "2026-11-29T11:58:09.829Z",
+  "branch": "feat/p6-4-coverage-monte-carlo",
+  "engineGitSha": "b77b4b7511412c143a1f90df89d68d175640e81b",
+  "engineGitBranch": "feat/p6-4-coverage-monte-carlo",
+  "masterSeed": 20261129,
+  "studyVersion": 1,
+  "runtime": {
+    "node": "v24.21.0",
+    "platform": "win32-x64"
+  },
+  "armCount": 16,
+  "arms": [
+    {
+      "arm": "S0",
+      "dir": "artifacts/p6-4/raw/S0",
+      "files": {
+        "config.json": {
+          "sha256": "d773874d6fc73fac22e2cf1d8af5d830bd491817ea9af5e0d7e0b7c6ae1bc268",
+          "bytes": 3854
+        },
+        "meta.json": {
+          "sha256": "5d29f336979ed642041ff4e3f2b1d052a7d11e2364a8aaeef07a8a8e207669d0",
+          "bytes": 263
+        },
+        "trials.jsonl": {
+          "sha256": "c88df1e10acd1f0c067820ea35838d1ce689f5445247d87c69f93066dabf22e1",
+          "bytes": 396906
+        }
+      },
+      "configHash": "e42543e3dafc19c724d04bb1c9db40b789f33f3fd72ca7d2d0e1270a528d8cbf",
+      "masterSeed": 20261129,
+      "studyVersion": 1,
+      "scenario": {
+        "id": "S0",
+        "R": 200,
+        "B": 200,
+        "dataSeedKey": "S0",
+        "bootStream": "boot",
+        "includeBca": true,
+        "runProfile": true
+      },
+      "runMeta": {
+        "scenarioId": "S0",
+        "arm": "S0",
+        "R": 200,
+        "B": 200,
+        "gitSha": "b77b4b7511412c143a1f90df89d68d175640e81b",
+        "gitBranch": "feat/p6-4-coverage-monte-carlo",
+        "node": "v24.21.0",
+        "platform": "win32-x64",
+        "generatedAt": "2026-11-29T07:03:30.893Z"
+      },
+      "trials": {
+        "lines": 200,
+        "expectedR": 200,
+        "countMatches": true,
+        "indexContinuityOk": true,
+        "indexViolations": 0,
+        "firstIndex": 0,
+        "lastIndex": 199
+      },
+      "consistency": {
+        "metaVsScenarioR": true,
+        "metaVsScenarioB": true,
+        "scenarioIdMatches": true
+      }
+    },
+    {
+      "arm": "S1",
+      "dir": "artifacts/p6-4/raw/S1",
+      "files": {
+        "config.json": {
+          "sha256": "ed0dd907209bc9eb2f542881e484045f59379cd2a33fb6a321dbe42c3dd02046",
+          "bytes": 6523
+        },
+        "meta.json": {
+          "sha256": "1ca55e1cce6cd5beef6b3e67515fa89d700cd3651448148073e401e00270e06c",
+          "bytes": 265
+        },
+        "trials.jsonl": {
+          "sha256": "66c7a172685340e0b5edcd2c5fc1ccd2f4689319fc2b5545ec732d911371c725",
+          "bytes": 5544750
+        }
+      },
+      "configHash": "6c80bab461527633281406ae8dff9a20d5e27ab9846f8dd3687a62ff835946bb",
+      "masterSeed": 20261129,
+      "studyVersion": 1,
+      "scenario": {
+        "id": "S1",
+        "R": 2000,
+        "B": 1000,
+        "dataSeedKey": "S1",
+        "bootStream": "boot",
+        "includeBca": true,
+        "runProfile": true
+      },
+      "runMeta": {
+        "scenarioId": "S1",
+        "arm": "S1",
+        "R": 2000,
+        "B": 1000,
+        "gitSha": "b77b4b7511412c143a1f90df89d68d175640e81b",
+        "gitBranch": "feat/p6-4-coverage-monte-carlo",
+        "node": "v24.21.0",
+        "platform": "win32-x64",
+        "generatedAt": "2026-11-29T07:03:30.811Z"
+      },
+      "trials": {
+        "lines": 2000,
+        "expectedR": 2000,
+        "countMatches": true,
+        "indexContinuityOk": true,
+        "indexViolations": 0,
+        "firstIndex": 0,
+        "lastIndex": 1999
+      },
+      "consistency": {
+        "metaVsScenarioR": true,
+        "metaVsScenarioB": true,
+        "scenarioIdMatches": true
+      }
+    },
+    {
+      "arm": "S2",
+      "dir": "artifacts/p6-4/raw/S2",
+      "files": {
+        "config.json": {
+          "sha256": "32232af367710032a3caea67865fa40a59d5b47d83c16278ba8f7884802d1913",
+          "bytes": 6525
+        },
+        "meta.json": {
+          "sha256": "6940c4ea79edcad9e494c568a869c073427e25b230e7befbaf70da7d4a383fdd",
+          "bytes": 265
+        },
+        "trials.jsonl": {
+          "sha256": "955797ddcc468a113b563949137561fd129e650926f8dfcaf839369dc7828bfc",
+          "bytes": 5551551
+        }
+      },
+      "configHash": "b0cefe7e874eef53ed00eb9316518692caffa0ebddef08537238d708af015725",
+      "masterSeed": 20261129,
+      "studyVersion": 1,
+      "scenario": {
+        "id": "S2",
+        "R": 2000,
+        "B": 1000,
+        "dataSeedKey": "S2",
+        "bootStream": "boot",
+        "includeBca": true,
+        "runProfile": true
+      },
+      "runMeta": {
+        "scenarioId": "S2",
+        "arm": "S2",
+        "R": 2000,
+        "B": 1000,
+        "gitSha": "b77b4b7511412c143a1f90df89d68d175640e81b",
+        "gitBranch": "feat/p6-4-coverage-monte-carlo",
+        "node": "v24.21.0",
+        "platform": "win32-x64",
+        "generatedAt": "2026-11-29T07:03:30.870Z"
+      },
+      "trials": {
+        "lines": 2000,
+        "expectedR": 2000,
+        "countMatches": true,
+        "indexContinuityOk": true,
+        "indexViolations": 0,
+        "firstIndex": 0,
+        "lastIndex": 1999
+      },
+      "consistency": {
+        "metaVsScenarioR": true,
+        "metaVsScenarioB": true,
+        "scenarioIdMatches": true
+      }
+    },
+    {
+      "arm": "S3",
+      "dir": "artifacts/p6-4/raw/S3",
+      "files": {
+        "config.json": {
+          "sha256": "81ba489441ed081210ccd77b93102fb339f1f1bdcba24e4d7e1b48bc37123678",
+          "bytes": 6338
+        },
+        "meta.json": {
+          "sha256": "d2af41c74d3d70b107de0c51e26415a2b319f4148698ad2a364efc7320d6bd6f",
+          "bytes": 265
+        },
+        "trials.jsonl": {
+          "sha256": "216212b11d78ffeff3f1153b7caf17bcc21b2dd5531c5a23ab1b55a354247e7d",
+          "bytes": 5539015
+        }
+      },
+      "configHash": "fdff0a8562e7fee43c74cccba8ccf792a9d212ce844fa7accabfe0c2eb489566",
+      "masterSeed": 20261129,
+      "studyVersion": 1,
+      "scenario": {
+        "id": "S3",
+        "R": 2000,
+        "B": 1000,
+        "dataSeedKey": "S3",
+        "bootStream": "boot",
+        "includeBca": true,
+        "runProfile": true
+      },
+      "runMeta": {
+        "scenarioId": "S3",
+        "arm": "S3",
+        "R": 2000,
+        "B": 1000,
+        "gitSha": "b77b4b7511412c143a1f90df89d68d175640e81b",
+        "gitBranch": "feat/p6-4-coverage-monte-carlo",
+        "node": "v24.21.0",
+        "platform": "win32-x64",
+        "generatedAt": "2026-11-29T07:03:30.641Z"
+      },
+      "trials": {
+        "lines": 2000,
+        "expectedR": 2000,
+        "countMatches": true,
+        "indexContinuityOk": true,
+        "indexViolations": 0,
+        "firstIndex": 0,
+        "lastIndex": 1999
+      },
+      "consistency": {
+        "metaVsScenarioR": true,
+        "metaVsScenarioB": true,
+        "scenarioIdMatches": true
+      }
+    },
+    {
+      "arm": "S4",
+      "dir": "artifacts/p6-4/raw/S4",
+      "files": {
+        "config.json": {
+          "sha256": "5d93bd2e90797c952c62204f4d877b9f69f8485d1b3628c4766edbeafd511068",
+          "bytes": 6541
+        },
+        "meta.json": {
+          "sha256": "5d3d5248e057fd50f9367fef8f46033bbd48cefc85076d127418c9d64d37ac6c",
+          "bytes": 265
+        },
+        "trials.jsonl": {
+          "sha256": "a4d625d302cb70f0e4936322fd2ea10ea86235c4767f7bcfe181592169f3448b",
+          "bytes": 5760848
+        }
+      },
+      "configHash": "d3cf05d83fe40b3a325da58936e4788000602f055a2165615e85a0fa4da7f468",
+      "masterSeed": 20261129,
+      "studyVersion": 1,
+      "scenario": {
+        "id": "S4",
+        "R": 2000,
+        "B": 1000,
+        "dataSeedKey": "S4",
+        "bootStream": "boot",
+        "includeBca": true,
+        "runProfile": true
+      },
+      "runMeta": {
+        "scenarioId": "S4",
+        "arm": "S4",
+        "R": 2000,
+        "B": 1000,
+        "gitSha": "b77b4b7511412c143a1f90df89d68d175640e81b",
+        "gitBranch": "feat/p6-4-coverage-monte-carlo",
+        "node": "v24.21.0",
+        "platform": "win32-x64",
+        "generatedAt": "2026-11-29T07:03:30.989Z"
+      },
+      "trials": {
+        "lines": 2000,
+        "expectedR": 2000,
+        "countMatches": true,
+        "indexContinuityOk": true,
+        "indexViolations": 0,
+        "firstIndex": 0,
+        "lastIndex": 1999
+      },
+      "consistency": {
+        "metaVsScenarioR": true,
+        "metaVsScenarioB": true,
+        "scenarioIdMatches": true
+      }
+    },
+    {
+      "arm": "S5",
+      "dir": "artifacts/p6-4/raw/S5",
+      "files": {
+        "config.json": {
+          "sha256": "08fc640f8d1d85e64c137d5740441ecc8d724d02878d8e654128075439b929fe",
+          "bytes": 6524
+        },
+        "meta.json": {
+          "sha256": "3fcf872f05bb9bf9a950cd98a3ee47758545ba1f95efe456276f8414883fa152",
+          "bytes": 265
+        },
+        "trials.jsonl": {
+          "sha256": "43a605b3cde88879bd332d0009945f8fe0668fa9ae72ed4a51aa1aa106bcdb9d",
+          "bytes": 5663808
+        }
+      },
+      "configHash": "b54c7130914e513ef0d980e90e09d37cc16b38374126c903c4c954fc00b60af6",
+      "masterSeed": 20261129,
+      "studyVersion": 1,
+      "scenario": {
+        "id": "S5",
+        "R": 2000,
+        "B": 1000,
+        "dataSeedKey": "S5",
+        "bootStream": "boot",
+        "includeBca": true,
+        "runProfile": true
+      },
+      "runMeta": {
+        "scenarioId": "S5",
+        "arm": "S5",
+        "R": 2000,
+        "B": 1000,
+        "gitSha": "b77b4b7511412c143a1f90df89d68d175640e81b",
+        "gitBranch": "feat/p6-4-coverage-monte-carlo",
+        "node": "v24.21.0",
+        "platform": "win32-x64",
+        "generatedAt": "2026-11-29T07:03:31.301Z"
+      },
+      "trials": {
+        "lines": 2000,
+        "expectedR": 2000,
+        "countMatches": true,
+        "indexContinuityOk": true,
+        "indexViolations": 0,
+        "firstIndex": 0,
+        "lastIndex": 1999
+      },
+      "consistency": {
+        "metaVsScenarioR": true,
+        "metaVsScenarioB": true,
+        "scenarioIdMatches": true
+      }
+    },
+    {
+      "arm": "S6",
+      "dir": "artifacts/p6-4/raw/S6",
+      "files": {
+        "config.json": {
+          "sha256": "9a2fa6ecf710d2f46ec399cfb7aaa3eec10bd0b7010daf86907b1826a615e855",
+          "bytes": 6671
+        },
+        "meta.json": {
+          "sha256": "44af6f070dbc030dc4761d7baf2dc3c35e5ef9b3f59e1495a337f4fd9c2a6b2c",
+          "bytes": 265
+        },
+        "trials.jsonl": {
+          "sha256": "db616ec8b2f8bbc28fe065acdddb1c017a77ef9a72d9ced16b8c2d0582880ba5",
+          "bytes": 5551819
+        }
+      },
+      "configHash": "52969ae3f066bd35c3efa029b6561c61671334f290c9ed39eda730ce6fb2ce98",
+      "masterSeed": 20261129,
+      "studyVersion": 1,
+      "scenario": {
+        "id": "S6",
+        "R": 2000,
+        "B": 1000,
+        "dataSeedKey": "S6",
+        "bootStream": "boot",
+        "includeBca": true,
+        "runProfile": true
+      },
+      "runMeta": {
+        "scenarioId": "S6",
+        "arm": "S6",
+        "R": 2000,
+        "B": 1000,
+        "gitSha": "b77b4b7511412c143a1f90df89d68d175640e81b",
+        "gitBranch": "feat/p6-4-coverage-monte-carlo",
+        "node": "v24.21.0",
+        "platform": "win32-x64",
+        "generatedAt": "2026-11-29T07:03:31.151Z"
+      },
+      "trials": {
+        "lines": 2000,
+        "expectedR": 2000,
+        "countMatches": true,
+        "indexContinuityOk": true,
+        "indexViolations": 0,
+        "firstIndex": 0,
+        "lastIndex": 1999
+      },
+      "consistency": {
+        "metaVsScenarioR": true,
+        "metaVsScenarioB": true,
+        "scenarioIdMatches": true
+      }
+    },
+    {
+      "arm": "S7",
+      "dir": "artifacts/p6-4/raw/S7",
+      "files": {
+        "config.json": {
+          "sha256": "7980d4ecebddb3adb6f703d4ca98b1e6a7bc80ef7b2fecfdc15423013a8c963b",
+          "bytes": 6561
+        },
+        "meta.json": {
+          "sha256": "ec552c750c39fc296b1a284b33c18e77a03c69cf95e189e76533297f56435ab7",
+          "bytes": 265
+        },
+        "trials.jsonl": {
+          "sha256": "72c93ec4f4a8265d21389ad051f9162cc904717776047906c3bc9cd57bedc6c1",
+          "bytes": 2752249
+        }
+      },
+      "configHash": "1bf3fa5528b44db68e83c541565cca8db4776a89539ff88b173b7d9762e80eb3",
+      "masterSeed": 20261129,
+      "studyVersion": 1,
+      "scenario": {
+        "id": "S7",
+        "R": 1000,
+        "B": 1000,
+        "dataSeedKey": "S7",
+        "bootStream": "boot",
+        "includeBca": true,
+        "runProfile": true
+      },
+      "runMeta": {
+        "scenarioId": "S7",
+        "arm": "S7",
+        "R": 1000,
+        "B": 1000,
+        "gitSha": "b77b4b7511412c143a1f90df89d68d175640e81b",
+        "gitBranch": "feat/p6-4-coverage-monte-carlo",
+        "node": "v24.21.0",
+        "platform": "win32-x64",
+        "generatedAt": "2026-11-29T07:03:31.207Z"
+      },
+      "trials": {
+        "lines": 1000,
+        "expectedR": 1000,
+        "countMatches": true,
+        "indexContinuityOk": true,
+        "indexViolations": 0,
+        "firstIndex": 0,
+        "lastIndex": 999
+      },
+      "consistency": {
+        "metaVsScenarioR": true,
+        "metaVsScenarioB": true,
+        "scenarioIdMatches": true
+      }
+    },
+    {
+      "arm": "S8",
+      "dir": "artifacts/p6-4/raw/S8",
+      "files": {
+        "config.json": {
+          "sha256": "9876f5becd0b653c70ec7638df0131cf319f7d681db8e330fda1795e13cdf06d",
+          "bytes": 4247
+        },
+        "meta.json": {
+          "sha256": "28be5b7aa44750517e7f167b0a6f460e8ab802b4ca4a8d318ea55dfa91a7785f",
+          "bytes": 265
+        },
+        "trials.jsonl": {
+          "sha256": "4b641031cfcf1d09e9dc2fea48c49286603eaf0979a1dda24140c50a7643474b",
+          "bytes": 1975254
+        }
+      },
+      "configHash": "beb2b4269ed4ad3afd847734ad71ea092b9149f5e78ee3bd71ca99c19da6b770",
+      "masterSeed": 20261129,
+      "studyVersion": 1,
+      "scenario": {
+        "id": "S8",
+        "R": 1000,
+        "B": 1000,
+        "dataSeedKey": "S8",
+        "bootStream": "boot",
+        "includeBca": true,
+        "runProfile": true
+      },
+      "runMeta": {
+        "scenarioId": "S8",
+        "arm": "S8",
+        "R": 1000,
+        "B": 1000,
+        "gitSha": "b77b4b7511412c143a1f90df89d68d175640e81b",
+        "gitBranch": "feat/p6-4-coverage-monte-carlo",
+        "node": "v24.21.0",
+        "platform": "win32-x64",
+        "generatedAt": "2026-11-29T07:03:30.806Z"
+      },
+      "trials": {
+        "lines": 1000,
+        "expectedR": 1000,
+        "countMatches": true,
+        "indexContinuityOk": true,
+        "indexViolations": 0,
+        "firstIndex": 0,
+        "lastIndex": 999
+      },
+      "consistency": {
+        "metaVsScenarioR": true,
+        "metaVsScenarioB": true,
+        "scenarioIdMatches": true
+      }
+    },
+    {
+      "arm": "S9-A",
+      "dir": "artifacts/p6-4/raw/S9-A",
+      "files": {
+        "config.json": {
+          "sha256": "0a5d35c03d9d9dc436ca118d4aa32ae168411ba64934f161657fae3cdd9971fd",
+          "bytes": 6576
+        },
+        "meta.json": {
+          "sha256": "b065b4a7f9728f623c2b4f191cc2e4679bf607485a2ce65e37819f6ac8c6a7ce",
+          "bytes": 268
+        },
+        "trials.jsonl": {
+          "sha256": "d11013753a9166d9d8d6d16b633ff84f85288488d862f64cc13aa0e22bb91837",
+          "bytes": 832410
+        }
+      },
+      "configHash": "3f9088696ce9b47d6c439e2f5ed41872b57e1194bf7e09bbf101e9183aa50cc4",
+      "masterSeed": 20261129,
+      "studyVersion": 1,
+      "scenario": {
+        "id": "S9-A",
+        "R": 300,
+        "B": 1000,
+        "dataSeedKey": "S1",
+        "bootStream": "boot",
+        "includeBca": true,
+        "runProfile": true
+      },
+      "runMeta": {
+        "scenarioId": "S9-A",
+        "arm": "S9-A",
+        "R": 300,
+        "B": 1000,
+        "gitSha": "b77b4b7511412c143a1f90df89d68d175640e81b",
+        "gitBranch": "feat/p6-4-coverage-monte-carlo",
+        "node": "v24.21.0",
+        "platform": "win32-x64",
+        "generatedAt": "2026-11-29T08:30:17.327Z"
+      },
+      "trials": {
+        "lines": 300,
+        "expectedR": 300,
+        "countMatches": true,
+        "indexContinuityOk": true,
+        "indexViolations": 0,
+        "firstIndex": 0,
+        "lastIndex": 299
+      },
+      "consistency": {
+        "metaVsScenarioR": true,
+        "metaVsScenarioB": true,
+        "scenarioIdMatches": true
+      }
+    },
+    {
+      "arm": "S9-B",
+      "dir": "artifacts/p6-4/raw/S9-B",
+      "files": {
+        "config.json": {
+          "sha256": "2438121cce51286d20005e0f1e805826abe6ce88afe7c5437aa822db16dd0b45",
+          "bytes": 6481
+        },
+        "meta.json": {
+          "sha256": "42e84b197489ba4f2c5b6d75644b1790d94d095a225fd42de3b4af91c1a783ad",
+          "bytes": 268
+        },
+        "trials.jsonl": {
+          "sha256": "e6786304e25509857019ed72dedd115a648cca2b72968e42fc8a6b1b08713b7f",
+          "bytes": 832850
+        }
+      },
+      "configHash": "750b91f1b08909a7c5e9d7239d6d027fc117d04e1609aee4ef1d0393523f4d09",
+      "masterSeed": 20261129,
+      "studyVersion": 1,
+      "scenario": {
+        "id": "S9-B",
+        "R": 300,
+        "B": 1000,
+        "dataSeedKey": "S1",
+        "bootStream": "boot",
+        "includeBca": true,
+        "runProfile": true
+      },
+      "runMeta": {
+        "scenarioId": "S9-B",
+        "arm": "S9-B",
+        "R": 300,
+        "B": 1000,
+        "gitSha": "b77b4b7511412c143a1f90df89d68d175640e81b",
+        "gitBranch": "feat/p6-4-coverage-monte-carlo",
+        "node": "v24.21.0",
+        "platform": "win32-x64",
+        "generatedAt": "2026-11-29T08:30:45.875Z"
+      },
+      "trials": {
+        "lines": 300,
+        "expectedR": 300,
+        "countMatches": true,
+        "indexContinuityOk": true,
+        "indexViolations": 0,
+        "firstIndex": 0,
+        "lastIndex": 299
+      },
+      "consistency": {
+        "metaVsScenarioR": true,
+        "metaVsScenarioB": true,
+        "scenarioIdMatches": true
+      }
+    },
+    {
+      "arm": "S10-1000-a",
+      "dir": "artifacts/p6-4/raw/S10-1000-a",
+      "files": {
+        "config.json": {
+          "sha256": "60821fd55873855d5d82b113fdd7f68e03a428c25a02480525025df10630325b",
+          "bytes": 6584
+        },
+        "meta.json": {
+          "sha256": "d9c5b29c0b10d1b8610ff19807ecf3ee4c94df69dc1cd95be38b952395b5f40b",
+          "bytes": 280
+        },
+        "trials.jsonl": {
+          "sha256": "a9f1391b4131be2bfb8706051633dc02ab8e5d1b1b012196da3f6275a5fff3e4",
+          "bytes": 380504
+        }
+      },
+      "configHash": "ab7076a991c46deb55b984ed088eda14d69bf82d0fc1e1627075a36175635905",
+      "masterSeed": 20261129,
+      "studyVersion": 1,
+      "scenario": {
+        "id": "S10-1000-a",
+        "R": 200,
+        "B": 1000,
+        "dataSeedKey": "S1",
+        "bootStream": "boot",
+        "includeBca": false,
+        "runProfile": false
+      },
+      "runMeta": {
+        "scenarioId": "S10-1000-a",
+        "arm": "S10-1000-a",
+        "R": 200,
+        "B": 1000,
+        "gitSha": "b77b4b7511412c143a1f90df89d68d175640e81b",
+        "gitBranch": "feat/p6-4-coverage-monte-carlo",
+        "node": "v24.21.0",
+        "platform": "win32-x64",
+        "generatedAt": "2026-11-29T07:32:39.935Z"
+      },
+      "trials": {
+        "lines": 200,
+        "expectedR": 200,
+        "countMatches": true,
+        "indexContinuityOk": true,
+        "indexViolations": 0,
+        "firstIndex": 0,
+        "lastIndex": 199
+      },
+      "consistency": {
+        "metaVsScenarioR": true,
+        "metaVsScenarioB": true,
+        "scenarioIdMatches": true
+      }
+    },
+    {
+      "arm": "S10-1000-b",
+      "dir": "artifacts/p6-4/raw/S10-1000-b",
+      "files": {
+        "config.json": {
+          "sha256": "d7ddf23c23654f2a96c17a6f86839b2e5f7fe1f4a62e1cfd0682147dcb91fd94",
+          "bytes": 6588
+        },
+        "meta.json": {
+          "sha256": "a16853040d04fb62acbf16c2a9f20641443a582da4f1b3787655fb92f274b900",
+          "bytes": 280
+        },
+        "trials.jsonl": {
+          "sha256": "fdd8d41ff5538d1ed0b5c5649cbefa6f54904bfee870dbf016439b38c4e9c749",
+          "bytes": 380504
+        }
+      },
+      "configHash": "27f6d1666b0c8b02faff1cf4e5a243917b21e7366a697e8e1db1512c6b4cffbe",
+      "masterSeed": 20261129,
+      "studyVersion": 1,
+      "scenario": {
+        "id": "S10-1000-b",
+        "R": 200,
+        "B": 1000,
+        "dataSeedKey": "S1",
+        "bootStream": "boot-alt",
+        "includeBca": false,
+        "runProfile": false
+      },
+      "runMeta": {
+        "scenarioId": "S10-1000-b",
+        "arm": "S10-1000-b",
+        "R": 200,
+        "B": 1000,
+        "gitSha": "b77b4b7511412c143a1f90df89d68d175640e81b",
+        "gitBranch": "feat/p6-4-coverage-monte-carlo",
+        "node": "v24.21.0",
+        "platform": "win32-x64",
+        "generatedAt": "2026-11-29T07:32:41.842Z"
+      },
+      "trials": {
+        "lines": 200,
+        "expectedR": 200,
+        "countMatches": true,
+        "indexContinuityOk": true,
+        "indexViolations": 0,
+        "firstIndex": 0,
+        "lastIndex": 199
+      },
+      "consistency": {
+        "metaVsScenarioR": true,
+        "metaVsScenarioB": true,
+        "scenarioIdMatches": true
+      }
+    },
+    {
+      "arm": "S10-2000-a",
+      "dir": "artifacts/p6-4/raw/S10-2000-a",
+      "files": {
+        "config.json": {
+          "sha256": "b00fc3883a1f1c939051135773e03acc21558a2557c6ec21c0ab9b471bb78efe",
+          "bytes": 6584
+        },
+        "meta.json": {
+          "sha256": "144511eb0f7fe57f63bcfa87d0b2bb1af5ac0272e1445a3daf3adfe0e5601b5c",
+          "bytes": 280
+        },
+        "trials.jsonl": {
+          "sha256": "df6a8e406a8aaad576ea4493e26f00f1e9da05376a4aabbb97b056cbb0300403",
+          "bytes": 381080
+        }
+      },
+      "configHash": "e2c2d6a9fe9d48fa404659a2935ea1dec78e8988fabd0f74e45b8b3a363b0b6b",
+      "masterSeed": 20261129,
+      "studyVersion": 1,
+      "scenario": {
+        "id": "S10-2000-a",
+        "R": 200,
+        "B": 2000,
+        "dataSeedKey": "S1",
+        "bootStream": "boot",
+        "includeBca": false,
+        "runProfile": false
+      },
+      "runMeta": {
+        "scenarioId": "S10-2000-a",
+        "arm": "S10-2000-a",
+        "R": 200,
+        "B": 2000,
+        "gitSha": "b77b4b7511412c143a1f90df89d68d175640e81b",
+        "gitBranch": "feat/p6-4-coverage-monte-carlo",
+        "node": "v24.21.0",
+        "platform": "win32-x64",
+        "generatedAt": "2026-11-29T08:30:49.744Z"
+      },
+      "trials": {
+        "lines": 200,
+        "expectedR": 200,
+        "countMatches": true,
+        "indexContinuityOk": true,
+        "indexViolations": 0,
+        "firstIndex": 0,
+        "lastIndex": 199
+      },
+      "consistency": {
+        "metaVsScenarioR": true,
+        "metaVsScenarioB": true,
+        "scenarioIdMatches": true
+      }
+    },
+    {
+      "arm": "S10-2000-b",
+      "dir": "artifacts/p6-4/raw/S10-2000-b",
+      "files": {
+        "config.json": {
+          "sha256": "99fe455f22823753cd9f65d61ac36e082a57e4a1c5271a98cf74ef19cbd2c207",
+          "bytes": 6588
+        },
+        "meta.json": {
+          "sha256": "7be1efc0c1dba077be81e2c17cea6d08f3c8297669e4348a8087ea86b0ec19da",
+          "bytes": 280
+        },
+        "trials.jsonl": {
+          "sha256": "b35bc01c392fd25be8551386d3fdba5f0f12a8bc708887eb48a7301cfe37cdc9",
+          "bytes": 381124
+        }
+      },
+      "configHash": "8a8469c5b2903099b377b5844edfbd1fac53f58807b83138432b74da49418f9d",
+      "masterSeed": 20261129,
+      "studyVersion": 1,
+      "scenario": {
+        "id": "S10-2000-b",
+        "R": 200,
+        "B": 2000,
+        "dataSeedKey": "S1",
+        "bootStream": "boot-alt",
+        "includeBca": false,
+        "runProfile": false
+      },
+      "runMeta": {
+        "scenarioId": "S10-2000-b",
+        "arm": "S10-2000-b",
+        "R": 200,
+        "B": 2000,
+        "gitSha": "b77b4b7511412c143a1f90df89d68d175640e81b",
+        "gitBranch": "feat/p6-4-coverage-monte-carlo",
+        "node": "v24.21.0",
+        "platform": "win32-x64",
+        "generatedAt": "2026-11-29T08:30:58.150Z"
+      },
+      "trials": {
+        "lines": 200,
+        "expectedR": 200,
+        "countMatches": true,
+        "indexContinuityOk": true,
+        "indexViolations": 0,
+        "firstIndex": 0,
+        "lastIndex": 199
+      },
+      "consistency": {
+        "metaVsScenarioR": true,
+        "metaVsScenarioB": true,
+        "scenarioIdMatches": true
+      }
+    },
+    {
+      "arm": "S11",
+      "dir": "artifacts/p6-4/raw/S11",
+      "files": {
+        "config.json": {
+          "sha256": "3159db4ec4221543f17bb756ad1d4e5ad27adcb7ef6608568d8f153e93f56fca",
+          "bytes": 6559
+        },
+        "meta.json": {
+          "sha256": "b5150b94ec65bf38a4390c2b2e5e7caeb390b09e8987a2a97045f075c7c25ff2",
+          "bytes": 266
+        },
+        "trials.jsonl": {
+          "sha256": "8806dbd84f50093594d5497c45389b36fe5b684e54528684a84dc9c882fca9a3",
+          "bytes": 1378859
+        }
+      },
+      "configHash": "f6da84d5eb2281960daf92f71ead058360c40276a8e22b7af1235d6a6384bac3",
+      "masterSeed": 20261129,
+      "studyVersion": 1,
+      "scenario": {
+        "id": "S11",
+        "R": 500,
+        "B": 1000,
+        "dataSeedKey": "S1",
+        "bootStream": "boot",
+        "includeBca": true,
+        "runProfile": true
+      },
+      "runMeta": {
+        "scenarioId": "S11",
+        "arm": "S11",
+        "R": 500,
+        "B": 1000,
+        "gitSha": "b77b4b7511412c143a1f90df89d68d175640e81b",
+        "gitBranch": "feat/p6-4-coverage-monte-carlo",
+        "node": "v24.21.0",
+        "platform": "win32-x64",
+        "generatedAt": "2026-11-29T07:32:45.474Z"
+      },
+      "trials": {
+        "lines": 500,
+        "expectedR": 500,
+        "countMatches": true,
+        "indexContinuityOk": true,
+        "indexViolations": 0,
+        "firstIndex": 0,
+        "lastIndex": 499
+      },
+      "consistency": {
+        "metaVsScenarioR": true,
+        "metaVsScenarioB": true,
+        "scenarioIdMatches": true
+      }
+    }
+  ],
+  "totals": {
+    "arms": 16,
+    "files": 48,
+    "bytes": 43407580,
+    "trialsLines": 16100
+  },
+  "crossArmInvariants": {
+    "sameEngineGitSha": true,
+    "sameMasterSeed": true,
+    "sameStudyVersion": true,
+    "sameRuntime": true
+  },
+  "problems": [],
+  "sha256sumsFile": "SHA256SUMS.txt",
+  "archive": {
+    "locationInRepo": "artifacts/p6-4/raw/<arm>/",
+    "distributedInGit": false,
+    "reason": ".gitignore excludes artifacts/p6-4/raw; only summaries, figures, reports and these hash manifests are committed",
+    "contentsPerArm": [
+      "config.json",
+      "meta.json",
+      "trials.jsonl"
+    ],
+    "totalFiles": 48,
+    "totalBytes": 43407580,
+    "retrieval": [
+      "The raw files live on the experiment host at the paths in this manifest; this manifest + SHA256SUMS.txt are the authoritative integrity record committed to Git.",
+      "Verify locally with: sha256sum -c SHA256SUMS.txt  (run from repo root on this host).",
+      "To restore on another machine: git checkout the branch, then regenerate the raw arms with the gated runner (below) and compare against SHA256SUMS.txt."
+    ],
+    "regeneration": {
+      "engineCommit": "b77b4b7511412c143a1f90df89d68d175640e81b",
+      "note": "Raw was produced by the frozen production engine at the engineCommit above. That engine is unchanged at later branch commits (only Monte Carlo analysis/tests were added after it).",
+      "commands": [
+        "MC_STUDY=1 npx vitest run src/engine/analysis/monteCarlo/mcStudy.gated.test.ts",
+        "# arms: S0 S1 S2 S3 S4 S5 S6 S7 S8 S9-A S9-B S10-1000-a S10-1000-b S10-2000-a S10-2000-b S11",
+        "# then: sha256sum -c SHA256SUMS.txt"
+      ],
+      "bitIdentityCaveat": "Seed streams are platform-independent 32-bit integer arithmetic, so bootstrap/dataset draws are reproducible everywhere. Floating-point fit/profile outputs are expected to match byte-for-byte on the recorded runtime (win32-x64, node v24.21.0); cross-platform bit identity of fit numerics is NOT guaranteed, so the SHA-256 list is the authoritative record rather than a cross-platform regeneration guarantee."
+    }
+  },
+  "disasterRecovery": {
+    "verifiedBy": "P6-4-I (final verification)",
+    "verifiedAt": "2026-11-29",
+    "disasterRecoveryStatus": "VERIFIED",
+    "independentCopyExists": true,
+    "disasterRecoverySatisfied": true,
+    "longTermRecoverabilityClaimed": true,
+    "archive": {
+      "filename": "P6-4_Raw_Archive_20261129.tar.gz",
+      "sha256": "2fedafb6e0927560c802215a28a699a78c7cddda55e25370e85a69a392bc9bad",
+      "sizeBytes": 6722858,
+      "rawBytes": 43407580,
+      "filesInArchive": 50,
+      "rawFiles": 48,
+      "compressionRatio": 0.1549,
+      "spaceSavedPct": 84.51,
+      "structure": "P6-4_Raw_Archive/<arm>/{config.json,meta.json,trials.jsonl} + SHA256SUMS.txt + P6-4_Raw_Archive_Manifest.json",
+      "generatedOn": "2026-11-29",
+      "sourceGitSha": "7655fd70a40e89b8713d4d8b00273855810f7829",
+      "node": "v24.21.0",
+      "tar": "GNU tar 1.35",
+      "gzip": "1.15",
+      "localCopyOnHost": "repo root: P6-4_Raw_Archive_20261129.tar.gz (Disk #0; convenience copy)",
+      "embeddedManifestNote": "The archive embeds a snapshot of this manifest as of P6-4-H (per-arm integrity records unchanged). The disasterRecovery/archive block here is maintained outside the archive."
+    },
+    "backupLocations": [
+      {
+        "type": "external-removable-usb",
+        "path": "E:\\P6-4_Raw_Backup\\P6-4_Raw_Archive_20261129.tar.gz",
+        "driveLetter": "E:",
+        "fileBytes": 6722858,
+        "fileSha256": "2fedafb6e0927560c802215a28a699a78c7cddda55e25370e85a69a392bc9bad",
+        "verifiedByReadingFromDevice": true
+      }
+    ],
+    "backupIndependence": {
+      "status": "INDEPENDENT",
+      "differentPhysicalDisk": true,
+      "rawDataDisk": "Disk #0 — WDC PC SN730 SDBPNTY-512G, internal NVMe (C:, D:)",
+      "backupDisk": "Disk #1 — USB SanDisk 3.2Gen1, Removable Media, serial 03022226092125183256, 123,041,963,520 bytes, FAT32",
+      "mappingEvidence": "Win32_LogicalDiskToPartition: 'Disk #1, Partition #0 -> E:' vs 'Disk #0, Partition #1/2 -> C:/D:'",
+      "detail": "E: is a USB removable disk (Disk #1), physically distinct from the raw data's internal NVMe (Disk #0). The external copy is not a folder on the original disk."
+    },
+    "backupVerificationDate": "2026-11-29",
+    "backupCreatedBy": "P6-4-I verification: copied the local archive to the user-provided external device E:; SHA-256 was then read back directly from E: and matched the frozen value.",
+    "restoreTest": {
+      "performedAt": "2026-11-29",
+      "restoredFrom": "EXTERNAL DEVICE E:\\P6-4_Raw_Backup\\P6-4_Raw_Archive_20261129.tar.gz extracted into a fresh temp dir on the host",
+      "externalDevice": true,
+      "independentCopy": true,
+      "armsTested": 16,
+      "armsOk": 16,
+      "hashesOk": 48,
+      "trialsVerified": 16100,
+      "archiveShaMatch": true,
+      "spotCheckArm": "S11 (500 trials, index continuity OK, R/B match)",
+      "checks": [
+        "archive SHA-256 read from E: == frozen value",
+        "per-file SHA-256 vs embedded SHA256SUMS.txt (48/48)",
+        "config.json and meta.json JSON parse",
+        "trials.jsonl per-line JSON parse (0 errors)",
+        "trialIndex contiguous 0..R-1, no duplicates",
+        "trial count == scenario R",
+        "trial.scenarioId and trial.arm == arm",
+        "trial.seeds.data/boot/opt numeric",
+        "meta.R/B == scenario.R/B",
+        "config.masterSeed == 20261129",
+        "meta.gitSha == engineGitSha"
+      ],
+      "result": "PASS",
+      "caveat": "None — full 16-arm restore verified from the external device.",
+      "logFile": "P6-4_Raw_Archive_Restore_Log.json"
+    },
+    "evidence": {
+      "scope": "Whole repo excluding node_modules/ and .git/",
+      "trialsJsonlLocations": "All 16 complete arms exist only at artifacts/p6-4/raw/<arm>/trials.jsonl",
+      "nonCanonicalFragments": "artifacts/p6-4/raw/_bench/{S1,S4,S6,S8}/trials.jsonl are 2-line bench fragments; _scratch/* contains only S0 fragments (200/200/5 lines). Neither is a complete arm, and both are same-host/same-source, so neither is an independent copy.",
+      "archivesInRepo": "Only P5-2_visual_acceptance/P5-2.zip (unrelated to P6-4 raw); no tar/tgz/zip/7z archive of the P6-4 raw data exists.",
+      "distributedInGit": false,
+      "note": "Raw is .gitignore-excluded and untracked, so it is not preserved in Git history or any remote."
+    },
+    "sameSourceIntegrityCheckOnly": {
+      "arm": "S11",
+      "method": "Copied the 3 files to a temp dir and ran sha256sum -c against the SHA256SUMS.txt entries for that arm.",
+      "result": "3/3 OK (config.json, meta.json, trials.jsonl)",
+      "caveat": "This is a same-source copy verification, NOT a restore from an independent backup; it only proves the checksum record is valid."
+    },
+    "verdict": "Disaster recovery SATISFIED: an independent external copy exists on a different physical disk (USB E:), its SHA-256 matches the frozen value, and a full 16-arm restore from that external device passes. Status = VERIFIED.",
+    "humanActionRequired": {
+      "required": false,
+      "note": "External backup verified; no further action required for disaster-recovery status."
+    },
+    "recommendation": "Keep the E: external copy cold and off-host; periodically re-verify its SHA-256 against the frozen value in this manifest."
+  }
+}

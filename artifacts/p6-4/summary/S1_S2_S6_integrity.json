@@ -1,0 +1,108 @@
+{
+  "generatedAt": "2026-11-29T09:50:49.153Z",
+  "arms": {
+    "S1": {
+      "ok": true,
+      "R": 2000,
+      "B": 1000,
+      "parsed": 2000,
+      "fileBytes": 5544750,
+      "configHash": "6c80bab461527633281406ae8dff9a20d5e27ab9846f8dd3687a62ff835946bb",
+      "configHashMatchesCanonical": true,
+      "gitSha": "b77b4b7511412c143a1f90df89d68d175640e81b",
+      "node": "v24.21.0",
+      "platform": "win32-x64",
+      "uniqueTrialIds": 2000,
+      "contiguous0ToR1": true,
+      "duplicateIds": 0,
+      "corruptLines": 0,
+      "incompleteTrials": 0,
+      "nonOkFit": 6,
+      "statuses": {
+        "fit": {
+          "ok": 1994,
+          "not-converged": 6
+        },
+        "bca": {
+          "ok": 1194,
+          "rejected": 800,
+          "not-attempted": 6
+        },
+        "profile": {
+          "run": 1994,
+          "error": 6
+        }
+      },
+      "errors": [],
+      "warnings": []
+    },
+    "S2": {
+      "ok": true,
+      "R": 2000,
+      "B": 1000,
+      "parsed": 2000,
+      "fileBytes": 5551551,
+      "configHash": "b0cefe7e874eef53ed00eb9316518692caffa0ebddef08537238d708af015725",
+      "configHashMatchesCanonical": true,
+      "gitSha": "b77b4b7511412c143a1f90df89d68d175640e81b",
+      "node": "v24.21.0",
+      "platform": "win32-x64",
+      "uniqueTrialIds": 2000,
+      "contiguous0ToR1": true,
+      "duplicateIds": 0,
+      "corruptLines": 0,
+      "incompleteTrials": 0,
+      "nonOkFit": 6,
+      "statuses": {
+        "fit": {
+          "ok": 1994,
+          "not-converged": 6
+        },
+        "bca": {
+          "ok": 1679,
+          "rejected": 315,
+          "not-attempted": 6
+        },
+        "profile": {
+          "run": 1994,
+          "error": 6
+        }
+      },
+      "errors": [],
+      "warnings": []
+    },
+    "S6": {
+      "ok": true,
+      "R": 2000,
+      "B": 1000,
+      "parsed": 2000,
+      "fileBytes": 5551819,
+      "configHash": "52969ae3f066bd35c3efa029b6561c61671334f290c9ed39eda730ce6fb2ce98",
+      "configHashMatchesCanonical": true,
+      "gitSha": "b77b4b7511412c143a1f90df89d68d175640e81b",
+      "node": "v24.21.0",
+      "platform": "win32-x64",
+      "uniqueTrialIds": 2000,
+      "contiguous0ToR1": true,
+      "duplicateIds": 0,
+      "corruptLines": 0,
+      "incompleteTrials": 0,
+      "nonOkFit": 0,
+      "statuses": {
+        "fit": {
+          "ok": 2000
+        },
+        "bca": {
+          "ok": 1212,
+          "rejected": 788
+        },
+        "profile": {
+          "run": 2000
+        }
+      },
+      "errors": [],
+      "warnings": []
+    }
+  },
+  "allOk": true
+}

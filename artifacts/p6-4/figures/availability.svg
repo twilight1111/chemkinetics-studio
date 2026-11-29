@@ -1,0 +1,196 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2476" height="560" viewBox="0 0 2476 560">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="78" y="26" font-size="16" font-family="Consolas,Menlo,monospace" fill="#111827">P6-4 availability: method availability per scenario (denominator = all R datasets)</text>
+<text x="78" y="46" font-size="11" font-family="Consolas,Menlo,monospace" fill="#4b5563">BCa accepted = unconditional BCa availability. Rejections are counted, never dropped or re-weighted.</text>
+<rect x="90" y="57" width="12" height="12" fill="#374151"/>
+<text x="107" y="67" font-size="11" font-family="Consolas,Menlo,monospace" fill="#111827">Fit valid</text>
+<rect x="177" y="57" width="12" height="12" fill="#1f77b4"/>
+<text x="194" y="67" font-size="11" font-family="Consolas,Menlo,monospace" fill="#111827">Bootstrap executed</text>
+<rect x="327" y="57" width="12" height="12" fill="#d62728"/>
+<text x="344" y="67" font-size="11" font-family="Consolas,Menlo,monospace" fill="#111827">BCa accepted</text>
+<rect x="435" y="57" width="12" height="12" fill="#9467bd"/>
+<text x="452" y="67" font-size="11" font-family="Consolas,Menlo,monospace" fill="#111827">Profile closed</text>
+<line x1="78" y1="464" x2="2452" y2="464" stroke="#e5e7eb" stroke-width="1"/>
+<text x="68" y="468" text-anchor="end" font-size="11" font-family="Consolas,Menlo,monospace" fill="#374151">0.00</text>
+<line x1="78" y1="426" x2="2452" y2="426" stroke="#e5e7eb" stroke-width="1"/>
+<text x="68" y="430" text-anchor="end" font-size="11" font-family="Consolas,Menlo,monospace" fill="#374151">0.10</text>
+<line x1="78" y1="388" x2="2452" y2="388" stroke="#e5e7eb" stroke-width="1"/>
+<text x="68" y="392" text-anchor="end" font-size="11" font-family="Consolas,Menlo,monospace" fill="#374151">0.20</text>
+<line x1="78" y1="350" x2="2452" y2="350" stroke="#e5e7eb" stroke-width="1"/>
+<text x="68" y="354" text-anchor="end" font-size="11" font-family="Consolas,Menlo,monospace" fill="#374151">0.30</text>
+<line x1="78" y1="312" x2="2452" y2="312" stroke="#e5e7eb" stroke-width="1"/>
+<text x="68" y="316" text-anchor="end" font-size="11" font-family="Consolas,Menlo,monospace" fill="#374151">0.40</text>
+<line x1="78" y1="274" x2="2452" y2="274" stroke="#e5e7eb" stroke-width="1"/>
+<text x="68" y="278" text-anchor="end" font-size="11" font-family="Consolas,Menlo,monospace" fill="#374151">0.50</text>
+<line x1="78" y1="236" x2="2452" y2="236" stroke="#e5e7eb" stroke-width="1"/>
+<text x="68" y="240" text-anchor="end" font-size="11" font-family="Consolas,Menlo,monospace" fill="#374151">0.60</text>
+<line x1="78" y1="198" x2="2452" y2="198" stroke="#e5e7eb" stroke-width="1"/>
+<text x="68" y="202" text-anchor="end" font-size="11" font-family="Consolas,Menlo,monospace" fill="#374151">0.70</text>
+<line x1="78" y1="160" x2="2452" y2="160" stroke="#e5e7eb" stroke-width="1"/>
+<text x="68" y="164" text-anchor="end" font-size="11" font-family="Consolas,Menlo,monospace" fill="#374151">0.80</text>
+<line x1="78" y1="122" x2="2452" y2="122" stroke="#e5e7eb" stroke-width="1"/>
+<text x="68" y="126" text-anchor="end" font-size="11" font-family="Consolas,Menlo,monospace" fill="#374151">0.90</text>
+<line x1="78" y1="84" x2="2452" y2="84" stroke="#e5e7eb" stroke-width="1"/>
+<text x="68" y="88" text-anchor="end" font-size="11" font-family="Consolas,Menlo,monospace" fill="#374151">1.00</text>
+<text x="20" y="274" transform="rotate(-90 20 274)" text-anchor="middle" font-size="12" font-family="Consolas,Menlo,monospace" fill="#111827">rate</text>
+<rect x="86.5" y="84" width="30.59375" height="380" fill="#374151" opacity="0.9"/>
+<title>S0 Fit valid: 1.0000</title>
+<text x="101.796875" y="480" text-anchor="middle" font-size="11" font-family="Consolas,Menlo,monospace" fill="#111827">S0 (R=200)</text>
+<rect x="120.09375" y="84" width="30.59375" height="380" fill="#1f77b4" opacity="0.9"/>
+<title>S0 Bootstrap executed: 1.0000</title>
+<rect x="153.6875" y="165.7" width="30.59375" height="298.3" fill="#d62728" opacity="0.9"/>
+<title>S0 BCa accepted: 0.7850</title>
+<rect x="187.28125" y="84" width="30.59375" height="380" fill="#9467bd" opacity="0.9"/>
+<title>S0 Profile closed: 1.0000</title>
+<text x="91.796875" y="508" font-size="9" font-family="Consolas,Menlo,monospace" fill="#6b7280">fit 0 | bca rej 43 | prof bound 0</text>
+<rect x="234.875" y="85.14" width="30.59375" height="378.86" fill="#374151" opacity="0.9"/>
+<title>S1 Fit valid: 0.9970</title>
+<text x="250.171875" y="480" text-anchor="middle" font-size="11" font-family="Consolas,Menlo,monospace" fill="#111827">S1 (R=2000)</text>
+<rect x="268.46875" y="85.14" width="30.59375" height="378.86" fill="#1f77b4" opacity="0.9"/>
+<title>S1 Bootstrap executed: 0.9970</title>
+<rect x="302.0625" y="84" width="30.59375" height="380" fill="#d62728" opacity="0.9"/>
+<title>S1 BCa accepted: 1.0000</title>
+<rect x="335.65625" y="84" width="30.59375" height="380" fill="#9467bd" opacity="0.9"/>
+<title>S1 Profile closed: 1.0000</title>
+<text x="240.171875" y="508" font-size="9" font-family="Consolas,Menlo,monospace" fill="#6b7280">fit 6 | bca rej 1600 | prof bound 0</text>
+<rect x="383.25" y="85.14" width="30.59375" height="378.86" fill="#374151" opacity="0.9"/>
+<title>S2 Fit valid: 0.9970</title>
+<text x="398.546875" y="480" text-anchor="middle" font-size="11" font-family="Consolas,Menlo,monospace" fill="#111827">S2 (R=2000)</text>
+<rect x="416.84375" y="85.14" width="30.59375" height="378.86" fill="#1f77b4" opacity="0.9"/>
+<title>S2 Bootstrap executed: 0.9970</title>
+<rect x="450.4375" y="84" width="30.59375" height="380" fill="#d62728" opacity="0.9"/>
+<title>S2 BCa accepted: 1.0000</title>
+<rect x="484.03125" y="84" width="30.59375" height="380" fill="#9467bd" opacity="0.9"/>
+<title>S2 Profile closed: 1.0000</title>
+<text x="388.546875" y="508" font-size="9" font-family="Consolas,Menlo,monospace" fill="#6b7280">fit 6 | bca rej 630 | prof bound 0</text>
+<rect x="531.625" y="88.36999999999998" width="30.59375" height="375.63" fill="#374151" opacity="0.9"/>
+<title>S3 Fit valid: 0.9885</title>
+<text x="546.921875" y="480" text-anchor="middle" font-size="11" font-family="Consolas,Menlo,monospace" fill="#111827">S3 (R=2000)</text>
+<rect x="565.21875" y="88.36999999999998" width="30.59375" height="375.63" fill="#1f77b4" opacity="0.9"/>
+<title>S3 Bootstrap executed: 0.9885</title>
+<rect x="598.8125" y="84" width="30.59375" height="380" fill="#d62728" opacity="0.9"/>
+<title>S3 BCa accepted: 1.0000</title>
+<rect x="632.40625" y="84" width="30.59375" height="380" fill="#9467bd" opacity="0.9"/>
+<title>S3 Profile closed: 1.0000</title>
+<text x="536.921875" y="508" font-size="9" font-family="Consolas,Menlo,monospace" fill="#6b7280">fit 23 | bca rej 646 | prof bound 0</text>
+<rect x="680" y="84" width="30.59375" height="380" fill="#374151" opacity="0.9"/>
+<title>S4 Fit valid: 1.0000</title>
+<text x="695.296875" y="480" text-anchor="middle" font-size="11" font-family="Consolas,Menlo,monospace" fill="#111827">S4 (R=2000)</text>
+<rect x="713.59375" y="84" width="30.59375" height="380" fill="#1f77b4" opacity="0.9"/>
+<title>S4 Bootstrap executed: 1.0000</title>
+<rect x="747.1875" y="84" width="30.59375" height="380" fill="#d62728" opacity="0.9"/>
+<title>S4 BCa accepted: 1.0000</title>
+<rect x="780.78125" y="84" width="30.59375" height="380" fill="#9467bd" opacity="0.9"/>
+<title>S4 Profile closed: 1.0000</title>
+<text x="685.296875" y="508" font-size="9" font-family="Consolas,Menlo,monospace" fill="#6b7280">fit 0 | bca rej 418 | prof bound 0</text>
+<rect x="828.375" y="91.60000000000001" width="30.59375" height="372.4" fill="#374151" opacity="0.9"/>
+<title>S5 Fit valid: 0.9800</title>
+<text x="843.671875" y="480" text-anchor="middle" font-size="11" font-family="Consolas,Menlo,monospace" fill="#111827">S5 (R=2000)</text>
+<rect x="861.96875" y="91.60000000000001" width="30.59375" height="372.4" fill="#1f77b4" opacity="0.9"/>
+<title>S5 Bootstrap executed: 0.9800</title>
+<rect x="895.5625" y="84" width="30.59375" height="380" fill="#d62728" opacity="0.9"/>
+<title>S5 BCa accepted: 1.0000</title>
+<rect x="929.15625" y="325.49" width="30.59375" height="138.51" fill="#9467bd" opacity="0.9"/>
+<title>S5 Profile closed: 0.3645</title>
+<text x="833.671875" y="508" font-size="9" font-family="Consolas,Menlo,monospace" fill="#6b7280">fit 40 | bca rej 380 | prof bound 0</text>
+<rect x="976.75" y="84" width="30.59375" height="380" fill="#374151" opacity="0.9"/>
+<title>S6 Fit valid: 1.0000</title>
+<text x="992.046875" y="480" text-anchor="middle" font-size="11" font-family="Consolas,Menlo,monospace" fill="#111827">S6 (R=2000)</text>
+<rect x="1010.34375" y="84" width="30.59375" height="380" fill="#1f77b4" opacity="0.9"/>
+<title>S6 Bootstrap executed: 1.0000</title>
+<rect x="1043.9375" y="84" width="30.59375" height="380" fill="#d62728" opacity="0.9"/>
+<title>S6 BCa accepted: 1.0000</title>
+<rect x="1077.53125" y="84" width="30.59375" height="380" fill="#9467bd" opacity="0.9"/>
+<title>S6 Profile closed: 1.0000</title>
+<text x="982.046875" y="508" font-size="9" font-family="Consolas,Menlo,monospace" fill="#6b7280">fit 0 | bca rej 1576 | prof bound 0</text>
+<rect x="1125.125" y="86.28" width="30.59375" height="377.72" fill="#374151" opacity="0.9"/>
+<title>S7 Fit valid: 0.9940</title>
+<text x="1140.421875" y="480" text-anchor="middle" font-size="11" font-family="Consolas,Menlo,monospace" fill="#111827">S7 (R=1000)</text>
+<rect x="1158.71875" y="86.28" width="30.59375" height="377.72" fill="#1f77b4" opacity="0.9"/>
+<title>S7 Bootstrap executed: 0.9940</title>
+<rect x="1192.3125" y="84" width="30.59375" height="380" fill="#d62728" opacity="0.9"/>
+<title>S7 BCa accepted: 1.0000</title>
+<rect x="1225.90625" y="84" width="30.59375" height="380" fill="#9467bd" opacity="0.9"/>
+<title>S7 Profile closed: 1.0000</title>
+<text x="1130.421875" y="508" font-size="9" font-family="Consolas,Menlo,monospace" fill="#6b7280">fit 6 | bca rej 458 | prof bound 0</text>
+<rect x="1273.5" y="85.9" width="30.59375" height="378.1" fill="#374151" opacity="0.9"/>
+<title>S8 Fit valid: 0.9950</title>
+<text x="1288.796875" y="480" text-anchor="middle" font-size="11" font-family="Consolas,Menlo,monospace" fill="#111827">S8 (R=1000)</text>
+<rect x="1307.09375" y="85.9" width="30.59375" height="378.1" fill="#1f77b4" opacity="0.9"/>
+<title>S8 Bootstrap executed: 0.9950</title>
+<rect x="1340.6875" y="464" width="30.59375" height="0" fill="#d62728" opacity="0.9"/>
+<title>S8 BCa accepted: 0.0000</title>
+<rect x="1374.28125" y="104.90000000000002" width="30.59375" height="359.09999999999997" fill="#9467bd" opacity="0.9"/>
+<title>S8 Profile closed: 0.9450</title>
+<text x="1278.796875" y="508" font-size="9" font-family="Consolas,Menlo,monospace" fill="#6b7280">fit 5 | bca rej 995 | prof bound 0</text>
+<rect x="1421.875" y="86.53333333333335" width="30.59375" height="377.46666666666664" fill="#374151" opacity="0.9"/>
+<title>S9-A Fit valid: 0.9933</title>
+<text x="1437.171875" y="480" text-anchor="middle" font-size="11" font-family="Consolas,Menlo,monospace" fill="#111827">S9-A (R=300)</text>
+<rect x="1455.46875" y="86.53333333333335" width="30.59375" height="377.46666666666664" fill="#1f77b4" opacity="0.9"/>
+<title>S9-A Bootstrap executed: 0.9933</title>
+<rect x="1489.0625" y="84" width="30.59375" height="380" fill="#d62728" opacity="0.9"/>
+<title>S9-A BCa accepted: 1.0000</title>
+<rect x="1522.65625" y="84" width="30.59375" height="380" fill="#9467bd" opacity="0.9"/>
+<title>S9-A Profile closed: 1.0000</title>
+<text x="1427.171875" y="508" font-size="9" font-family="Consolas,Menlo,monospace" fill="#6b7280">fit 2 | bca rej 212 | prof bound 0</text>
+<rect x="1570.25" y="86.53333333333335" width="30.59375" height="377.46666666666664" fill="#374151" opacity="0.9"/>
+<title>S9-B Fit valid: 0.9933</title>
+<text x="1585.546875" y="480" text-anchor="middle" font-size="11" font-family="Consolas,Menlo,monospace" fill="#111827">S9-B (R=300)</text>
+<rect x="1603.84375" y="86.53333333333335" width="30.59375" height="377.46666666666664" fill="#1f77b4" opacity="0.9"/>
+<title>S9-B Bootstrap executed: 0.9933</title>
+<rect x="1637.4375" y="84" width="30.59375" height="380" fill="#d62728" opacity="0.9"/>
+<title>S9-B BCa accepted: 1.0000</title>
+<rect x="1671.03125" y="84" width="30.59375" height="380" fill="#9467bd" opacity="0.9"/>
+<title>S9-B Profile closed: 1.0000</title>
+<text x="1575.546875" y="508" font-size="9" font-family="Consolas,Menlo,monospace" fill="#6b7280">fit 2 | bca rej 254 | prof bound 0</text>
+<rect x="1718.625" y="85.9" width="30.59375" height="378.1" fill="#374151" opacity="0.9"/>
+<title>S10-1000-a Fit valid: 0.9950</title>
+<text x="1733.921875" y="480" text-anchor="middle" font-size="11" font-family="Consolas,Menlo,monospace" fill="#111827">S10-1000-a (R=200)</text>
+<rect x="1752.21875" y="85.9" width="30.59375" height="378.1" fill="#1f77b4" opacity="0.9"/>
+<title>S10-1000-a Bootstrap executed: 0.9950</title>
+<rect x="1785.8125" y="464" width="30.59375" height="0" fill="#d62728" opacity="0.9"/>
+<title>S10-1000-a BCa accepted: 0.0000</title>
+<rect x="1819.40625" y="464" width="30.59375" height="0" fill="#9467bd" opacity="0.9"/>
+<title>S10-1000-a Profile closed: 0.0000</title>
+<text x="1723.921875" y="508" font-size="9" font-family="Consolas,Menlo,monospace" fill="#6b7280">fit 1 | bca rej 0 | prof bound 0</text>
+<rect x="1867" y="85.9" width="30.59375" height="378.1" fill="#374151" opacity="0.9"/>
+<title>S10-1000-b Fit valid: 0.9950</title>
+<text x="1882.296875" y="480" text-anchor="middle" font-size="11" font-family="Consolas,Menlo,monospace" fill="#111827">S10-1000-b (R=200)</text>
+<rect x="1900.59375" y="85.9" width="30.59375" height="378.1" fill="#1f77b4" opacity="0.9"/>
+<title>S10-1000-b Bootstrap executed: 0.9950</title>
+<rect x="1934.1875" y="464" width="30.59375" height="0" fill="#d62728" opacity="0.9"/>
+<title>S10-1000-b BCa accepted: 0.0000</title>
+<rect x="1967.78125" y="464" width="30.59375" height="0" fill="#9467bd" opacity="0.9"/>
+<title>S10-1000-b Profile closed: 0.0000</title>
+<text x="1872.296875" y="508" font-size="9" font-family="Consolas,Menlo,monospace" fill="#6b7280">fit 1 | bca rej 0 | prof bound 0</text>
+<rect x="2015.375" y="85.9" width="30.59375" height="378.1" fill="#374151" opacity="0.9"/>
+<title>S10-2000-a Fit valid: 0.9950</title>
+<text x="2030.671875" y="480" text-anchor="middle" font-size="11" font-family="Consolas,Menlo,monospace" fill="#111827">S10-2000-a (R=200)</text>
+<rect x="2048.96875" y="85.9" width="30.59375" height="378.1" fill="#1f77b4" opacity="0.9"/>
+<title>S10-2000-a Bootstrap executed: 0.9950</title>
+<rect x="2082.5625" y="464" width="30.59375" height="0" fill="#d62728" opacity="0.9"/>
+<title>S10-2000-a BCa accepted: 0.0000</title>
+<rect x="2116.15625" y="464" width="30.59375" height="0" fill="#9467bd" opacity="0.9"/>
+<title>S10-2000-a Profile closed: 0.0000</title>
+<text x="2020.671875" y="508" font-size="9" font-family="Consolas,Menlo,monospace" fill="#6b7280">fit 1 | bca rej 0 | prof bound 0</text>
+<rect x="2163.75" y="85.9" width="30.59375" height="378.1" fill="#374151" opacity="0.9"/>
+<title>S10-2000-b Fit valid: 0.9950</title>
+<text x="2179.046875" y="480" text-anchor="middle" font-size="11" font-family="Consolas,Menlo,monospace" fill="#111827">S10-2000-b (R=200)</text>
+<rect x="2197.34375" y="85.9" width="30.59375" height="378.1" fill="#1f77b4" opacity="0.9"/>
+<title>S10-2000-b Bootstrap executed: 0.9950</title>
+<rect x="2230.9375" y="464" width="30.59375" height="0" fill="#d62728" opacity="0.9"/>
+<title>S10-2000-b BCa accepted: 0.0000</title>
+<rect x="2264.53125" y="464" width="30.59375" height="0" fill="#9467bd" opacity="0.9"/>
+<title>S10-2000-b Profile closed: 0.0000</title>
+<text x="2169.046875" y="508" font-size="9" font-family="Consolas,Menlo,monospace" fill="#6b7280">fit 1 | bca rej 0 | prof bound 0</text>
+<rect x="2312.125" y="84.76" width="30.59375" height="379.24" fill="#374151" opacity="0.9"/>
+<title>S11 Fit valid: 0.9980</title>
+<text x="2327.421875" y="480" text-anchor="middle" font-size="11" font-family="Consolas,Menlo,monospace" fill="#111827">S11 (R=500)</text>
+<rect x="2345.71875" y="84.76" width="30.59375" height="379.24" fill="#1f77b4" opacity="0.9"/>
+<title>S11 Bootstrap executed: 0.9980</title>
+<rect x="2379.3125" y="84" width="30.59375" height="380" fill="#d62728" opacity="0.9"/>
+<title>S11 BCa accepted: 1.0000</title>
+<rect x="2412.90625" y="84" width="30.59375" height="380" fill="#9467bd" opacity="0.9"/>
+<title>S11 Profile closed: 1.0000</title>
+<text x="2317.421875" y="508" font-size="9" font-family="Consolas,Menlo,monospace" fill="#6b7280">fit 1 | bca rej 394 | prof bound 0</text>
+</svg>

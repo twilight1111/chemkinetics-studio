@@ -1,0 +1,398 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="620" viewBox="0 0 980 620">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="84" y="28" font-size="17" font-family="'Times New Roman', Times, serif" fill="#111827">P6-4-F: joint availability and conditional coverage by method</text>
+<text x="84" y="48" font-size="11" font-family="'Microsoft YaHei','SimSun','Noto Sans CJK SC',sans-serif" fill="#4b5563">横轴：可用率（可用区间 / 全部 R）；纵轴：条件覆盖率（仅可用区间，n/a 不计入纵轴）。</text>
+<text x="84" y="64" font-size="11" font-family="'Microsoft YaHei','SimSun','Noto Sans CJK SC',sans-serif" fill="#4b5563">每个点为一个 (场景, 参数, 方法) 单元；n/a 单元在底部以灰色叉号标出并计数。</text>
+<rect x="90" y="83" width="12" height="12" fill="#1f77b4"/>
+<text x="107" y="93" font-size="11" font-family="'Times New Roman', Times, serif" fill="#111827">Wald</text>
+<rect x="144" y="83" width="12" height="12" fill="#2ca02c"/>
+<text x="161" y="93" font-size="11" font-family="'Times New Roman', Times, serif" fill="#111827">Percentile</text>
+<rect x="240" y="83" width="12" height="12" fill="#d62728"/>
+<text x="257" y="93" font-size="11" font-family="'Times New Roman', Times, serif" fill="#111827">BCa</text>
+<rect x="287" y="83" width="12" height="12" fill="#9467bd"/>
+<text x="304" y="93" font-size="11" font-family="'Times New Roman', Times, serif" fill="#111827">Profile (closed)</text>
+<rect x="425" y="83" width="12" height="12" fill="#8c564b"/>
+<text x="442" y="93" font-size="11" font-family="'Times New Roman', Times, serif" fill="#111827">Profile (bound-limited)</text>
+<line x1="84" y1="112" x2="84" y2="530" stroke="#f3f4f6" stroke-width="1"/>
+<text x="84" y="548" text-anchor="middle" font-size="11" font-family="'Times New Roman', Times, serif" fill="#374151">0.0</text>
+<line x1="170.60000000000002" y1="112" x2="170.60000000000002" y2="530" stroke="#f3f4f6" stroke-width="1"/>
+<text x="170.60000000000002" y="548" text-anchor="middle" font-size="11" font-family="'Times New Roman', Times, serif" fill="#374151">0.1</text>
+<line x1="257.20000000000005" y1="112" x2="257.20000000000005" y2="530" stroke="#f3f4f6" stroke-width="1"/>
+<text x="257.20000000000005" y="548" text-anchor="middle" font-size="11" font-family="'Times New Roman', Times, serif" fill="#374151">0.2</text>
+<line x1="343.8" y1="112" x2="343.8" y2="530" stroke="#f3f4f6" stroke-width="1"/>
+<text x="343.8" y="548" text-anchor="middle" font-size="11" font-family="'Times New Roman', Times, serif" fill="#374151">0.3</text>
+<line x1="430.40000000000003" y1="112" x2="430.40000000000003" y2="530" stroke="#f3f4f6" stroke-width="1"/>
+<text x="430.40000000000003" y="548" text-anchor="middle" font-size="11" font-family="'Times New Roman', Times, serif" fill="#374151">0.4</text>
+<line x1="517" y1="112" x2="517" y2="530" stroke="#f3f4f6" stroke-width="1"/>
+<text x="517" y="548" text-anchor="middle" font-size="11" font-family="'Times New Roman', Times, serif" fill="#374151">0.5</text>
+<line x1="603.6" y1="112" x2="603.6" y2="530" stroke="#f3f4f6" stroke-width="1"/>
+<text x="603.6" y="548" text-anchor="middle" font-size="11" font-family="'Times New Roman', Times, serif" fill="#374151">0.6</text>
+<line x1="690.1999999999999" y1="112" x2="690.1999999999999" y2="530" stroke="#f3f4f6" stroke-width="1"/>
+<text x="690.1999999999999" y="548" text-anchor="middle" font-size="11" font-family="'Times New Roman', Times, serif" fill="#374151">0.7</text>
+<line x1="776.8000000000001" y1="112" x2="776.8000000000001" y2="530" stroke="#f3f4f6" stroke-width="1"/>
+<text x="776.8000000000001" y="548" text-anchor="middle" font-size="11" font-family="'Times New Roman', Times, serif" fill="#374151">0.8</text>
+<line x1="863.4" y1="112" x2="863.4" y2="530" stroke="#f3f4f6" stroke-width="1"/>
+<text x="863.4" y="548" text-anchor="middle" font-size="11" font-family="'Times New Roman', Times, serif" fill="#374151">0.9</text>
+<line x1="950" y1="112" x2="950" y2="530" stroke="#f3f4f6" stroke-width="1"/>
+<text x="950" y="548" text-anchor="middle" font-size="11" font-family="'Times New Roman', Times, serif" fill="#374151">1.0</text>
+<line x1="84" y1="174.70000000000002" x2="950" y2="174.70000000000002" stroke="#e5e7eb" stroke-width="1"/>
+<text x="75" y="178.70000000000002" text-anchor="end" font-size="11" font-family="'Times New Roman', Times, serif" fill="#374151">0.85</text>
+<line x1="84" y1="153.79999999999998" x2="950" y2="153.79999999999998" stroke="#e5e7eb" stroke-width="1"/>
+<text x="75" y="157.79999999999998" text-anchor="end" font-size="11" font-family="'Times New Roman', Times, serif" fill="#374151">0.90</text>
+<line x1="84" y1="132.89999999999998" x2="950" y2="132.89999999999998" stroke="#e5e7eb" stroke-width="1"/>
+<text x="75" y="136.89999999999998" text-anchor="end" font-size="11" font-family="'Times New Roman', Times, serif" fill="#374151">0.95</text>
+<line x1="84" y1="112" x2="950" y2="112" stroke="#e5e7eb" stroke-width="1"/>
+<text x="75" y="116" text-anchor="end" font-size="11" font-family="'Times New Roman', Times, serif" fill="#374151">1</text>
+<text x="20" y="321" transform="rotate(-90 20 321)" text-anchor="middle" font-size="12" font-family="'Times New Roman', Times, serif" fill="#111827">conditional coverage</text>
+<line x1="84" y1="132.90000000000003" x2="950" y2="132.90000000000003" stroke="#111827" stroke-width="1.2" stroke-dasharray="6 4"/>
+<text x="946" y="126.90000000000003" text-anchor="end" font-size="11" font-family="'Times New Roman', Times, serif" fill="#111827">nominal 0.95</text>
+<text x="517" y="594" text-anchor="middle" font-size="12" font-family="'Times New Roman', Times, serif" fill="#111827">availability = available / R</text>
+<circle cx="950" cy="124.54" r="3.2" fill="#1f77b4" opacity="0.85"/>
+<title>S0 k Wald: availability 1.0000, conditional 0.9700 (194/200)</title>
+<circle cx="950" cy="128.72000000000003" r="3.2" fill="#2ca02c" opacity="0.85"/>
+<title>S0 k Percentile: availability 1.0000, conditional 0.9600 (192/200)</title>
+<circle cx="763.8100000000001" cy="130.63694267515922" r="3.2" fill="#d62728" opacity="0.85"/>
+<title>S0 k BCa: availability 0.7850, conditional 0.9554 (150/157)</title>
+<circle cx="950" cy="130.81" r="3.2" fill="#9467bd" opacity="0.85"/>
+<title>S0 k Profile (closed): availability 1.0000, conditional 0.9550 (191/200)</title>
+<line x1="80" y1="522" x2="88" y2="530" stroke="#9ca3af" stroke-width="1.4"/>
+<line x1="80" y1="530" x2="88" y2="522" stroke="#9ca3af" stroke-width="1.4"/>
+<title>S0 k Profile (bound-limited): availability 0.0000, conditional n/a (0/0)</title>
+<circle cx="947.402" cy="130.8665997993982" r="3.2" fill="#1f77b4" opacity="0.85"/>
+<title>S1 k1 Wald: availability 0.9970, conditional 0.9549 (1904/1994)</title>
+<circle cx="947.402" cy="131.28585757271816" r="3.2" fill="#1f77b4" opacity="0.85"/>
+<title>S1 k2 Wald: availability 0.9970, conditional 0.9539 (1902/1994)</title>
+<circle cx="947.402" cy="134.0110330992979" r="3.2" fill="#2ca02c" opacity="0.85"/>
+<title>S1 k1 Percentile: availability 0.9970, conditional 0.9473 (1889/1994)</title>
+<circle cx="947.402" cy="132.753259779338" r="3.2" fill="#2ca02c" opacity="0.85"/>
+<title>S1 k2 Percentile: availability 0.9970, conditional 0.9504 (1895/1994)</title>
+<circle cx="601.002" cy="132.3048576214405" r="3.2" fill="#d62728" opacity="0.85"/>
+<title>S1 k1 BCa: availability 0.5970, conditional 0.9514 (1136/1194)</title>
+<circle cx="601.002" cy="134.40536013400333" r="3.2" fill="#d62728" opacity="0.85"/>
+<title>S1 k2 BCa: availability 0.5970, conditional 0.9464 (1130/1194)</title>
+<circle cx="947.402" cy="132.33400200601804" r="3.2" fill="#9467bd" opacity="0.85"/>
+<title>S1 k1 Profile (closed): availability 0.9970, conditional 0.9514 (1897/1994)</title>
+<circle cx="946.969" cy="133.3928750627195" r="3.2" fill="#9467bd" opacity="0.85"/>
+<title>S1 k2 Profile (closed): availability 0.9965, conditional 0.9488 (1891/1993)</title>
+<line x1="80" y1="522" x2="88" y2="530" stroke="#9ca3af" stroke-width="1.4"/>
+<line x1="80" y1="530" x2="88" y2="522" stroke="#9ca3af" stroke-width="1.4"/>
+<title>S1 k1 Profile (bound-limited): availability 0.0000, conditional n/a (0/0)</title>
+<line x1="80" y1="522" x2="88" y2="530" stroke="#9ca3af" stroke-width="1.4"/>
+<line x1="80" y1="530" x2="88" y2="522" stroke="#9ca3af" stroke-width="1.4"/>
+<title>S1 k2 Profile (bound-limited): availability 0.0000, conditional n/a (0/0)</title>
+<circle cx="947.402" cy="132.33400200601804" r="3.2" fill="#1f77b4" opacity="0.85"/>
+<title>S2 k1 Wald: availability 0.9970, conditional 0.9514 (1897/1994)</title>
+<circle cx="947.402" cy="132.54363089267804" r="3.2" fill="#1f77b4" opacity="0.85"/>
+<title>S2 k2 Wald: availability 0.9970, conditional 0.9509 (1896/1994)</title>
+<circle cx="947.402" cy="135.8976930792377" r="3.2" fill="#2ca02c" opacity="0.85"/>
+<title>S2 k1 Percentile: availability 0.9970, conditional 0.9428 (1880/1994)</title>
+<circle cx="947.402" cy="138.2036108324975" r="3.2" fill="#2ca02c" opacity="0.85"/>
+<title>S2 k2 Percentile: availability 0.9970, conditional 0.9373 (1869/1994)</title>
+<circle cx="811.0070000000001" cy="134.40619416319237" r="3.2" fill="#d62728" opacity="0.85"/>
+<title>S2 k1 BCa: availability 0.8395, conditional 0.9464 (1589/1679)</title>
+<circle cx="811.0070000000001" cy="137.8916021441334" r="3.2" fill="#d62728" opacity="0.85"/>
+<title>S2 k2 BCa: availability 0.8395, conditional 0.9381 (1575/1679)</title>
+<circle cx="941.773" cy="134.15547703180215" r="3.2" fill="#9467bd" opacity="0.85"/>
+<title>S2 k1 Profile (closed): availability 0.9905, conditional 0.9470 (1876/1981)</title>
+<circle cx="944.804" cy="134.4979879275654" r="3.2" fill="#9467bd" opacity="0.85"/>
+<title>S2 k2 Profile (closed): availability 0.9940, conditional 0.9462 (1881/1988)</title>
+<line x1="80" y1="522" x2="88" y2="530" stroke="#9ca3af" stroke-width="1.4"/>
+<line x1="80" y1="530" x2="88" y2="522" stroke="#9ca3af" stroke-width="1.4"/>
+<title>S2 k1 Profile (bound-limited): availability 0.0000, conditional n/a (0/0)</title>
+<line x1="80" y1="522" x2="88" y2="530" stroke="#9ca3af" stroke-width="1.4"/>
+<line x1="80" y1="530" x2="88" y2="522" stroke="#9ca3af" stroke-width="1.4"/>
+<title>S2 k2 Profile (bound-limited): availability 0.0000, conditional n/a (0/0)</title>
+<circle cx="940.041" cy="131.45169448659587" r="3.2" fill="#1f77b4" opacity="0.85"/>
+<title>S3 k1 Wald: availability 0.9885, conditional 0.9535 (1885/1977)</title>
+<circle cx="940.041" cy="133.98887202832574" r="3.2" fill="#1f77b4" opacity="0.85"/>
+<title>S3 k2 Wald: availability 0.9885, conditional 0.9474 (1873/1977)</title>
+<circle cx="940.041" cy="136.94891249367728" r="3.2" fill="#2ca02c" opacity="0.85"/>
+<title>S3 k1 Percentile: availability 0.9885, conditional 0.9403 (1859/1977)</title>
+<circle cx="940.041" cy="140.54324734446132" r="3.2" fill="#2ca02c" opacity="0.85"/>
+<title>S3 k2 Percentile: availability 0.9885, conditional 0.9317 (1842/1977)</title>
+<circle cx="800.182" cy="138.53567110036275" r="3.2" fill="#d62728" opacity="0.85"/>
+<title>S3 k1 BCa: availability 0.8270, conditional 0.9365 (1549/1654)</title>
+<circle cx="800.182" cy="140.55743651753326" r="3.2" fill="#d62728" opacity="0.85"/>
+<title>S3 k2 BCa: availability 0.8270, conditional 0.9317 (1541/1654)</title>
+<circle cx="940.041" cy="136.94891249367728" r="3.2" fill="#9467bd" opacity="0.85"/>
+<title>S3 k1 Profile (closed): availability 0.9885, conditional 0.9403 (1859/1977)</title>
+<circle cx="940.041" cy="140.54324734446132" r="3.2" fill="#9467bd" opacity="0.85"/>
+<title>S3 k2 Profile (closed): availability 0.9885, conditional 0.9317 (1842/1977)</title>
+<line x1="80" y1="522" x2="88" y2="530" stroke="#9ca3af" stroke-width="1.4"/>
+<line x1="80" y1="530" x2="88" y2="522" stroke="#9ca3af" stroke-width="1.4"/>
+<title>S3 k1 Profile (bound-limited): availability 0.0000, conditional n/a (0/0)</title>
+<line x1="80" y1="522" x2="88" y2="530" stroke="#9ca3af" stroke-width="1.4"/>
+<line x1="80" y1="530" x2="88" y2="522" stroke="#9ca3af" stroke-width="1.4"/>
+<title>S3 k2 Profile (bound-limited): availability 0.0000, conditional n/a (0/0)</title>
+<circle cx="950" cy="133.945" r="3.2" fill="#1f77b4" opacity="0.85"/>
+<title>S4 kf Wald: availability 1.0000, conditional 0.9475 (1895/2000)</title>
+<circle cx="950" cy="133.10899999999998" r="3.2" fill="#1f77b4" opacity="0.85"/>
+<title>S4 kr Wald: availability 1.0000, conditional 0.9495 (1899/2000)</title>
+<circle cx="950" cy="132.06400000000002" r="3.2" fill="#2ca02c" opacity="0.85"/>
+<title>S4 kf Percentile: availability 1.0000, conditional 0.9520 (1904/2000)</title>
+<circle cx="950" cy="133.527" r="3.2" fill="#2ca02c" opacity="0.85"/>
+<title>S4 kr Percentile: availability 1.0000, conditional 0.9485 (1897/2000)</title>
+<circle cx="859.5029999999999" cy="132.53824678950306" r="3.2" fill="#d62728" opacity="0.85"/>
+<title>S4 kf BCa: availability 0.8955, conditional 0.9509 (1703/1791)</title>
+<circle cx="859.5029999999999" cy="131.60469011725294" r="3.2" fill="#d62728" opacity="0.85"/>
+<title>S4 kr BCa: availability 0.8955, conditional 0.9531 (1707/1791)</title>
+<circle cx="950" cy="132.273" r="3.2" fill="#9467bd" opacity="0.85"/>
+<title>S4 kf Profile (closed): availability 1.0000, conditional 0.9515 (1903/2000)</title>
+<circle cx="949.567" cy="131.44672336168085" r="3.2" fill="#9467bd" opacity="0.85"/>
+<title>S4 kr Profile (closed): availability 0.9995, conditional 0.9535 (1906/1999)</title>
+<line x1="80" y1="522" x2="88" y2="530" stroke="#9ca3af" stroke-width="1.4"/>
+<line x1="80" y1="530" x2="88" y2="522" stroke="#9ca3af" stroke-width="1.4"/>
+<title>S4 kf Profile (bound-limited): availability 0.0000, conditional n/a (0/0)</title>
+<line x1="80" y1="522" x2="88" y2="530" stroke="#9ca3af" stroke-width="1.4"/>
+<line x1="80" y1="530" x2="88" y2="522" stroke="#9ca3af" stroke-width="1.4"/>
+<title>S4 kr Profile (bound-limited): availability 0.0000, conditional n/a (0/0)</title>
+<circle cx="932.68" cy="125.43571428571428" r="3.2" fill="#1f77b4" opacity="0.85"/>
+<title>S5 kf Wald: availability 0.9800, conditional 0.9679 (1897/1960)</title>
+<circle cx="932.68" cy="125.6489795918367" r="3.2" fill="#1f77b4" opacity="0.85"/>
+<title>S5 kr Wald: availability 0.9800, conditional 0.9673 (1896/1960)</title>
+<circle cx="932.68" cy="125.00918367346938" r="3.2" fill="#2ca02c" opacity="0.85"/>
+<title>S5 kf Percentile: availability 0.9800, conditional 0.9689 (1899/1960)</title>
+<circle cx="932.68" cy="123.94285714285715" r="3.2" fill="#2ca02c" opacity="0.85"/>
+<title>S5 kr Percentile: availability 0.9800, conditional 0.9714 (1904/1960)</title>
+<circle cx="850.41" cy="135.61581920903956" r="3.2" fill="#d62728" opacity="0.85"/>
+<title>S5 kf BCa: availability 0.8850, conditional 0.9435 (1670/1770)</title>
+<circle cx="850.41" cy="134.90734463276834" r="3.2" fill="#d62728" opacity="0.85"/>
+<title>S5 kr BCa: availability 0.8850, conditional 0.9452 (1673/1770)</title>
+<circle cx="301.799" cy="121.97216699801191" r="3.2" fill="#9467bd" opacity="0.85"/>
+<title>S5 kf Profile (closed): availability 0.2515, conditional 0.9761 (491/503)</title>
+<circle cx="181.858" cy="112" r="3.2" fill="#9467bd" opacity="0.85"/>
+<title>S5 kr Profile (closed): availability 0.1130, conditional 1.0000 (226/226)</title>
+<line x1="80" y1="522" x2="88" y2="530" stroke="#9ca3af" stroke-width="1.4"/>
+<line x1="80" y1="530" x2="88" y2="522" stroke="#9ca3af" stroke-width="1.4"/>
+<title>S5 kf Profile (bound-limited): availability 0.0000, conditional n/a (0/0)</title>
+<line x1="80" y1="522" x2="88" y2="530" stroke="#9ca3af" stroke-width="1.4"/>
+<line x1="80" y1="530" x2="88" y2="522" stroke="#9ca3af" stroke-width="1.4"/>
+<title>S5 kr Profile (bound-limited): availability 0.0000, conditional n/a (0/0)</title>
+<circle cx="950" cy="133.73600000000002" r="3.2" fill="#1f77b4" opacity="0.85"/>
+<title>S6 k1 Wald: availability 1.0000, conditional 0.9480 (1896/2000)</title>
+<circle cx="950" cy="131.228" r="3.2" fill="#1f77b4" opacity="0.85"/>
+<title>S6 k2 Wald: availability 1.0000, conditional 0.9540 (1908/2000)</title>
+<circle cx="950" cy="136.453" r="3.2" fill="#2ca02c" opacity="0.85"/>
+<title>S6 k1 Percentile: availability 1.0000, conditional 0.9415 (1883/2000)</title>
+<circle cx="950" cy="134.99" r="3.2" fill="#2ca02c" opacity="0.85"/>
+<title>S6 k2 Percentile: availability 1.0000, conditional 0.9450 (1890/2000)</title>
+<circle cx="608.7959999999999" cy="136.83168316831686" r="3.2" fill="#d62728" opacity="0.85"/>
+<title>S6 k1 BCa: availability 0.6060, conditional 0.9406 (1140/1212)</title>
+<circle cx="608.7959999999999" cy="132.34818481848185" r="3.2" fill="#d62728" opacity="0.85"/>
+<title>S6 k2 BCa: availability 0.6060, conditional 0.9513 (1153/1212)</title>
+<circle cx="950" cy="135.617" r="3.2" fill="#9467bd" opacity="0.85"/>
+<title>S6 k1 Profile (closed): availability 1.0000, conditional 0.9435 (1887/2000)</title>
+<circle cx="950" cy="132.691" r="3.2" fill="#9467bd" opacity="0.85"/>
+<title>S6 k2 Profile (closed): availability 1.0000, conditional 0.9505 (1901/2000)</title>
+<line x1="80" y1="522" x2="88" y2="530" stroke="#9ca3af" stroke-width="1.4"/>
+<line x1="80" y1="530" x2="88" y2="522" stroke="#9ca3af" stroke-width="1.4"/>
+<title>S6 k1 Profile (bound-limited): availability 0.0000, conditional n/a (0/0)</title>
+<line x1="80" y1="522" x2="88" y2="530" stroke="#9ca3af" stroke-width="1.4"/>
+<line x1="80" y1="530" x2="88" y2="522" stroke="#9ca3af" stroke-width="1.4"/>
+<title>S6 k2 Profile (bound-limited): availability 0.0000, conditional n/a (0/0)</title>
+<circle cx="944.804" cy="133.44668008048288" r="3.2" fill="#1f77b4" opacity="0.85"/>
+<title>S7 k1 Wald: availability 0.9940, conditional 0.9487 (943/994)</title>
+<circle cx="944.804" cy="158.67806841046277" r="3.2" fill="#1f77b4" opacity="0.85"/>
+<title>S7 k2 Wald: availability 0.9940, conditional 0.8883 (883/994)</title>
+<circle cx="944.804" cy="137.6519114688129" r="3.2" fill="#2ca02c" opacity="0.85"/>
+<title>S7 k1 Percentile: availability 0.9940, conditional 0.9386 (933/994)</title>
+<circle cx="944.804" cy="161.20120724346077" r="3.2" fill="#2ca02c" opacity="0.85"/>
+<title>S7 k2 Percentile: availability 0.9940, conditional 0.8823 (877/994)</title>
+<circle cx="746.49" cy="140.959477124183" r="3.2" fill="#d62728" opacity="0.85"/>
+<title>S7 k1 BCa: availability 0.7650, conditional 0.9307 (712/765)</title>
+<circle cx="746.49" cy="160.08366013071895" r="3.2" fill="#d62728" opacity="0.85"/>
+<title>S7 k2 BCa: availability 0.7650, conditional 0.8850 (677/765)</title>
+<circle cx="943.072" cy="134.3326612903226" r="3.2" fill="#9467bd" opacity="0.85"/>
+<title>S7 k1 Profile (closed): availability 0.9920, conditional 0.9466 (939/992)</title>
+<circle cx="944.804" cy="159.93963782696176" r="3.2" fill="#9467bd" opacity="0.85"/>
+<title>S7 k2 Profile (closed): availability 0.9940, conditional 0.8853 (880/994)</title>
+<line x1="80" y1="522" x2="88" y2="530" stroke="#9ca3af" stroke-width="1.4"/>
+<line x1="80" y1="530" x2="88" y2="522" stroke="#9ca3af" stroke-width="1.4"/>
+<title>S7 k1 Profile (bound-limited): availability 0.0000, conditional n/a (0/0)</title>
+<line x1="80" y1="522" x2="88" y2="530" stroke="#9ca3af" stroke-width="1.4"/>
+<line x1="80" y1="530" x2="88" y2="522" stroke="#9ca3af" stroke-width="1.4"/>
+<title>S7 k2 Profile (bound-limited): availability 0.0000, conditional n/a (0/0)</title>
+<circle cx="945.67" cy="112" r="3.2" fill="#1f77b4" opacity="0.85"/>
+<title>S8 k Wald: availability 0.9950, conditional 1.0000 (995/995)</title>
+<circle cx="945.67" cy="112" r="3.2" fill="#2ca02c" opacity="0.85"/>
+<title>S8 k Percentile: availability 0.9950, conditional 1.0000 (995/995)</title>
+<line x1="80" y1="522" x2="88" y2="530" stroke="#9ca3af" stroke-width="1.4"/>
+<line x1="80" y1="530" x2="88" y2="522" stroke="#9ca3af" stroke-width="1.4"/>
+<title>S8 k BCa: availability 0.0000, conditional n/a (0/0)</title>
+<circle cx="902.37" cy="112" r="3.2" fill="#9467bd" opacity="0.85"/>
+<title>S8 k Profile (closed): availability 0.9450, conditional 1.0000 (945/945)</title>
+<line x1="80" y1="522" x2="88" y2="530" stroke="#9ca3af" stroke-width="1.4"/>
+<line x1="80" y1="530" x2="88" y2="522" stroke="#9ca3af" stroke-width="1.4"/>
+<title>S8 k Profile (bound-limited): availability 0.0000, conditional n/a (0/0)</title>
+<circle cx="944.2266666666666" cy="137.248322147651" r="3.2" fill="#1f77b4" opacity="0.85"/>
+<title>S9-A k1 Wald: availability 0.9933, conditional 0.9396 (280/298)</title>
+<circle cx="944.2266666666666" cy="128.8322147651007" r="3.2" fill="#1f77b4" opacity="0.85"/>
+<title>S9-A k2 Wald: availability 0.9933, conditional 0.9597 (286/298)</title>
+<circle cx="944.2266666666666" cy="137.248322147651" r="3.2" fill="#2ca02c" opacity="0.85"/>
+<title>S9-A k1 Percentile: availability 0.9933, conditional 0.9396 (280/298)</title>
+<circle cx="944.2266666666666" cy="128.8322147651007" r="3.2" fill="#2ca02c" opacity="0.85"/>
+<title>S9-A k2 Percentile: availability 0.9933, conditional 0.9597 (286/298)</title>
+<circle cx="638.24" cy="140.30208333333334" r="3.2" fill="#d62728" opacity="0.85"/>
+<title>S9-A k1 BCa: availability 0.6400, conditional 0.9323 (179/192)</title>
+<circle cx="638.24" cy="131.59375" r="3.2" fill="#d62728" opacity="0.85"/>
+<title>S9-A k2 BCa: availability 0.6400, conditional 0.9531 (183/192)</title>
+<circle cx="944.2266666666666" cy="137.248322147651" r="3.2" fill="#9467bd" opacity="0.85"/>
+<title>S9-A k1 Profile (closed): availability 0.9933, conditional 0.9396 (280/298)</title>
+<circle cx="944.2266666666666" cy="130.23489932885906" r="3.2" fill="#9467bd" opacity="0.85"/>
+<title>S9-A k2 Profile (closed): availability 0.9933, conditional 0.9564 (285/298)</title>
+<line x1="80" y1="522" x2="88" y2="530" stroke="#9ca3af" stroke-width="1.4"/>
+<line x1="80" y1="530" x2="88" y2="522" stroke="#9ca3af" stroke-width="1.4"/>
+<title>S9-A k1 Profile (bound-limited): availability 0.0000, conditional n/a (0/0)</title>
+<line x1="80" y1="522" x2="88" y2="530" stroke="#9ca3af" stroke-width="1.4"/>
+<line x1="80" y1="530" x2="88" y2="522" stroke="#9ca3af" stroke-width="1.4"/>
+<title>S9-A k2 Profile (bound-limited): availability 0.0000, conditional n/a (0/0)</title>
+<circle cx="944.2266666666666" cy="137.248322147651" r="3.2" fill="#1f77b4" opacity="0.85"/>
+<title>S9-B k1 Wald: availability 0.9933, conditional 0.9396 (280/298)</title>
+<circle cx="944.2266666666666" cy="128.8322147651007" r="3.2" fill="#1f77b4" opacity="0.85"/>
+<title>S9-B k2 Wald: availability 0.9933, conditional 0.9597 (286/298)</title>
+<circle cx="944.2266666666666" cy="137.248322147651" r="3.2" fill="#2ca02c" opacity="0.85"/>
+<title>S9-B k1 Percentile: availability 0.9933, conditional 0.9396 (280/298)</title>
+<circle cx="944.2266666666666" cy="128.8322147651007" r="3.2" fill="#2ca02c" opacity="0.85"/>
+<title>S9-B k2 Percentile: availability 0.9933, conditional 0.9597 (286/298)</title>
+<circle cx="577.6199999999999" cy="136.44444444444446" r="3.2" fill="#d62728" opacity="0.85"/>
+<title>S9-B k1 BCa: availability 0.5700, conditional 0.9415 (161/171)</title>
+<circle cx="577.6199999999999" cy="129.11111111111114" r="3.2" fill="#d62728" opacity="0.85"/>
+<title>S9-B k2 BCa: availability 0.5700, conditional 0.9591 (164/171)</title>
+<circle cx="944.2266666666666" cy="137.248322147651" r="3.2" fill="#9467bd" opacity="0.85"/>
+<title>S9-B k1 Profile (closed): availability 0.9933, conditional 0.9396 (280/298)</title>
+<circle cx="944.2266666666666" cy="130.23489932885906" r="3.2" fill="#9467bd" opacity="0.85"/>
+<title>S9-B k2 Profile (closed): availability 0.9933, conditional 0.9564 (285/298)</title>
+<line x1="80" y1="522" x2="88" y2="530" stroke="#9ca3af" stroke-width="1.4"/>
+<line x1="80" y1="530" x2="88" y2="522" stroke="#9ca3af" stroke-width="1.4"/>
+<title>S9-B k1 Profile (bound-limited): availability 0.0000, conditional n/a (0/0)</title>
+<line x1="80" y1="522" x2="88" y2="530" stroke="#9ca3af" stroke-width="1.4"/>
+<line x1="80" y1="530" x2="88" y2="522" stroke="#9ca3af" stroke-width="1.4"/>
+<title>S9-B k2 Profile (bound-limited): availability 0.0000, conditional n/a (0/0)</title>
+<circle cx="945.67" cy="141.4070351758794" r="3.2" fill="#1f77b4" opacity="0.85"/>
+<title>S10-1000-a k1 Wald: availability 0.9950, conditional 0.9296 (185/199)</title>
+<circle cx="945.67" cy="128.8040201005025" r="3.2" fill="#1f77b4" opacity="0.85"/>
+<title>S10-1000-a k2 Wald: availability 0.9950, conditional 0.9598 (191/199)</title>
+<circle cx="945.67" cy="141.4070351758794" r="3.2" fill="#2ca02c" opacity="0.85"/>
+<title>S10-1000-a k1 Percentile: availability 0.9950, conditional 0.9296 (185/199)</title>
+<circle cx="945.67" cy="128.8040201005025" r="3.2" fill="#2ca02c" opacity="0.85"/>
+<title>S10-1000-a k2 Percentile: availability 0.9950, conditional 0.9598 (191/199)</title>
+<line x1="80" y1="522" x2="88" y2="530" stroke="#9ca3af" stroke-width="1.4"/>
+<line x1="80" y1="530" x2="88" y2="522" stroke="#9ca3af" stroke-width="1.4"/>
+<title>S10-1000-a k1 BCa: availability 0.0000, conditional n/a (0/0)</title>
+<line x1="80" y1="522" x2="88" y2="530" stroke="#9ca3af" stroke-width="1.4"/>
+<line x1="80" y1="530" x2="88" y2="522" stroke="#9ca3af" stroke-width="1.4"/>
+<title>S10-1000-a k2 BCa: availability 0.0000, conditional n/a (0/0)</title>
+<line x1="80" y1="522" x2="88" y2="530" stroke="#9ca3af" stroke-width="1.4"/>
+<line x1="80" y1="530" x2="88" y2="522" stroke="#9ca3af" stroke-width="1.4"/>
+<title>S10-1000-a k1 Profile (closed): availability 0.0000, conditional n/a (0/0)</title>
+<line x1="80" y1="522" x2="88" y2="530" stroke="#9ca3af" stroke-width="1.4"/>
+<line x1="80" y1="530" x2="88" y2="522" stroke="#9ca3af" stroke-width="1.4"/>
+<title>S10-1000-a k2 Profile (closed): availability 0.0000, conditional n/a (0/0)</title>
+<line x1="80" y1="522" x2="88" y2="530" stroke="#9ca3af" stroke-width="1.4"/>
+<line x1="80" y1="530" x2="88" y2="522" stroke="#9ca3af" stroke-width="1.4"/>
+<title>S10-1000-a k1 Profile (bound-limited): availability 0.0000, conditional n/a (0/0)</title>
+<line x1="80" y1="522" x2="88" y2="530" stroke="#9ca3af" stroke-width="1.4"/>
+<line x1="80" y1="530" x2="88" y2="522" stroke="#9ca3af" stroke-width="1.4"/>
+<title>S10-1000-a k2 Profile (bound-limited): availability 0.0000, conditional n/a (0/0)</title>
+<circle cx="945.67" cy="141.4070351758794" r="3.2" fill="#1f77b4" opacity="0.85"/>
+<title>S10-1000-b k1 Wald: availability 0.9950, conditional 0.9296 (185/199)</title>
+<circle cx="945.67" cy="128.8040201005025" r="3.2" fill="#1f77b4" opacity="0.85"/>
+<title>S10-1000-b k2 Wald: availability 0.9950, conditional 0.9598 (191/199)</title>
+<circle cx="945.67" cy="141.4070351758794" r="3.2" fill="#2ca02c" opacity="0.85"/>
+<title>S10-1000-b k1 Percentile: availability 0.9950, conditional 0.9296 (185/199)</title>
+<circle cx="945.67" cy="133.00502512562815" r="3.2" fill="#2ca02c" opacity="0.85"/>
+<title>S10-1000-b k2 Percentile: availability 0.9950, conditional 0.9497 (189/199)</title>
+<line x1="80" y1="522" x2="88" y2="530" stroke="#9ca3af" stroke-width="1.4"/>
+<line x1="80" y1="530" x2="88" y2="522" stroke="#9ca3af" stroke-width="1.4"/>
+<title>S10-1000-b k1 BCa: availability 0.0000, conditional n/a (0/0)</title>
+<line x1="80" y1="522" x2="88" y2="530" stroke="#9ca3af" stroke-width="1.4"/>
+<line x1="80" y1="530" x2="88" y2="522" stroke="#9ca3af" stroke-width="1.4"/>
+<title>S10-1000-b k2 BCa: availability 0.0000, conditional n/a (0/0)</title>
+<line x1="80" y1="522" x2="88" y2="530" stroke="#9ca3af" stroke-width="1.4"/>
+<line x1="80" y1="530" x2="88" y2="522" stroke="#9ca3af" stroke-width="1.4"/>
+<title>S10-1000-b k1 Profile (closed): availability 0.0000, conditional n/a (0/0)</title>
+<line x1="80" y1="522" x2="88" y2="530" stroke="#9ca3af" stroke-width="1.4"/>
+<line x1="80" y1="530" x2="88" y2="522" stroke="#9ca3af" stroke-width="1.4"/>
+<title>S10-1000-b k2 Profile (closed): availability 0.0000, conditional n/a (0/0)</title>
+<line x1="80" y1="522" x2="88" y2="530" stroke="#9ca3af" stroke-width="1.4"/>
+<line x1="80" y1="530" x2="88" y2="522" stroke="#9ca3af" stroke-width="1.4"/>
+<title>S10-1000-b k1 Profile (bound-limited): availability 0.0000, conditional n/a (0/0)</title>
+<line x1="80" y1="522" x2="88" y2="530" stroke="#9ca3af" stroke-width="1.4"/>
+<line x1="80" y1="530" x2="88" y2="522" stroke="#9ca3af" stroke-width="1.4"/>
+<title>S10-1000-b k2 Profile (bound-limited): availability 0.0000, conditional n/a (0/0)</title>
+<circle cx="945.67" cy="141.4070351758794" r="3.2" fill="#1f77b4" opacity="0.85"/>
+<title>S10-2000-a k1 Wald: availability 0.9950, conditional 0.9296 (185/199)</title>
+<circle cx="945.67" cy="128.8040201005025" r="3.2" fill="#1f77b4" opacity="0.85"/>
+<title>S10-2000-a k2 Wald: availability 0.9950, conditional 0.9598 (191/199)</title>
+<circle cx="945.67" cy="141.4070351758794" r="3.2" fill="#2ca02c" opacity="0.85"/>
+<title>S10-2000-a k1 Percentile: availability 0.9950, conditional 0.9296 (185/199)</title>
+<circle cx="945.67" cy="128.8040201005025" r="3.2" fill="#2ca02c" opacity="0.85"/>
+<title>S10-2000-a k2 Percentile: availability 0.9950, conditional 0.9598 (191/199)</title>
+<line x1="80" y1="522" x2="88" y2="530" stroke="#9ca3af" stroke-width="1.4"/>
+<line x1="80" y1="530" x2="88" y2="522" stroke="#9ca3af" stroke-width="1.4"/>
+<title>S10-2000-a k1 BCa: availability 0.0000, conditional n/a (0/0)</title>
+<line x1="80" y1="522" x2="88" y2="530" stroke="#9ca3af" stroke-width="1.4"/>
+<line x1="80" y1="530" x2="88" y2="522" stroke="#9ca3af" stroke-width="1.4"/>
+<title>S10-2000-a k2 BCa: availability 0.0000, conditional n/a (0/0)</title>
+<line x1="80" y1="522" x2="88" y2="530" stroke="#9ca3af" stroke-width="1.4"/>
+<line x1="80" y1="530" x2="88" y2="522" stroke="#9ca3af" stroke-width="1.4"/>
+<title>S10-2000-a k1 Profile (closed): availability 0.0000, conditional n/a (0/0)</title>
+<line x1="80" y1="522" x2="88" y2="530" stroke="#9ca3af" stroke-width="1.4"/>
+<line x1="80" y1="530" x2="88" y2="522" stroke="#9ca3af" stroke-width="1.4"/>
+<title>S10-2000-a k2 Profile (closed): availability 0.0000, conditional n/a (0/0)</title>
+<line x1="80" y1="522" x2="88" y2="530" stroke="#9ca3af" stroke-width="1.4"/>
+<line x1="80" y1="530" x2="88" y2="522" stroke="#9ca3af" stroke-width="1.4"/>
+<title>S10-2000-a k1 Profile (bound-limited): availability 0.0000, conditional n/a (0/0)</title>
+<line x1="80" y1="522" x2="88" y2="530" stroke="#9ca3af" stroke-width="1.4"/>
+<line x1="80" y1="530" x2="88" y2="522" stroke="#9ca3af" stroke-width="1.4"/>
+<title>S10-2000-a k2 Profile (bound-limited): availability 0.0000, conditional n/a (0/0)</title>
+<circle cx="945.67" cy="141.4070351758794" r="3.2" fill="#1f77b4" opacity="0.85"/>
+<title>S10-2000-b k1 Wald: availability 0.9950, conditional 0.9296 (185/199)</title>
+<circle cx="945.67" cy="128.8040201005025" r="3.2" fill="#1f77b4" opacity="0.85"/>
+<title>S10-2000-b k2 Wald: availability 0.9950, conditional 0.9598 (191/199)</title>
+<circle cx="945.67" cy="143.5075376884422" r="3.2" fill="#2ca02c" opacity="0.85"/>
+<title>S10-2000-b k1 Percentile: availability 0.9950, conditional 0.9246 (184/199)</title>
+<circle cx="945.67" cy="130.90452261306532" r="3.2" fill="#2ca02c" opacity="0.85"/>
+<title>S10-2000-b k2 Percentile: availability 0.9950, conditional 0.9548 (190/199)</title>
+<line x1="80" y1="522" x2="88" y2="530" stroke="#9ca3af" stroke-width="1.4"/>
+<line x1="80" y1="530" x2="88" y2="522" stroke="#9ca3af" stroke-width="1.4"/>
+<title>S10-2000-b k1 BCa: availability 0.0000, conditional n/a (0/0)</title>
+<line x1="80" y1="522" x2="88" y2="530" stroke="#9ca3af" stroke-width="1.4"/>
+<line x1="80" y1="530" x2="88" y2="522" stroke="#9ca3af" stroke-width="1.4"/>
+<title>S10-2000-b k2 BCa: availability 0.0000, conditional n/a (0/0)</title>
+<line x1="80" y1="522" x2="88" y2="530" stroke="#9ca3af" stroke-width="1.4"/>
+<line x1="80" y1="530" x2="88" y2="522" stroke="#9ca3af" stroke-width="1.4"/>
+<title>S10-2000-b k1 Profile (closed): availability 0.0000, conditional n/a (0/0)</title>
+<line x1="80" y1="522" x2="88" y2="530" stroke="#9ca3af" stroke-width="1.4"/>
+<line x1="80" y1="530" x2="88" y2="522" stroke="#9ca3af" stroke-width="1.4"/>
+<title>S10-2000-b k2 Profile (closed): availability 0.0000, conditional n/a (0/0)</title>
+<line x1="80" y1="522" x2="88" y2="530" stroke="#9ca3af" stroke-width="1.4"/>
+<line x1="80" y1="530" x2="88" y2="522" stroke="#9ca3af" stroke-width="1.4"/>
+<title>S10-2000-b k1 Profile (bound-limited): availability 0.0000, conditional n/a (0/0)</title>
+<line x1="80" y1="522" x2="88" y2="530" stroke="#9ca3af" stroke-width="1.4"/>
+<line x1="80" y1="530" x2="88" y2="522" stroke="#9ca3af" stroke-width="1.4"/>
+<title>S10-2000-b k2 Profile (bound-limited): availability 0.0000, conditional n/a (0/0)</title>
+<circle cx="948.268" cy="137.96793587174346" r="3.2" fill="#1f77b4" opacity="0.85"/>
+<title>S11 k1 Wald: availability 0.9980, conditional 0.9379 (468/499)</title>
+<circle cx="948.268" cy="134.6172344689379" r="3.2" fill="#1f77b4" opacity="0.85"/>
+<title>S11 k2 Wald: availability 0.9980, conditional 0.9459 (472/499)</title>
+<circle cx="948.268" cy="138.80561122244487" r="3.2" fill="#2ca02c" opacity="0.85"/>
+<title>S11 k1 Percentile: availability 0.9980, conditional 0.9359 (467/499)</title>
+<circle cx="948.268" cy="136.29258517034066" r="3.2" fill="#2ca02c" opacity="0.85"/>
+<title>S11 k2 Percentile: availability 0.9980, conditional 0.9419 (470/499)</title>
+<circle cx="607.064" cy="138.2980132450331" r="3.2" fill="#d62728" opacity="0.85"/>
+<title>S11 k1 BCa: availability 0.6040, conditional 0.9371 (283/302)</title>
+<circle cx="607.064" cy="131.37748344370863" r="3.2" fill="#d62728" opacity="0.85"/>
+<title>S11 k2 BCa: availability 0.6040, conditional 0.9536 (288/302)</title>
+<circle cx="948.268" cy="138.80561122244487" r="3.2" fill="#9467bd" opacity="0.85"/>
+<title>S11 k1 Profile (closed): availability 0.9980, conditional 0.9359 (467/499)</title>
+<circle cx="948.268" cy="135.45490981963925" r="3.2" fill="#9467bd" opacity="0.85"/>
+<title>S11 k2 Profile (closed): availability 0.9980, conditional 0.9439 (471/499)</title>
+<line x1="80" y1="522" x2="88" y2="530" stroke="#9ca3af" stroke-width="1.4"/>
+<line x1="80" y1="530" x2="88" y2="522" stroke="#9ca3af" stroke-width="1.4"/>
+<title>S11 k1 Profile (bound-limited): availability 0.0000, conditional n/a (0/0)</title>
+<line x1="80" y1="522" x2="88" y2="530" stroke="#9ca3af" stroke-width="1.4"/>
+<line x1="80" y1="530" x2="88" y2="522" stroke="#9ca3af" stroke-width="1.4"/>
+<title>S11 k2 Profile (bound-limited): availability 0.0000, conditional n/a (0/0)</title>
+<text x="84" y="610" font-size="10" font-family="'Microsoft YaHei','SimSun','Noto Sans CJK SC',sans-serif" fill="#6b7280">n/a 单元：47（条件覆盖无定义，已在底部标出，未从图中隐藏）。</text>
+</svg>

@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="500" viewBox="0 0 760 500">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="74" y="28" font-size="17" font-family="'Times New Roman', Times, serif" fill="#111827">P6-4-F: S5 Wald interval width distribution (extreme tails shown)</text>
+<text x="74" y="48" font-size="11" font-family="'Microsoft YaHei','SimSun','Noto Sans CJK SC',sans-serif" fill="#4b5563">S5 弱可辨识：Wald 可用率高，但少数区间极宽或端点不可表示；按宽度分箱计数（可用且有限宽度）。</text>
+<text x="74" y="64" font-size="11" font-family="'Microsoft YaHei','SimSun','Noto Sans CJK SC',sans-serif" fill="#4b5563">null/unavail：端点不可表示或拟合失败的 trial（不计入中位宽度）；极端尾被单独展示，不用均值掩盖。</text>
+<rect x="90" y="83" width="12" height="12" fill="#1f77b4"/>
+<text x="107" y="93" font-size="11" font-family="'Times New Roman', Times, serif" fill="#111827">kf</text>
+<rect x="130" y="83" width="12" height="12" fill="#ff7f0e"/>
+<text x="147" y="93" font-size="11" font-family="'Times New Roman', Times, serif" fill="#111827">kr</text>
+<line x1="74" y1="404" x2="736" y2="404" stroke="#e5e7eb" stroke-width="1"/>
+<text x="65" y="408" text-anchor="end" font-size="11" font-family="'Times New Roman', Times, serif" fill="#374151">0</text>
+<line x1="74" y1="331" x2="736" y2="331" stroke="#e5e7eb" stroke-width="1"/>
+<text x="65" y="335" text-anchor="end" font-size="11" font-family="'Times New Roman', Times, serif" fill="#374151">500</text>
+<line x1="74" y1="258" x2="736" y2="258" stroke="#e5e7eb" stroke-width="1"/>
+<text x="65" y="262" text-anchor="end" font-size="11" font-family="'Times New Roman', Times, serif" fill="#374151">1000</text>
+<line x1="74" y1="185" x2="736" y2="185" stroke="#e5e7eb" stroke-width="1"/>
+<text x="65" y="189" text-anchor="end" font-size="11" font-family="'Times New Roman', Times, serif" fill="#374151">1500</text>
+<line x1="74" y1="112" x2="736" y2="112" stroke="#e5e7eb" stroke-width="1"/>
+<text x="65" y="116" text-anchor="end" font-size="11" font-family="'Times New Roman', Times, serif" fill="#374151">2000</text>
+<text x="20" y="258" transform="rotate(-90 20 258)" text-anchor="middle" font-size="12" font-family="'Times New Roman', Times, serif" fill="#111827">trials</text>
+<rect x="82" y="404" width="44.166666666666664" height="0.5" fill="#1f77b4" opacity="0.9"><title>&lt;1e-2 kf: 0</title></rect>
+<rect x="129.16666666666666" y="404" width="44.166666666666664" height="0.5" fill="#ff7f0e" opacity="0.9"><title>&lt;1e-2 kr: 0</title></rect>
+<text x="129.16666666666666" y="422" text-anchor="middle" font-size="11" font-family="'Times New Roman', Times, serif" fill="#111827">&lt;1e-2</text>
+<text x="129.16666666666666" y="438" text-anchor="middle" font-size="9" font-family="'Microsoft YaHei','SimSun','Noto Sans CJK SC',sans-serif" fill="#6b7280">中位 0.341 / 最大 1.09e+4</text>
+<rect x="192.33333333333331" y="132.586" width="44.166666666666664" height="271.414" fill="#1f77b4" opacity="0.9"><title>1e-2..1 kf: 1859</title></rect>
+<rect x="239.49999999999997" y="221.646" width="44.166666666666664" height="182.354" fill="#ff7f0e" opacity="0.9"><title>1e-2..1 kr: 1249</title></rect>
+<text x="239.49999999999997" y="422" text-anchor="middle" font-size="11" font-family="'Times New Roman', Times, serif" fill="#111827">1e-2..1</text>
+<text x="239.49999999999997" y="438" text-anchor="middle" font-size="9" font-family="'Microsoft YaHei','SimSun','Noto Sans CJK SC',sans-serif" fill="#6b7280">中位 0.817 / 最大 2.82e+303</text>
+<rect x="302.66666666666663" y="389.4" width="44.166666666666664" height="14.600000000000023" fill="#1f77b4" opacity="0.9"><title>1..1e3 kf: 100</title></rect>
+<rect x="349.8333333333333" y="303.11400000000003" width="44.166666666666664" height="100.88599999999997" fill="#ff7f0e" opacity="0.9"><title>1..1e3 kr: 691</title></rect>
+<text x="349.8333333333333" y="422" text-anchor="middle" font-size="11" font-family="'Times New Roman', Times, serif" fill="#111827">1..1e3</text>
+<rect x="413" y="403.85400000000004" width="44.166666666666664" height="0.5" fill="#1f77b4" opacity="0.9"><title>1e3..1e6 kf: 1</title></rect>
+<rect x="460.1666666666667" y="402.54" width="44.166666666666664" height="1.4599999999999795" fill="#ff7f0e" opacity="0.9"><title>1e3..1e6 kr: 10</title></rect>
+<text x="460.1666666666667" y="422" text-anchor="middle" font-size="11" font-family="'Times New Roman', Times, serif" fill="#111827">1e3..1e6</text>
+<rect x="523.3333333333333" y="404" width="44.166666666666664" height="0.5" fill="#1f77b4" opacity="0.9"><title>&gt;1e6 kf: 0</title></rect>
+<rect x="570.4999999999999" y="402.54" width="44.166666666666664" height="1.4599999999999795" fill="#ff7f0e" opacity="0.9"><title>&gt;1e6 kr: 10</title></rect>
+<text x="570.4999999999999" y="422" text-anchor="middle" font-size="11" font-family="'Times New Roman', Times, serif" fill="#111827">&gt;1e6</text>
+<rect x="633.6666666666666" y="398.15999999999997" width="44.166666666666664" height="5.840000000000032" fill="#1f77b4" opacity="0.9"><title>null/unavail kf: 40</title></rect>
+<rect x="680.8333333333333" y="398.15999999999997" width="44.166666666666664" height="5.840000000000032" fill="#ff7f0e" opacity="0.9"><title>null/unavail kr: 40</title></rect>
+<text x="680.8333333333333" y="422" text-anchor="middle" font-size="11" font-family="'Times New Roman', Times, serif" fill="#111827">null/unavail</text>
+<text x="74" y="486" font-size="10" font-family="'Microsoft YaHei','SimSun','Noto Sans CJK SC',sans-serif" fill="#6b7280">kr 的 38 个 null 端点全部落在 40 个不可用 trial 内；10 个可用区间宽 &gt;1e6（最大 2.8e303）。来源：S5_wald_widths.json。</text>
+</svg>

@@ -1,0 +1,49 @@
+{
+  "generatedAt": "2026-11-29T11:30:21.789Z",
+  "scenarioId": "S5",
+  "r": 2000,
+  "binEdges": [
+    "<1e-2",
+    "1e-2..1",
+    "1..1e3",
+    "1e3..1e6",
+    ">1e6"
+  ],
+  "note": "Partition per (parameter, trial): finite-width available bin, OR null-endpoint, OR unavailable-other, OR available-but-non-finite (none observed). Buckets sum to R.",
+  "parameters": {
+    "kf": {
+      "nTrials": 2000,
+      "available": 1960,
+      "bins": {
+        "lt1e2": 0,
+        "mid": 1859,
+        "large": 100,
+        "veryLarge": 1,
+        "extreme": 0
+      },
+      "nullEndpointTrials": 0,
+      "unavailableOther": 40,
+      "nonfiniteAvailable": 0,
+      "exitsBounds": 11,
+      "medianWidthAvailable": 0.3410917127134025,
+      "maxFiniteWidth": 10909.429513724475
+    },
+    "kr": {
+      "nTrials": 2000,
+      "available": 1960,
+      "bins": {
+        "lt1e2": 0,
+        "mid": 1249,
+        "large": 691,
+        "veryLarge": 10,
+        "extreme": 10
+      },
+      "nullEndpointTrials": 38,
+      "unavailableOther": 2,
+      "nonfiniteAvailable": 0,
+      "exitsBounds": 22,
+      "medianWidthAvailable": 0.8170239368761414,
+      "maxFiniteWidth": 2.819509482668381e+303
+    }
+  }
+}
