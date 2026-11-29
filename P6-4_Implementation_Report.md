@@ -164,3 +164,6 @@ P6-4-F 要求在两份报告中落实的八项结论，完整论证见 `P6-4_Cov
 - P6-4-C `09948d2`：Profile likelihood 覆盖实验。
 - P6-4-D `a6ce5d7`：全臂聚合、审计、SVG 图表与最终验证。
 - P6-4-E：S1/S2/S6 直接复核、S9-B 配对分析、S5/S8 专项、S8 Jackknife 逐点失败证据。
+- P6-4-F `a56657f`：最终统计报告、Final Research Summary、S9/S10/网格/bound-limited 专项与六张可追溯 SVG。
+
+> 本阶段全部门禁在最终源代码字节上实跑（§4）：tsc 0 / eslint 0 / vitest 118 文件通过、1849 通过 0 失败 / vite build 成功 / git diff --check 0（仅 CRLF 提示）；独立审计 16/16、聚合复现四文件逐字节一致、三张 P6-4-D SVG 与六张 P6-4-F SVG 二次渲染 SHA-256 逐字节一致。
