@@ -4,3 +4,7 @@ coverage
 *.local
 .vite
 .DS_Store
+
+# Monte Carlo raw per-trial archives stay out of Git; summaries, figures,
+# reports, configs and SHA-256 manifests under artifacts/p6-4 are committed.
+artifacts/p6-4/raw
