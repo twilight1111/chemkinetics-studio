@@ -7,6 +7,12 @@ import type {
   BootstrapReliabilityStatus,
   BootstrapResult,
 } from '@/engine';
+import {
+  BCA_REJECTION_LABEL,
+  JACKKNIFE_FAILURE_LABEL,
+  collectRejectionReasons,
+  hasRejectedBca,
+} from './bcaDisplay';
 
 function fmt(v: number | null | undefined, digits = 4): string {
   if (v === null || v === undefined) return '—';
@@ -96,6 +102,11 @@ export default function BootstrapResults({ result }: Props) {
   ];
 
   const failureEntries = Object.entries(result.failureCounts);
+  const jk = result.jackknife;
+  const bcaRequested = result.bcaMethod === 'parametric-bca';
+  const bcaRejected = bcaRequested && hasRejectedBca(result);
+  const rejectionReasons = collectRejectionReasons(result);
+  const jkFailureEntries = Object.entries(jk?.failureCounts ?? {});
 
   return (
     <Space orientation="vertical" size={12} style={{ width: '100%' }}>
@@ -170,6 +181,46 @@ export default function BootstrapResults({ result }: Props) {
                     </Space>
                   ),
               },
+              ...(jk
+                ? [
+                    {
+                      key: 'bca-method',
+                      label: 'BCa 方法',
+                      children: 'Parametric BCa（参数化复制 + 原始数据 Jackknife）',
+                    },
+                    {
+                      key: 'jk-unit',
+                      label: 'Jackknife 删除单位',
+                      children: `标量 (t, species) × ${jk.nObservations}（保留完整时间网格）`,
+                    },
+                    {
+                      key: 'jk-counts',
+                      label: 'Jackknife 成功 / 失败',
+                      children: (
+                        <Space size={4}>
+                          <Tag color="green">{jk.nSuccessful} 成功</Tag>
+                          <Tag color={jk.nFailed > 0 ? 'red' : 'default'}>{jk.nFailed} 失败</Tag>
+                        </Space>
+                      ),
+                    },
+                    {
+                      key: 'jk-failures',
+                      label: 'Jackknife 失败分类',
+                      children:
+                        jkFailureEntries.length === 0 ? (
+                          '无失败'
+                        ) : (
+                          <Space wrap size={4}>
+                            {jkFailureEntries.map(([k, n]) => (
+                              <Tag color="red" key={k}>
+                                {JACKKNIFE_FAILURE_LABEL[k] ?? k} × {n}
+                              </Tag>
+                            ))}
+                          </Space>
+                        ),
+                    },
+                  ]
+                : []),
             ]}
           />
 
@@ -181,6 +232,40 @@ export default function BootstrapResults({ result }: Props) {
             pagination={false}
             scroll={{ x: 'max-content' }}
           />
+
+          {bcaRejected && (
+            <Alert
+              type="warning"
+              showIcon
+              title="BCa 已拒绝：仅该方法不可用，Percentile CI 仍然有效"
+              description={
+                <Space orientation="vertical" size={2}>
+                  <span>
+                    这不是 Bootstrap 整体失败：Percentile 区间保留且未受影响，BCa
+                    不伪造端点（D8）。
+                  </span>
+                  {rejectionReasons.length > 0 && (
+                    <span>
+                      拒绝原因：{rejectionReasons.map((r) => BCA_REJECTION_LABEL[r]).join('；')}
+                    </span>
+                  )}
+                  {jk && jk.nFailed > 0 && (
+                    <span>
+                      Jackknife 删除重拟合失败 {jk.nFailed} / {jk.nObservations}{' '}
+                      次（分类见上方与导出的 Jackknife CSV）。
+                    </span>
+                  )}
+                </Space>
+              }
+            />
+          )}
+          {bcaRequested && !bcaRejected && (
+            <Alert
+              type="success"
+              showIcon
+              title="Parametric BCa 计算成功：所有参数的 BCa 区间均可用"
+            />
+          )}
 
           {result.warnings.length > 0 && (
             <Alert
