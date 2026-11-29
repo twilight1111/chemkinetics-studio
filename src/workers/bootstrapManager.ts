@@ -81,12 +81,16 @@ export function startBootstrap(factory?: WorkerFactory): StartBootstrapResult {
       nResamples: ui.nResamples,
       seed: ui.seed,
       confidence: ui.confidence,
+      includeBca: ui.includeBca,
     },
   };
   const source: BootstrapSource = { dataset, fit, configKey: currentBootstrapConfigKey() };
   const taskId = nextTaskId++;
   const c = ensureClient(factory);
-  useBootstrapStore.getState().begin(taskId, source, ui.nResamples, Date.now());
+  // Unified total: bootstrap replicates plus one jackknife refit per used
+  // observation. The engine reports the same total from its own callback.
+  const total = ui.nResamples + (ui.includeBca ? fit.residuals.length : 0);
+  useBootstrapStore.getState().begin(taskId, source, total, Date.now());
   c.start(taskId, input);
   return { ok: true, taskId };
 }

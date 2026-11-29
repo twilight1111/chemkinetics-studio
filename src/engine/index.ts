@@ -34,6 +34,8 @@ export {
   bootstrapResultToJson,
   bootstrapReplicatesToCsv,
   bootstrapParamsToCsv,
+  bootstrapBcaToCsv,
+  bootstrapJackknifeToCsv,
 } from './data/bootstrapExport';
 
 export {
@@ -54,8 +56,25 @@ export {
 export {
   bootstrapUncertainty,
   runBootstrap,
+  PARAMETRIC_BCA_ASSUMPTIONS,
   type RefitFn,
 } from './uncertainty/bootstrap';
+export {
+  computeBcaInterval,
+  bcaAdjustedQuantiles,
+  type BcaInput,
+  type BcaResult,
+  type BcaRejectionReason,
+} from './uncertainty/bca';
+export {
+  runJackknife,
+  jackknifeLooValues,
+  type JackknifeRecord,
+  type JackknifeSummary,
+  type JackknifeFailureReason,
+  type JackknifeOptions,
+  type JackknifeRefitFn,
+} from './uncertainty/jackknife';
 export {
   replicateSeed,
   estimateNoiseScale,

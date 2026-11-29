@@ -120,6 +120,36 @@ describe('bootstrapManager: run lifecycle', () => {
     expect(isBootstrapSourceLive()).toBe(true);
   });
 
+  it('forwards includeBca and counts jackknife refits in the initial total', () => {
+    const { dataset, fit } = fixture();
+    useDatasetStore.setState({ dataset });
+    useResultsStore.setState({ fitResult: fit });
+    const res = startBootstrap(factory);
+    if (!res.ok) throw new Error(res.error.message);
+    const posted = workers[0]?.posted[0];
+    if (posted?.type !== 'run') throw new Error('expected run message');
+    expect(posted.input.config.includeBca).toBe(true);
+    expect(useBootstrapStore.getState().progress).toEqual({
+      completed: 0,
+      total: 10 + fit.residuals.length,
+    });
+  });
+
+  it('includeBca=false keeps the historical total and passes it through', () => {
+    useBootstrapStore.setState({
+      config: { ...DEFAULT_BOOTSTRAP_CONFIG, nResamples: 10, includeBca: false },
+    });
+    const { dataset, fit } = fixture();
+    useDatasetStore.setState({ dataset });
+    useResultsStore.setState({ fitResult: fit });
+    const res = startBootstrap(factory);
+    if (!res.ok) throw new Error(res.error.message);
+    const posted = workers[0]?.posted[0];
+    if (posted?.type !== 'run') throw new Error('expected run message');
+    expect(posted.input.config.includeBca).toBe(false);
+    expect(useBootstrapStore.getState().progress).toEqual({ completed: 0, total: 10 });
+  });
+
   it('worker engine error lands in the store as error, not a result', () => {
     const { dataset, fit } = fixture();
     useDatasetStore.setState({ dataset });
@@ -145,11 +175,11 @@ describe('bootstrapManager: cancellation and races', () => {
     useResultsStore.setState({ fitResult: fit });
     const res = startBootstrap(factory);
     if (!res.ok) throw new Error(res.error.message);
-    return res.taskId;
+    return { taskId: res.taskId, fit };
   }
 
   it('cancel terminates the worker, keeps progress, produces no result', () => {
-    const taskId = startRunning();
+    const { taskId } = startRunning();
     workers[0]?.emit({ type: 'progress', taskId, completed: 4, total: 10 });
     const inflight = workers[0]?.onmessage;
     cancelBootstrap();
@@ -167,7 +197,7 @@ describe('bootstrapManager: cancellation and races', () => {
   });
 
   it('a new task after cancel is unaffected by the old task’s late messages', () => {
-    const oldTask = startRunning();
+    const { taskId: oldTask, fit } = startRunning();
     const oldHandler = workers[0]?.onmessage;
     cancelBootstrap();
     const newTask = startBootstrap(factory);
@@ -179,11 +209,73 @@ describe('bootstrapManager: cancellation and races', () => {
     expect(st.status).toBe('running');
     expect(st.taskId).toBe(newTask.taskId);
     expect(st.result).toBeNull();
-    expect(st.progress).toEqual({ completed: 0, total: 10 });
+    expect(st.progress).toEqual({ completed: 0, total: 10 + fit.residuals.length });
+  });
+
+  it('cancel during the jackknife/BCa phase discards the in-flight BCa result', () => {
+    const { taskId, fit } = startRunning();
+    const n = fit.residuals.length;
+    // Progress inside the unified budget: bootstrap replicates done, jackknife now running.
+    workers[0]?.emit({ type: 'progress', taskId, completed: 10 + 3, total: 10 + n });
+    expect(useBootstrapStore.getState().progress).toEqual({ completed: 13, total: 10 + n });
+    const inflight = workers[0]?.onmessage;
+    cancelBootstrap();
+    expect(workers[0]?.terminateCalls).toBe(1);
+    // A terminal done that would have carried jackknife + bcaMethod must NOT be written.
+    const bcaResult = {
+      status: 'completed',
+      nSuccessful: 10,
+      jackknife: { nSuccessful: n, nFailed: 0, valid: true },
+      bcaMethod: 'parametric-bca',
+    } as unknown as BootstrapResult;
+    inflight?.({ data: { type: 'done', taskId, result: bcaResult } });
+    const st = useBootstrapStore.getState();
+    expect(st.status).toBe('cancelled');
+    expect(st.result).toBeNull();
+    expect(st.progress).toEqual({ completed: 13, total: 10 + n });
+  });
+
+  it('a new task started after a cancelled BCa run is unaffected by the old task’s late BCa done', () => {
+    const { taskId: oldTask, fit } = startRunning();
+    const oldHandler = workers[0]?.onmessage;
+    cancelBootstrap();
+    const newTask = startBootstrap(factory);
+    if (!newTask.ok) throw new Error(newTask.error.message);
+    const bcaResult = {
+      status: 'completed',
+      jackknife: { valid: true },
+      bcaMethod: 'parametric-bca',
+    } as unknown as BootstrapResult;
+    oldHandler?.({ data: { type: 'done', taskId: oldTask, result: bcaResult } });
+    const st = useBootstrapStore.getState();
+    expect(st.status).toBe('running');
+    expect(st.taskId).toBe(newTask.taskId);
+    expect(st.result).toBeNull();
+    expect(st.progress).toEqual({ completed: 0, total: 10 + fit.residuals.length });
+  });
+
+  it('a pre-check refusal completes normally: no fabricated progress, terminal not-executed result, no stuck running', () => {
+    const { taskId, fit } = startRunning();
+    const n = fit.residuals.length;
+    const refused = {
+      status: 'not-executed',
+      notExecutedReason: 'fit-not-converged',
+      nAttempted: 0,
+      parameters: [],
+    } as unknown as BootstrapResult;
+    // A refusal emits no progress tick; the store must not invent one.
+    workers[0]?.emit({ type: 'done', taskId, result: refused });
+    const st = useBootstrapStore.getState();
+    expect(st.status).toBe('completed');
+    expect(st.result).toBe(refused);
+    expect(st.error).toBeNull();
+    expect(st.progress).toEqual({ completed: 0, total: 10 + n });
+    expect(activeBootstrapTaskId()).toBeNull();
+    expect(workers[0]?.terminateCalls).toBe(1);
   });
 
   it('starting over a running task terminates the old worker and guards its messages', () => {
-    const oldTask = startRunning();
+    const { taskId: oldTask } = startRunning();
     const oldHandler = workers[0]?.onmessage;
     const res = startBootstrap(factory);
     if (!res.ok) throw new Error(res.error.message);

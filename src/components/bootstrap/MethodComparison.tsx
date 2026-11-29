@@ -1,6 +1,7 @@
 import { Alert, Space, Table, Tag, Typography } from 'antd';
 import type { TableProps } from 'antd';
 import type { BootstrapResult, FitResult } from '@/engine';
+import { BCA_REJECTION_LABEL, buildMethodRows, type MethodRow } from './bcaDisplay';
 
 function fmt(v: number | null | undefined, digits = 4): string {
   if (v === null || v === undefined) return '—';
@@ -15,92 +16,104 @@ function ciText(ci: readonly [number | null, number | null] | null): string {
   return `[${lo}, ${hi}]`;
 }
 
-interface Row {
-  id: string;
-  unit: string;
-  p2se: number | null;
-  p2ci: [number | null, number | null] | null;
-  p3se: number | null;
-  p3ci: [number, number] | null;
-}
-
 interface Props {
   fit: FitResult;
   result: BootstrapResult;
 }
 
 /**
- * Side-by-side P2 (local normal approximation, JᵀWJ information matrix,
- * Student-t 95% CI) vs P3 (global parametric bootstrap, percentile CI at the
- * configured level). The two rest on different statistical assumptions and
- * are never presented as interchangeable.
+ * Side-by-side comparison of three intervals with different assumptions:
+ *   Wald      — P2 local normal approximation (JᵀWJ, Student-t, fixed 95%)
+ *   Percentile — P3 global parametric bootstrap, percentile CI
+ *   BCa       — P3 parametric bootstrap + original-data jackknife acceleration
+ * BCa diagnostics (z0, acceleration, adjusted alpha) and its rejection state
+ * are shown per parameter. A rejected BCa never hides or alters the percentile
+ * interval, and is never rendered as an overall bootstrap failure.
  */
 export default function MethodComparison({ fit, result }: Props) {
   const executed = result.status === 'completed';
+  const bcaRequested = result.bcaMethod === 'parametric-bca';
   const p3Pct = `${(result.confidence * 100).toFixed(0)}%`;
   const levelsDiffer = result.confidence !== 0.95;
+  const rows = buildMethodRows(fit, result);
 
-  const rows: Row[] = executed
-    ? result.parameters.map((p) => {
-        const u = fit.uncertainty.params[p.id];
-        return {
-          id: p.id,
-          unit: p.unit,
-          p2se: u?.standardError ?? null,
-          p2ci: u?.ci95 ?? null,
-          p3se: p.standardError,
-          p3ci: p.ci,
-        };
-      })
-    : Object.keys(fit.params).map((id) => {
-        const u = fit.uncertainty.params[id];
-        return {
-          id,
-          unit: fit.paramUnits[id] ?? '',
-          p2se: u?.standardError ?? null,
-          p2ci: u?.ci95 ?? null,
-          p3se: null,
-          p3ci: null,
-        };
-      });
-
-  const columns: NonNullable<TableProps<Row>['columns']> = [
+  const columns: NonNullable<TableProps<MethodRow>['columns']> = [
     { title: '参数', dataIndex: 'id', key: 'id', render: (v: string, r) => `${v} (${r.unit})` },
     {
-      title: 'P2 局部 SE（JᵀWJ 正态近似）',
-      dataIndex: 'p2se',
-      key: 'p2se',
-      render: (v: number | null) => fmt(v),
+      title: '点估计',
+      dataIndex: 'estimate',
+      key: 'estimate',
+      render: (v: number) => fmt(v, 6),
     },
     {
-      title: 'P2 95% CI（Student-t，固定 95%）',
-      dataIndex: 'p2ci',
-      key: 'p2ci',
+      title: 'Wald 95% CI（P2 局部 Student-t）',
+      dataIndex: 'waldCi',
+      key: 'waldCi',
       render: (v: [number | null, number | null] | null) => ciText(v),
     },
     {
-      title: 'P3 Bootstrap SE（经验分布 SD）',
-      dataIndex: 'p3se',
-      key: 'p3se',
-      render: (v: number | null) => (executed ? fmt(v) : '—（未执行）'),
+      title: `Percentile CI（P3，${p3Pct}）`,
+      dataIndex: 'percentileCi',
+      key: 'percentileCi',
+      render: (v: [number, number] | null) => {
+        if (!executed) return '—（未执行）';
+        if (v === null) return <Typography.Text type="secondary">—（已抑制）</Typography.Text>;
+        return (
+          <Space size={4}>
+            <span>{ciText(v)}</span>
+            {!result.intervalsReliable && <Tag color="red">不可靠</Tag>}
+          </Space>
+        );
+      },
     },
     {
-      title: `P3 百分位 CI（${p3Pct}）`,
-      dataIndex: 'p3ci',
-      key: 'p3ci',
+      title: `Parametric BCa CI（P3，${p3Pct}）`,
+      dataIndex: 'bcaCi',
+      key: 'bcaCi',
+      render: (_v: [number, number] | null, r) => {
+        if (!executed) return '—（未执行）';
+        if (!bcaRequested) return <Typography.Text type="secondary">—（未启用）</Typography.Text>;
+        if (r.bcaStatus === 'not-computed') return '—';
+        if (r.bcaStatus === 'rejected') return <Tag color="orange">已拒绝（保留 Percentile）</Tag>;
+        return <span>{ciText(r.bcaCi)}</span>;
+      },
+    },
+    {
+      title: 'BCa z₀',
+      dataIndex: 'z0',
+      key: 'z0',
+      render: (v: number | null) => (bcaRequested ? fmt(v) : '—'),
+    },
+    {
+      title: 'BCa 加速度 a',
+      dataIndex: 'acceleration',
+      key: 'acceleration',
+      render: (v: number | null) => (bcaRequested ? fmt(v) : '—'),
+    },
+    {
+      title: 'BCa 调整 α₁ / α₂',
+      dataIndex: 'adjustedAlpha',
+      key: 'adjustedAlpha',
       render: (v: [number, number] | null) =>
-        executed ? (
-          v === null ? (
-            <Typography.Text type="secondary">—（已抑制）</Typography.Text>
-          ) : (
-            <Space size={4}>
-              <span>{ciText(v)}</span>
-              {!result.intervalsReliable && <Tag color="red">不可靠</Tag>}
-            </Space>
-          )
-        ) : (
-          '—（未执行）'
-        ),
+        bcaRequested && v !== null ? `${fmt(v[0])} / ${fmt(v[1])}` : '—',
+    },
+    {
+      title: 'BCa 状态',
+      dataIndex: 'bcaStatus',
+      key: 'bcaStatus',
+      render: (v: MethodRow['bcaStatus']) => {
+        if (!bcaRequested) return <Tag>未启用</Tag>;
+        if (v === 'ok') return <Tag color="green">成功</Tag>;
+        if (v === 'rejected') return <Tag color="orange">拒绝</Tag>;
+        return <Tag>—</Tag>;
+      },
+    },
+    {
+      title: 'BCa 拒绝原因',
+      dataIndex: 'rejectionReasons',
+      key: 'rejectionReasons',
+      render: (v: MethodRow['rejectionReasons']) =>
+        v.length === 0 ? '—' : v.map((r) => BCA_REJECTION_LABEL[r]).join('；'),
     },
   ];
 
@@ -109,23 +122,25 @@ export default function MethodComparison({ fit, result }: Props) {
       <Alert
         type="info"
         showIcon
-        title="两种方法依赖不同的统计假设，不可混为一谈"
+        title="三种置信区间依赖不同的统计假设，不可混为一谈"
         description={
           <>
-            P2 是局部正态近似：由最优点处的 JᵀWJ 信息矩阵推导 SE，CI 用 Student-t
-            分布（小样本感知），固定 95% 置信水平，假设模型正确且误差近似高斯。 P3 是全局参数化
-            Bootstrap：以拟合预测为真值重采样噪声并重复拟合，SE 为经验分布标准差，CI
-            取百分位数，不依赖局部线性化，但依赖噪声模型正确、重拟合稳定且失败抽样随机。
+            Wald 是 P2 局部正态近似：由最优点处 JᵀWJ 信息矩阵推导 SE，CI 用 Student-t
+            分布，固定 95%，假设模型正确且误差近似高斯。Percentile 是 P3 全局参数化
+            Bootstrap：以拟合预测为真值重采样噪声并重复拟合，端点取成功复制的百分位数。
+            Parametric BCa 在 Percentile 基础上用同一参数化复制分布估计偏差校正 z₀，并用原始数据逐
+            (t, species) 观测 Jackknife 估计加速度 a，属混合方法；它不是经典非参数 BCa。
+            BCa 被拒绝时仅表示该方法不可用，Percentile 区间照常保留。
             {levelsDiffer && (
               <Typography.Text strong>
                 {' '}
-                注意：本次 P3 置信水平为 {p3Pct}，与 P2 的 95% 不同，二者区间宽度不能直接比较。
+                注意：本次 P3 置信水平为 {p3Pct}，与 Wald 的 95% 不同，区间宽度不能直接比较。
               </Typography.Text>
             )}
           </>
         }
       />
-      <Table<Row>
+      <Table<MethodRow>
         size="small"
         rowKey="id"
         columns={columns}
