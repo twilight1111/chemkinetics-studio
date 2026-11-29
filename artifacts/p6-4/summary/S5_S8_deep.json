@@ -1,0 +1,218 @@
+{
+  "generatedAt": "2026-11-29T09:53:01.589Z",
+  "S5": {
+    "scenario": "S5",
+    "R": 2000,
+    "parameters": {
+      "kf": {
+        "truth": 0.1,
+        "statusCounts": {
+          "closed": 503,
+          "bound-limited": 0,
+          "disconnected": 0,
+          "unbracketed": 1457,
+          "unavailable": 0,
+          "incomplete": 0,
+          "error": 40
+        },
+        "statusFailedPoints": {
+          "closed": 0,
+          "bound-limited": 0,
+          "disconnected": 0,
+          "unbracketed": 0,
+          "unavailable": 0,
+          "incomplete": 0,
+          "error": 0
+        },
+        "closed": {
+          "available": 503,
+          "covered": 491,
+          "coverage_conditional": 0.9761431411530815
+        },
+        "boundLimited": {
+          "n": 0,
+          "lower": 0,
+          "upper": 0,
+          "coveredSecondary": 0,
+          "coverageSecondary": null,
+          "meanWidth": null,
+          "note": "one-sided; excluded from primary (closed/two-sided) coverage"
+        },
+        "errorByStatus": {
+          "unbracketed": {
+            "n_with_error": 1457,
+            "mean_abs_error": 0.049409118439255204,
+            "median_abs_error": 0.031275851930775006,
+            "rmse": 0.08503048417867949
+          },
+          "closed": {
+            "n_with_error": 503,
+            "mean_abs_error": 0.05265551412198628,
+            "median_abs_error": 0.04770997336861035,
+            "rmse": 0.0604581662510616
+          }
+        },
+        "widthByStatus": {
+          "closed": {
+            "n_with_width": 503,
+            "mean_width": 0.3279946353369241,
+            "median_width": 0.3151368334081315
+          }
+        }
+      },
+      "kr": {
+        "truth": 0.2,
+        "statusCounts": {
+          "closed": 226,
+          "bound-limited": 0,
+          "disconnected": 0,
+          "unbracketed": 1734,
+          "unavailable": 0,
+          "incomplete": 0,
+          "error": 40
+        },
+        "statusFailedPoints": {
+          "closed": 0,
+          "bound-limited": 0,
+          "disconnected": 0,
+          "unbracketed": 0,
+          "unavailable": 0,
+          "incomplete": 0,
+          "error": 0
+        },
+        "closed": {
+          "available": 226,
+          "covered": 226,
+          "coverage_conditional": 1
+        },
+        "boundLimited": {
+          "n": 0,
+          "lower": 0,
+          "upper": 0,
+          "coveredSecondary": 0,
+          "coverageSecondary": null,
+          "meanWidth": null,
+          "note": "one-sided; excluded from primary (closed/two-sided) coverage"
+        },
+        "errorByStatus": {
+          "unbracketed": {
+            "n_with_error": 1734,
+            "mean_abs_error": 0.1157099400388947,
+            "median_abs_error": 0.08309351749622582,
+            "rmse": 0.18478321673795942
+          },
+          "closed": {
+            "n_with_error": 226,
+            "mean_abs_error": 0.0743478492539954,
+            "median_abs_error": 0.0743279902617463,
+            "rmse": 0.08113169722963819
+          }
+        },
+        "widthByStatus": {
+          "closed": {
+            "n_with_width": 226,
+            "mean_width": 0.5719579263993239,
+            "median_width": 0.5745198944642651
+          }
+        }
+      }
+    },
+    "fit": {
+      "status": {
+        "ok": 1960,
+        "invalid-quality": 38,
+        "not-converged": 2
+      },
+      "invalidQuality": 0,
+      "notConverged": 0
+    },
+    "note": "Profile status vocabulary has no separate \"one-sided\" status: bound-limited IS the one-sided case (one endpoint at the parameter bound). Closed (two-sided) coverage is primary; boundlimitedCovered is secondary and never mixed into the closed denominator.",
+    "trialAnyStatus": {
+      "unbracketed": 1457,
+      "closed": 226,
+      "error": 40,
+      "closed+unbracketed": 277
+    }
+  },
+  "S8": {
+    "scenario": "S8",
+    "description": "Model mismatch: CFO data (A,B only), FO fit, pseudo-true k",
+    "R": 1000,
+    "target": {
+      "k": 0.24130367910013342
+    },
+    "note": "Target is the pseudo-true value pi under the misspecified A->B fit, not the generator kinetic constants.",
+    "methods": {
+      "wald": {
+        "n": 1000,
+        "available": 995,
+        "availability": 0.995,
+        "covered_conditional": 995,
+        "coverage_conditional": 1,
+        "coverage_unconditional": 0.995
+      },
+      "percentile": {
+        "n": 1000,
+        "available": 995,
+        "availability": 0.995,
+        "covered_conditional": 995,
+        "coverage_conditional": 1,
+        "coverage_unconditional": 0.995
+      },
+      "bca": {
+        "n": 1000,
+        "available": 0,
+        "availability": 0,
+        "covered_conditional": 0,
+        "coverage_conditional": null,
+        "coverage_unconditional": 0,
+        "conditionalNote": "NA (no BCa interval available); reported as null, never 0%",
+        "rejected": 995,
+        "attempted": 995,
+        "notAttempted": 5
+      },
+      "profileClosed": {
+        "n": 1000,
+        "available": 945,
+        "availability": 0.945,
+        "covered_conditional": 945,
+        "coverage_conditional": 1,
+        "coverage_unconditional": 0.945
+      }
+    },
+    "fit": {
+      "status": {
+        "ok": 995,
+        "invalid-quality": 5
+      },
+      "qualify": {
+        "ok": 995,
+        "invalid": 5
+      }
+    },
+    "jackknife": {
+      "trialsWithJackknife": 995,
+      "attempts": 41790,
+      "failures": 6981,
+      "q_single_deletion": 0.16704953338119166,
+      "meanFailedPerTrial": 7.016080402010051,
+      "medianFailedPerTrial": 5,
+      "sdFailedPerTrial": 6.399017680646857,
+      "maxFailed": 30,
+      "distribution": {
+        "0": 0,
+        "1": 45,
+        "2": 68,
+        "3+": 882
+      },
+      "shareWithAtLeastOneFailure": 1,
+      "byFitQuality": {
+        "ok/ok": {
+          "n": 995,
+          "meanFailed": 7.016080402010051,
+          "medianFailed": 5
+        }
+      }
+    }
+  }
+}

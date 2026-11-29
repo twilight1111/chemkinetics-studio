@@ -76,6 +76,26 @@ MC_AUDIT=1 npx vitest run src/engine/analysis/monteCarlo/mcAudit.gated.test.ts
 
 审计输出：`artifacts/p6-4/summary/audit.json`。**未修改任何原始实验数据**；审计发现的任何问题本应通过修聚合逻辑并补回归解决，本轮未出现需修复的问题。
 
+### 3.1 原始文件直接复核（S1 / S2 / S6，不依赖进程退出码）
+
+审计器之外，另以只读脚本直接解析 `raw/<arm>/{trials.jsonl,config.json,meta.json}`，不复用聚合器逻辑，逐项核对（输出 `artifacts/p6-4/summary/S1_S2_S6_integrity.json`）：
+
+| 检查项 | S1 | S2 | S6 |
+|---|---|---|---|
+| `meta` 中 R / B 与 `manifest.json` 一致 | 2000 / 1000 | 2000 / 1000 | 2000 / 1000 |
+| `configHash` 由 `sha256(canonicalJson(buildStudyConfig))` 重算一致 | ✓ | ✓ | ✓ |
+| `masterSeed = 20261129`、scenarioId、gitSha | ✓ / `b77b4b7` | ✓ / `b77b4b7` | ✓ / `b77b4b7` |
+| JSONL 行数 = R（可解析行），损坏行 | 2000 / 0 | 2000 / 0 | 2000 / 0 |
+| trial ID 连续 `0..R−1`、无重复 | ✓ / 0 | ✓ / 0 | ✓ / 0 |
+| 每个 trial 派生种子为 uint32 且互不重复 | ✓ | ✓ | ✓ |
+| `datasetHash` 为 16 位十六进制指纹 | ✓ | ✓ | ✓ |
+| 四方法区块完整（bootstrap/bca/profile 按状态齐全） | ✓ | ✓ | ✓ |
+| 未完成 trial（缺区块/空参数但 fit 正常） | 0 | 0 | 0 |
+| 非收敛 fit（保留为完整 error 记录） | 6 | 6 | 0 |
+| 上游失败一致性（fit 失败 ⇒ bootstrap not-executed ⇒ bca not-attempted） | ✓ | ✓ | ✓ |
+
+> 进程退出码只说明批量循环结束；上表是对落盘字节的独立核对。S1/S2 各有 6 个非收敛 trial，其 `bootstrap.params={}`、`bca.params={}`、profile 为显式 `status:'error'`（`FIT_NOT_CONVERGED`）记录，属**合法完整失败记录**而非缺失。冻结引擎自 `b77b4b7` 起未改动（`git diff --stat b77b4b7 HEAD -- src/engine/uncertainty src/engine/fitting src/engine/models` 为空）。
+
 ---
 
 ## 4. 主矩阵条件覆盖率（S0–S8）
@@ -222,6 +242,28 @@ MC_AUDIT=1 npx vitest run src/engine/analysis/monteCarlo/mcAudit.gated.test.ts
 
 > 无条件覆盖率 = 可用率 × 条件覆盖率 恒等式已在审计 H 中逐单元验证（容差 1e-12）。BCa 的无条件覆盖显著低于其条件覆盖，原因完全是可用率损失；这与 §7 的 Jackknife 专项一致。**拒绝试验从未被从无条件分母删除。**
 
+### 5.1 统一指标口径（S0–S11，四方法 × 全参数槽）
+
+官方逐行数据在 `summary.csv`（150 行 = 16 臂 × 方法 × 参数槽），列定义严格按预注册：
+
+- `Available` / `Availability = Available / R`；
+- `Conditional coverage = Covered / Available`（**Available = 0 时为 NA，不写 0%**），附 Clopper–Pearson 95% CI；
+- `Unconditional coverage = Covered / R`，附 CP 95% CI；
+- `MCSE_cond = sqrt(C_cond(1−C_cond)/Available)`，`MCSE_uncond = sqrt(C_uncond(1−C_uncond)/R)`；
+- `Mean / Median width` 只对**可用且有限**的区间计算，`profile-bound-limited` 的单侧区间不计入 closed（双侧）分母；
+- `Failures` 为该臂该方法的拒绝/失败计数（保留于 `failures.csv`）。
+
+各方法 MCSE 量级（条件 / 无条件，取全部 150 行范围）：
+
+| 方法 | Available 范围 | MCSE_cond 范围 | MCSE_uncond 范围 | 典型失败模式 |
+|---|---|---|---|---|
+| Wald | 199–2000 | 0.0000–0.0181 | 0.0022–0.0186 | 无（可用率 ≥0.980） |
+| Percentile | 199–2000 | 0.0000–0.0187 | 0.0022–0.0192 | 无（可用率 ≥0.980） |
+| BCa | 0–1791 | 0.0050–0.0181（可用时） | 0.0000–0.0306 | Jackknife 删除失败（D8） |
+| Profile(closed) | 0–2000 | 0.0000–0.0147（可用时） | 0.0000–0.0147 | unbracketed / 拟合无效 |
+
+> 全部 150 行的完整数值见 `summary.csv` 与本次专项生成的 `artifacts/p6-4/raw/_scratch/full_tables.md`（scratch，不随仓库分发），后者逐行列出 availability、条件/无条件覆盖及 CP、MCSE、均值/中位宽度与失败计数。报告中所有表格均由同一持久化产物抽取，未手工改写数值。
+
 ---
 
 ## 6. 分方法适用性分析
@@ -254,6 +296,21 @@ MC_AUDIT=1 npx vitest run src/engine/analysis/monteCarlo/mcAudit.gated.test.ts
 - 错设：S8 closed 945/1000，覆盖 100%（宽区间平凡覆盖），无 BCa 那样的全面崩塌，但 unbracketed 50、error 5。
 - `profile-bound-limited` 状态在全部 16 臂中**出现 0 次**：本次 DGP 未触发边界受限分支，故该覆盖率行恒为 n/a（如实呈现，不隐藏）。
 
+### 6.5 S5 弱可辨识 Profile 状态专项（状态分层，不混合单双侧）
+
+Profile 的状态词汇表中**没有独立的 "one-sided"**：`bound-limited` 就是单侧情形（一个端点落在参数边界）。closed（双侧）覆盖是主口径；`boundLimitedCovered` 仅作次口径，**从未并入 closed 分母**。S5（R=2000，n_obs=42）逐参数状态：
+
+| 参数 | closed | bound-limited | disconnected | unbracketed | unavailable | incomplete | error | 合计 |
+|---|---|---|---|---|---|---|---|---|
+| kf | 503 | 0 | 0 | 1457 | 0 | 0 | 40 | 2000 |
+| kr | 226 | 0 | 0 | 1734 | 0 | 0 | 40 | 2000 |
+
+- 拟合状态：`ok 1960 / invalid-quality 38 / not-converged 2`；40 个 profile `error` 恰对应这 40 个无效引用拟合（38 `FIT_CONFIG_INVALID` + 2 `FIT_NOT_CONVERGED`），**不存在**引用拟合有效但 profile 抛错的槽。
+- trial 级（同时含 kf、kr）：两个参数都 closed **226**；至少一个 closed 但非全部 **277**；全部 unbracketed **1457**；error **40**。四类相加 = 2000，无重叠遗漏。
+- closed 的覆盖与宽度：kf 491/503 = **0.9761**，均值/中位宽 0.3280 / 0.3151；kr 226/226 = **1.0000**，0.5720 / 0.5745。closed 区间极宽，接近"用宽度换覆盖"。
+- unbracketed 与 closed 的估计误差（绝对值，同参数同单位）：kf unbracketed MAE 0.0494 / 中位 0.0313 / RMSE 0.0850，closed MAE 0.0527 / 中位 0.0477 / RMSE 0.0605；kr unbracketed MAE 0.1157 / 中位 0.0831 / RMSE 0.1848，closed MAE 0.0743 / 中位 0.0743 / RMSE 0.0811。
+- 解读：**括根失败不是简单的"估计更差"筛选**。kf 的 closed 子集 MAE 反而略高（0.0527 vs 0.0494），kr 的 closed 子集误差较小但覆盖率 100% 且更宽。Profile 能否 closed 取决于似然面形状（弱可辨识下沿平坦方向的边界/网格行为），与点估计误差只有弱关联。因此 S5 的 Profile 条件覆盖（97.6% / 100%）**不能**外推为"Profile 在弱可辨识下更好"；其可用率仅 0.2515 / 0.1130。
+
 ---
 
 ## 7. S0 Jackknife 专项（BCa 可用性根因与独立性诊断）
@@ -281,7 +338,35 @@ MC_AUDIT=1 npx vitest run src/engine/analysis/monteCarlo/mcAudit.gated.test.ts
 - Percentile 整体 0.96；在 BCa 不可用子集上 Percentile 覆盖 43/43 = 1.00；在 BCa 可用子集上 149/157 = 0.949。
 - 难度对比（中位）：可用 trial 估计误差 5.01e-4 / SE 7.58e-4 / 目标 3.91e-3；不可用 trial 估计误差 4.20e-4 / SE 7.56e-4 / 目标 3.90e-3——**两子集难度接近**，BCa 不可用并非简单"更难"筛选。但不可用子集 Percentile 100% 覆盖提示这些 trial 的区间偏宽、更易覆盖，**从无条件分母删除会人为抬高 BCa 表象覆盖**——因此报告坚持无条件口径。
 
-### 7.4 冻结规则保护（本轮严格遵守）
+### 7.4 S8 模型失配专项（BCa 0/995 的根因分布）
+
+`MC_DIAG=1 MC_DIAG_SCENARIO=S8` 全量重放 1000 个 trial（995 个成功 bootstrap + 5 个 invalid-quality 明确未执行），逐项证明重放与归档记录一致（数据集指纹、种子、fit 参数、bootstrap/BCa 区间、Jackknife 计数/有效标志），原始结果 `artifacts/p6-4/summary/S8_jackknife_diag.json`。
+
+- 可用性对照（同一数据集/拟合）：Wald 995/1000、Percentile 995/1000、Profile-closed 945/1000、**BCa 0/1000**（995 rejected + 5 not-attempted）。BCa 条件覆盖 = **NA**（无可用区间），无条件覆盖 0；**不把 NA 写成 0%**。
+- Jackknife 总量：995 trial × 42 删除点 = **41,790** 次 LOO 重拟合，失败 **6,981**，单删失败率 **q = 0.1670**（是 S0 的 0.0081 的约 20 倍）。
+- 每 trial 失败次数：均值 **7.02**、中位 **5**、标准差 6.40、最大 **30**（42 个删除点中有 30 个失败）；分布 {0:0, 1:45, 2:68, 3+:882}。**100% 的 trial 至少 1 次失败** → 在 D8（`nFailed===0`）下 BCa 被结构性拒绝，而非随机抽样波动。
+- 5 个 invalid-quality trial 的 bootstrap 均为 `not-executed (fit-invalid-quality)`、BCa `not-attempted`、无 Jackknife；这与冻结的可用性嵌套一致，已逐项校验。
+- **失败原因**：`invalid-quality` **6,347**（90.9%）、`not-converged` **634**（9.1%）、边界命中 **0**。多数 LOO 重拟合虽数值收敛，但被科学质量门判为 invalid——失配模型的删除样本落在质量门之外的频率极高。
+- **物种/时间集中度**（失败按删除点聚合；每点 995 次尝试）：
+
+| 维度 | 尝试 | 失败 | q | 说明 |
+|---|---|---|---|---|
+| 物种 A | 20,895 | 3,163 | 0.1514 | 21/21 个时间点均出现过失败 |
+| 物种 B | 20,895 | 3,818 | 0.1827 | 仅 9/21 个时间点出现失败，但集中在早期 |
+| t=0 | 1,990 | 1,294 | **0.6503** | A@0 在 **995/995** 个 trial 全部失败 |
+| t=9 | 1,990 | 960 | 0.4824 | B@9 930/995 |
+| t=12 | 1,990 | 921 | 0.4628 | B@12 855/995 |
+| t=6 | 1,990 | 775 | 0.3894 | B@6 772/995 |
+| t=15 | 1,990 | 696 | 0.3497 | B@15 600/995 |
+| t=21–48 | 各 1,990 | 110–167 | 0.055–0.084 | 中后段失败率低但非零 |
+| t=60 | 1,990 | 215 | 0.1080 | 末端略回升 |
+
+- 集中度：**前 1 个删除点占全部失败 14.3%，前 5 个占 59.5%，前 12 个占 79.0%**；42 个删除点中 30 个至少失败一次。失败不是均匀散布，而是由初始时刻（t=0）与 B 物种早期点的删除系统性触发，其余失败作为背景存在。
+- 机制：t=0 的删除移除了初始浓度锚点之一，在"CFO 生成、FO 拟合"的失配结构下使剩余数据无法满足拟合质量门；因此**几乎每个 trial 都至少包含 A@0 这一必然失败点**。D8 的全或无规则在此结构下必然拒绝 BCa，与随机种子无关。
+
+> 结论：失配模型下 BCa 的完全不可用不是"个例失败"，而是**逐点删除重拟合在整个设计空间系统性失败**，且由少数关键删除点（尤其 A@0）主导；同时 Wald/Pct/Profile 的 99.5%/94.5% "覆盖"来自极宽区间（中位宽 0.40–0.80）对伪真值的平凡覆盖，不能作为推断有效的证据。
+
+### 7.5 冻结规则保护（本轮严格遵守）
 
 本轮**未**修改 `jackknife.ts`、未修改 `bca.ts`、未放宽 D8、未自动忽略失败观测、未以部分 Jackknife 冒充完整 BCa、未为提升可用率改动拒绝条件。以上仅新增事后分析与报告，列入 P6-4 方法适用性专项。
 
@@ -291,12 +376,45 @@ MC_AUDIT=1 npx vitest run src/engine/analysis/monteCarlo/mcAudit.gated.test.ts
 
 ### 8.1 S9：优化器起点（multiStart 1 vs 3，同 S1 数据，R=300）
 
-逐 trial 对照（`S9-A` vs `S9-B`，脚本直接从 `raw/*/trials.jsonl` 比对）：
+配对设计：S9-A 固定初值 `{k1:0.1,k2:0.05}`、multiStart=1；S9-B 模型默认初值、multiStart=3。两臂 **utils 数据集与种子完全配对**（`datasetMismatch=0`、`seedMismatch=0`），差异仅来自起点策略。完整配对结果 `artifacts/p6-4/summary/S9B_paired.json`。
 
-- 点估计与 CI 数值差异 **≤5.1e-10**（相对 ≤6.3e-9）——本质为同一解，仅浮点末位不同。
-- Wald / Percentile / Profile：可用性与覆盖标志在 **300/300 trial 完全一致**。
-- **BCa：可用性 192 vs 171（每参数 41 个 trial 翻转）**，覆盖标志 262/300 一致。
-- 结论：**优化器起点对 Wald/Percentile/Profile 推断无实质影响；对 BCa 可用性有实质影响（−11pp）**，因为 LOO 重拟合在不同起点下收敛/失败结果不同。BCa 可用率对优化器配置敏感，是一个稳健性隐患。
+#### (A) BCa 可用性翻转方向
+
+- 41 个 trial 发生可用性翻转，且 k1/k2 **同 trial 同向翻转**（同一 trial 的 LOO 失败同时决定两个参数的 BCa 可用性）。
+- 方向：**A 可用 / B 不可用 = 31**；A 不可用 / B 可用 = 10。McNemar 精确双侧 **p = 0.00145**。
+- 配对比率差（A−B）= **+0.070**，95% CI **[0.0289, 0.1111]**；B 相对 A 的可用性 OR = 0.333。
+- 结论：在本对照中 multiStart=3 **并未提高** BCa 可用率（192 → 171），反而显著降低；不能定义为"更优"。
+
+#### (B) 配对组间参数恢复与区间表现
+
+| 指标 | S9-A（multiStart=1） | S9-B（multiStart=3） | 配对差异 |
+|---|---|---|---|
+| k1 偏差 / RMSE | 2.1795e-5 / 6.3575e-4 | 2.1795e-5 / 6.3575e-4 | 差异 <1e-11 |
+| k2 偏差 / RMSE | 9.5570e-6 / 1.5155e-4 | 9.5570e-6 / 1.5155e-4 | 差异 <1e-11 |
+| Percentile 可用率 | 298/300 (0.9933) | 298/300 (0.9933) | 0 |
+| Percentile 条件覆盖 k1 / k2 | 0.9396 / 0.9597 | 0.9396 / 0.9597 | 配对不一致 0/0 |
+| Percentile 中位宽度 k1 / k2 | 2.3571e-3 / 6.0785e-4 | 2.3571e-3 / 6.0785e-4 | 0 / 0 |
+| BCa 条件覆盖 k1 / k2 | 0.9323 / 0.9531 | 0.9415 / 0.9591 | 配对不一致 0/0（共同可用 161 对） |
+| BCa 无条件覆盖 k1 / k2 | 0.5967 / 0.6100 | 0.5367 / 0.5467 | 由可用率差异驱动 |
+| Jackknife 失败数（总） | 203 / 18774 | 274 / 18774 | 见 (C) |
+
+- 点估计：最大绝对差 **5.07e-10**（k1）、5.07e-11（k2），相对差 ≤6.3e-9——**参数恢复能力无实质差异**。
+- Percentile：覆盖标志、宽度**逐 trial 完全一致**（配对覆盖不一致 0/0）；仅端点末位浮点变化（CI 变化 95/300 trial，但覆盖不变）。
+- BCa：在共同可用的 161 对 trial 上，**覆盖标志完全一致**（不一致 0/0）。S9-B 表面条件覆盖略高（0.9415 vs 0.9323）来自**可用子集改变**，不是校准改善。
+
+#### (C) 配对检验与效应量
+
+- Jackknife 总失败：A 203、B 274（同一 298 对、每对 42 次删除尝试，分母相同）。
+- 每 trial 失败数：均值 0.681 → 0.919；中位均为 0；分布 A {0:192,1:55,2:25,3+:26}，B {0:171,1:56,2:24,3+:47}——差异集中在 **3+ 失败尾部**（26 → 47）。
+- 39 个 trial 失败数增加、11 个减少、248 不变；符号检验双侧 **p = 9.0e-5**；平均差 +0.238，95% CI [0.134, 0.342]。
+- Spearman（相对参数变化量，Δ失败数）= **0.35**（探索性关联，不作因果解释）。
+- 拟合变化计数（诚实披露两种定义）：严格不等 **96/300**；容差 >1e-12 视为变化 **93/300**；Percentile CI 端点在浮点末位变化 **95/300**。
+
+#### (D) LOO 重拟合是否因优化器改变更易失败
+
+- 机制事实：`jackknife.ts` 的 LOO 重拟合**总是**以引用拟合的 `fit.params` 热启动、`multiStart=1`（见 [jackknife.ts:135](file:///D:/图片/workspace/src/engine/uncertainty/jackknife.ts#L135)），不继承 S9-B 的 multiStart=3。两臂引用拟合仅差 ~5e-10，却导致 41 个可用性翻转。
+- 因此效应不是"multiStart=3 的 LOO 更强/更弱"，而是 **BCa 可用性在极小起点扰动下对 D8 阈值呈高敏感性**：0.07 的可用率差与 1e-10 量级的拟合差异并存，说明可用率是一个接近数值噪声放大的离散判据。
+- 不能把 multiStart=3 简单定义为更优：它未改善参数恢复或 Percentile 推断，且在本数据上显著降低 BCa 可用率并增加 LOO 失败。优化器配置应视为**影响 BCa 可用性报告的敏感性因素**，而非质量优劣指标。
 
 ### 8.2 S10：B=1000 是否足够（G8）
 
@@ -366,6 +484,8 @@ MC_AUDIT=1 npx vitest run src/engine/analysis/monteCarlo/mcAudit.gated.test.ts
 
 > 失败全部保留于 `failures.csv`，无静默剔除。
 
+补充：`failures.csv` 按**方法级拒绝**记录（每个试验一行）。S8 的 995 个 BCa 拒绝在逐删除点层面展开为 41,790 次 LOO 重拟合、6,981 次失败（`invalid-quality 6,347` + `not-converged 634`，边界命中 0），集中度见 §7.4；该展开来自独立重放（`S8_jackknife_diag.json`），不修改 `failures.csv` 的原始口径。S8 Profile 的 50 个 unbracketed 与 5 个 `FIT_CONFIG_INVALID` 均保留。
+
 ---
 
 ## 11. 局限与未完成项（如实登记）
@@ -376,6 +496,9 @@ MC_AUDIT=1 npx vitest run src/engine/analysis/monteCarlo/mcAudit.gated.test.ts
 4. **S10 的"独立性"实现说明**：Backlog 原写"2 master seed × B∈{1000,2000}"；实际实现为**同一 master seed 下两条 bootstrap 子流（boot / boot-alt）**，用于检验 B 与流的联合稳健性。这是对"同数据、同 master 流"G8 口径的等价强化，但与 Backlog 字面描述略有差异，特此披露。
 5. **S7/S8 为"假设错配"场景**：其欠覆盖/过覆盖反映模型或权重错设，不是实现缺陷；已在结果中明确区分。
 6. **S5 弱可辨识的 Profile 覆盖率基于很小的 closed 子集**（kf 503、kr 226），条件覆盖率的解释力有限，应以可用率 + unbracketed 计数为主。
+7. **S9-A/B 对照捆绑了两个因素**（初始值策略 + multiStart），不是单一 multiStart 的随机对照；结论"multiStart=3 未改善"仅适用于本配对对照，不能外推到所有起点/优化器配置。
+8. **S8 的目标值是伪真值** `k = 0.2413`（失配 A→B 模型下的概率极限），不是生成器动力学常数；其 99.5%–100% 覆盖是宽区间对伪真值的平凡覆盖，不表示对生成器参数的有效推断。
+9. **S8 Jackknife 逐删除点信息来自确定性重放**（1,195 秒），不是原始 JSONL 常驻字段；重放已逐 trial 校验数据集指纹、种子、fit 参数、bootstrap/BCa 区间与 Jackknife 计数一致（995/995），原始数据未修改。
 
 ---
 
@@ -391,6 +514,26 @@ MC_AUDIT=1 npx vitest run src/engine/analysis/monteCarlo/mcAudit.gated.test.ts
 
 **因此，不存在"在所有场景全面最优"的方法。** 选择应依据数据条件：良态用任一皆可（关注样本成本与可用率）；弱可辨识须警惕 Profile 括根失败与 Wald 过覆盖；错设场景应优先报告"假设不成立"而非盲目信任任何区间；BCa 的条件优势必须与"可用率筛选偏差"一并报告（见 §7）。
 
+### 12.1 六个科学问题的数据回答
+
+**Q1. BCa 可用性是否因 multiStart=3 而改善？**
+否。同数据配对（R=300）下，multiStart=3 的 BCa 可用率 171/300 < 192/300（A−B = +0.070，95% CI [0.0289, 0.1111]，McNemar p=0.0015）；参数恢复差异 <1e-11。41 个翻转与 1e-10 量级的引用拟合差异并存，且 LOO 重拟合固定 `multiStart=1`、以引用拟合热启动。**BCa 可用性对起点微扰高度敏感，不能作为优化器优劣或方法质量的指标。**
+
+**Q2. 模型失配是否是 Jackknife 失败的直接原因？**
+是，且是结构性的（S8）：995 个可 bootstrap 的 trial **全部**至少 1 次 LOO 失败（0 失败 trial = 0）；41,790 次删除尝试失败 6,981，q = 0.1670，每 trial 均值 7.02、中位 5、最大 30，3+ 失败占 882/995。D8 要求 `nFailed===0`，因此 BCa 可用率恰为 **0/995**（条件覆盖 NA，不伪造 0%）。同一批数据上 Wald/Pct 可用 995/1000、Profile-closed 945/1000，说明失败特异于"逐点删除+重拟合"而非数据本身无法拟合。详见 §7.4。
+
+**Q3. 弱可辨识是否导致 Profile 无法括根？**
+是。S5 的 4,000 个参数槽中 3,191 为 unbracketed（kf 1457、kr 1734），closed 仅 503 / 226（可用率 0.2515 / 0.1130）；bound-limited/one-sided 为 0。closed 子集覆盖 0.976 / 1.000 但区间极宽（0.328 / 0.572），且 closed 与否和点估计误差只有弱关联（kf closed 的 MAE 反而略高）。**Profile 在弱可辨识下的高条件覆盖是"窄子集 + 宽区间"的产物，不能外推。**
+
+**Q4. Wald 高可用率是否意味着可靠覆盖？**
+否。S7（异方差按 OLS）Wald k2 可用率 0.994，但条件覆盖 **0.8883**（CP [0.8671, 0.9072]），无条件 0.883；Percentile 0.8823、BCa 0.8850、Profile 0.8853 同步欠覆盖。S5 则相反：Wald 可用率 0.980、覆盖 0.968（过覆盖）。**可用率与校准是两个维度；Wald 的局部二次近似在权重/模型错设下会系统性失调。**
+
+**Q5. Percentile 在优化器改变下是否稳定？**
+在 S9 对照中稳定：覆盖标志与宽度逐 trial 完全一致，点估计最大差 5e-10，95/300 个 CI 端点仅在浮点末位变化；配对覆盖不一致 0/0。但其稳定性不等于正确性：S2/S3 对 k2 轻微欠覆盖（0.937/0.932），S7 k2 欠覆盖至 0.882；S10 显示 B=1000→2000 在流 b 有 1/200 的覆盖翻转（恰处 G8 边界）。**Percentile 对起点稳健，但对 B、样本量与权重错设并非免疫。**
+
+**Q6. 结论是否依赖场景？**
+是，且依赖性强。良态（S1/S4/S6）四方法条件覆盖均接近 0.95，差异主要在可用率（BCa 0.60–0.90，其余 ≥0.99）；弱可辨识（S5）Wald/Pct 过覆盖、Profile 括根崩塌；低 SNR/小样本（S2/S3）Pct/BCa 轻度欠覆盖；异方差错配（S7）四方法对 k2 一致欠覆盖；模型错设（S8）BCa 完全不可用、其余以极宽区间平凡覆盖。**没有任何方法在所有场景全面占优；方法选择必须由场景与可用率共同决定。**
+
 ---
 
 ## 13. 复现命令
@@ -404,6 +547,8 @@ MC_AGGREGATE=1 npx vitest run src/engine/analysis/monteCarlo/mcAggregate.gated.t
 MC_FIGURES=1  npx vitest run src/engine/analysis/monteCarlo/mcFigures.gated.test.ts
 # S0 Jackknife 专项重放
 MC_DIAG=1     npx vitest run src/engine/analysis/monteCarlo/mcJackknifeDiag.gated.test.ts
+# S8 失配专项重放（约 20 分钟，输出 S8_jackknife_diag.json）
+MC_DIAG=1 MC_DIAG_SCENARIO=S8 npx vitest run src/engine/analysis/monteCarlo/mcJackknifeDiag.gated.test.ts
 ```
 
 图表产物：`artifacts/p6-4/figures/{coverage,width,availability}.svg`（见 `P6-4_Implementation_Report.md` §图表）。
