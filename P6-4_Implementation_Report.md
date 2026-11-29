@@ -130,12 +130,13 @@
 1. G4 不通过（BCa 可用率 0.597 S1 / 0.896 S4）——属结论，非缺陷；提升需修改冻结的 D8，另立任务且需人工批准。
 2. ~~Profile 网格密度敏感性（31/81/201 点对比）未运行~~ **已在 P6-4-F 阶段 4 用配对实验关闭**：同一数据集/同一引用拟合、同端点仅改网格点数，状态/覆盖/宽度逐 trial 完全一致，端点差 ≤3.9e-12（见 Coverage Results §8.4、`summary/profile_grid_sensitivity.json`）。
 3. ~~`profile-bound-limited` 分支在全部臂 0 触发，未构造专门触发场景~~ **已在 P6-4-F 阶段 5 构造并验证**：纯函数 8 状态分类矩阵 + 真实拟合单侧触发（收缩下界得上界内点、`status=bound-limited`、`boundaryLimited={lower:true,upper:false}`、`wouldCountAsClosed=false`）；`bound-limited` 与 `unbracketed` 状态互斥，且依 `trial.ts` 记账规则不计入双侧闭合覆盖率（见 Coverage Results §8.5、`summary/bound_limited_verification.json`）。
-4. S10 以"同 master seed 两条 boot 子流"实现，与 Backlog 字面"2 master seed"略异，已在结果报告披露。
+4. S10 以"同 master seed 两条 boot 子流"实现，与 Backlog 字面"2 master seed"略异。二者**不构成统计等价**：S10 直接验证的是"A. 固定数据集下的独立 Bootstrap 子流"，**不验证**"B. 完整实验层面的独立 master-seed 重复"（四臂共享同一批数据）。已在结果报告 §8.2.1 / §11.4 严格界定，原始数据未改、未重跑。
 5. S5 Profile 条件覆盖基于很小 closed 子集，解释力有限，以可用率 + unbracketed 计数为准。
 6. S9-A/B 的**有效初值与 bounds 完全相同**（S9-A 显式 `initialParams {k1:0.1,k2:0.05}`，S9-B 省略但模型默认同为 `{0.1,0.05}`，bounds 均为 `[1e-6,1e3]`），唯一有效差异是 multiStart（1 vs 3）；`configHash` 差异仅来自序列化。P6-4-E 曾将其表述为"打包初值策略与 multiStart 两因素"，该表述**已撤回**。确定性重放证明 41/41 可用性翻转可逐位复现（数据集哈希/拟合/JK 计数零失配），机制为引用拟合 ~1e-10 扰动经 Jackknife 热启动在 t=0 弱信息点放大对 D8 全或无阈值的敏感性（详见 Coverage Results §8.1(E) 与 `summary/S9B_attribution.json`）。不将其定义为 multiStart=3 更优。
 7. S8 的覆盖真值是失配模型下的伪真值 `k=0.2413036791`，非生成器动力学常数。
 8. S8 Jackknife 逐点失败分布来自独立全量重放（约 1,195 s），非原始 JSONL 自带字段；重放次数、种子与原始 trial 完全一致。
 9. S8 条件覆盖在 0 个可用 BCa 区间时报告 NA，不写 0%。
+10. **G8 复合判定 = 不可验证**：Coverage 子判据：通过（边界值 1/200 = 0.005）。Endpoint 子判据：不可验证，原因是预登记未固定统计量定义。Composite G8：不可验证。详见 `P6-4_G8_Decision.md` 与 Coverage Results §8.2–§8.2.1；不事后挑选更宽松的定义。
 
 ---
 
