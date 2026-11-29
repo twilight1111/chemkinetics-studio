@@ -2,11 +2,13 @@
   "archive": {
     "filename": "P6-4_Raw_Archive_20261129.tar.gz",
     "sha256": "2fedafb6e0927560c802215a28a699a78c7cddda55e25370e85a69a392bc9bad",
-    "bytes": 6722858
+    "bytes": 6722858,
+    "devicePath": "<EXTERNAL_DEVICE>/P6-4_Raw_Archive_20261129.tar.gz"
   },
-  "restoreSource": "extracted archive into fresh temp dir on same host (NOT an independent copy)",
+  "restoreSource": "EXTERNAL DEVICE <EXTERNAL_DEVICE> (removable USB) -> extracted into a fresh temp dir on host",
+  "independentCopy": true,
   "extractRoot": "<LOCAL_PATH>",
-  "checkedAt": "2026-11-29T15:08:19.913Z",
+  "checkedAt": "2026-11-29T15:41:08.254Z",
   "arms": [
     {
       "arm": "S0",
@@ -418,6 +420,7 @@
     "totalTrials": 16100,
     "allHashesOk": true,
     "allArmsOk": true,
+    "archiveShaMatch": true,
     "manifestProblems": []
   }
 }
