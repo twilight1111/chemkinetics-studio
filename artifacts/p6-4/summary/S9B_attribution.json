@@ -1,0 +1,2522 @@
+{
+  "generatedAt": "2026-11-29T11:06:45.740Z",
+  "arms": [
+    "S9-A",
+    "S9-B"
+  ],
+  "N": 300,
+  "pairing": {
+    "datasetMismatch": 0,
+    "seedMismatch": 0
+  },
+  "storedConfigs": {
+    "A": {
+      "configHash": "3f9088696ce9b47d6c439e2f5ed41872b57e1194bf7e09bbf101e9183aa50cc4",
+      "masterSeed": 20261129
+    },
+    "B": {
+      "configHash": "750b91f1b08909a7c5e9d7239d6d027fc117d04e1609aee4ef1d0393523f4d09",
+      "masterSeed": 20261129
+    }
+  },
+  "modelDefaults": {
+    "initial": {
+      "k1": 0.1,
+      "k2": 0.05
+    },
+    "bounds": {
+      "k1": [
+        0.000001,
+        1000
+      ],
+      "k2": [
+        0.000001,
+        1000
+      ]
+    }
+  },
+  "effectiveConfig": {
+    "A": {
+      "modelId": "consecutive-first-order",
+      "explicitInitialParams": {
+        "k1": 0.1,
+        "k2": 0.05
+      },
+      "resolvedInitialParams": {
+        "k1": 0.1,
+        "k2": 0.05
+      },
+      "explicitBounds": null,
+      "resolvedBounds": {
+        "k1": [
+          0.000001,
+          1000
+        ],
+        "k2": [
+          0.000001,
+          1000
+        ]
+      },
+      "multiStart": 1
+    },
+    "B": {
+      "modelId": "consecutive-first-order",
+      "explicitInitialParams": null,
+      "resolvedInitialParams": {
+        "k1": 0.1,
+        "k2": 0.05
+      },
+      "explicitBounds": null,
+      "resolvedBounds": {
+        "k1": [
+          0.000001,
+          1000
+        ],
+        "k2": [
+          0.000001,
+          1000
+        ]
+      },
+      "multiStart": 3
+    },
+    "initialParamsNumericallyEqual": true,
+    "boundsEqual": true,
+    "multiStartDiffers": true,
+    "conclusion": "Explicit S9-A initialParams equal the consecutive-first-order model defaults, so the only effective optimizer difference is multiStart (1 vs 3). multiStart also adds two seeded starts and splits the per-start evaluation budget."
+  },
+  "fitDiffDistribution": {
+    "k1": {
+      "bins": {
+        "equal": 204,
+        "gt0_le1e15": 0,
+        "gt1e15_le1e12": 3,
+        "gt1e12_le1e10": 56,
+        "gt1e10": 37
+      },
+      "nNonzero": 96,
+      "minNonzero": 1.80855330711438e-13,
+      "medianNonzero": 6.785559614197467e-11,
+      "p95Nonzero": 3.2032837840589856e-10,
+      "maxNonzero": 5.070767139514487e-10
+    },
+    "k2": {
+      "bins": {
+        "equal": 204,
+        "gt0_le1e15": 0,
+        "gt1e15_le1e12": 24,
+        "gt1e12_le1e10": 72,
+        "gt1e10": 0
+      },
+      "nNonzero": 96,
+      "minNonzero": 7.575190474895521e-14,
+      "medianNonzero": 7.240284760623439e-12,
+      "p95Nonzero": 3.4648129851322373e-11,
+      "maxNonzero": 5.072198910882619e-11
+    }
+  },
+  "jackknifeControl": {
+    "fitEqualTrials": 202,
+    "fitEqualJkFailDiff": 0,
+    "fitChangedTrials": 96,
+    "fitChangedJkFailDiff": 50,
+    "fitChangedValidFlip": 41
+  },
+  "flips": {
+    "n": 41,
+    "indices": [
+      2,
+      6,
+      10,
+      13,
+      17,
+      23,
+      25,
+      38,
+      39,
+      40,
+      45,
+      52,
+      55,
+      60,
+      65,
+      74,
+      76,
+      103,
+      104,
+      112,
+      120,
+      121,
+      123,
+      135,
+      136,
+      155,
+      170,
+      180,
+      190,
+      195,
+      201,
+      212,
+      227,
+      232,
+      247,
+      251,
+      263,
+      278,
+      279,
+      289,
+      291
+    ],
+    "aOnly": [
+      10,
+      13,
+      17,
+      25,
+      38,
+      40,
+      52,
+      55,
+      60,
+      65,
+      76,
+      103,
+      104,
+      120,
+      123,
+      135,
+      136,
+      155,
+      170,
+      190,
+      195,
+      201,
+      212,
+      227,
+      232,
+      251,
+      263,
+      278,
+      279,
+      289,
+      291
+    ],
+    "bOnly": [
+      2,
+      6,
+      23,
+      39,
+      45,
+      74,
+      112,
+      121,
+      180,
+      247
+    ]
+  },
+  "replayReproducibility": {
+    "replayedTrials": 41,
+    "datasetHashMismatch": 0,
+    "fitExactMismatch": 0,
+    "fitMaxAbsMismatch": 0,
+    "jackknifeFailedMismatch": 0,
+    "jackknifeValidMismatch": 0,
+    "reproducedFlips": 41
+  },
+  "perTrial": [
+    {
+      "trialIndex": 2,
+      "direction": "B-only-available",
+      "fitDiff": {
+        "k1": 2.2837451374435602e-10,
+        "k2": 1.9747745105824777e-12
+      },
+      "jackknife": {
+        "A": {
+          "nFailed": 1,
+          "valid": false,
+          "failures": [
+            {
+              "observationIndex": 12,
+              "t": 12,
+              "species": "A",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            }
+          ]
+        },
+        "B": {
+          "nFailed": 0,
+          "valid": true,
+          "failures": []
+        },
+        "failuresOnlyInA": [
+          {
+            "observationIndex": 12,
+            "t": 12,
+            "species": "A",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          }
+        ],
+        "failuresOnlyInB": []
+      }
+    },
+    {
+      "trialIndex": 6,
+      "direction": "B-only-available",
+      "fitDiff": {
+        "k1": 2.9235391885151785e-11,
+        "k2": 3.0441343890075245e-12
+      },
+      "jackknife": {
+        "A": {
+          "nFailed": 3,
+          "valid": false,
+          "failures": [
+            {
+              "observationIndex": 0,
+              "t": 0,
+              "species": "A",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            },
+            {
+              "observationIndex": 1,
+              "t": 0,
+              "species": "B",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            },
+            {
+              "observationIndex": 2,
+              "t": 0,
+              "species": "C",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            }
+          ]
+        },
+        "B": {
+          "nFailed": 0,
+          "valid": true,
+          "failures": []
+        },
+        "failuresOnlyInA": [
+          {
+            "observationIndex": 0,
+            "t": 0,
+            "species": "A",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          },
+          {
+            "observationIndex": 1,
+            "t": 0,
+            "species": "B",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          },
+          {
+            "observationIndex": 2,
+            "t": 0,
+            "species": "C",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          }
+        ],
+        "failuresOnlyInB": []
+      }
+    },
+    {
+      "trialIndex": 10,
+      "direction": "A-only-available",
+      "fitDiff": {
+        "k1": 1.4172343854035319e-10,
+        "k2": 7.888554393042924e-12
+      },
+      "jackknife": {
+        "A": {
+          "nFailed": 0,
+          "valid": true,
+          "failures": []
+        },
+        "B": {
+          "nFailed": 4,
+          "valid": false,
+          "failures": [
+            {
+              "observationIndex": 0,
+              "t": 0,
+              "species": "A",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            },
+            {
+              "observationIndex": 1,
+              "t": 0,
+              "species": "B",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            },
+            {
+              "observationIndex": 2,
+              "t": 0,
+              "species": "C",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            },
+            {
+              "observationIndex": 43,
+              "t": 42,
+              "species": "B",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            }
+          ]
+        },
+        "failuresOnlyInA": [],
+        "failuresOnlyInB": [
+          {
+            "observationIndex": 0,
+            "t": 0,
+            "species": "A",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          },
+          {
+            "observationIndex": 1,
+            "t": 0,
+            "species": "B",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          },
+          {
+            "observationIndex": 2,
+            "t": 0,
+            "species": "C",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          },
+          {
+            "observationIndex": 43,
+            "t": 42,
+            "species": "B",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          }
+        ]
+      }
+    },
+    {
+      "trialIndex": 13,
+      "direction": "A-only-available",
+      "fitDiff": {
+        "k1": 5.09487868560754e-11,
+        "k2": 4.869857989087123e-12
+      },
+      "jackknife": {
+        "A": {
+          "nFailed": 0,
+          "valid": true,
+          "failures": []
+        },
+        "B": {
+          "nFailed": 1,
+          "valid": false,
+          "failures": [
+            {
+              "observationIndex": 53,
+              "t": 51,
+              "species": "C",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            }
+          ]
+        },
+        "failuresOnlyInA": [],
+        "failuresOnlyInB": [
+          {
+            "observationIndex": 53,
+            "t": 51,
+            "species": "C",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          }
+        ]
+      }
+    },
+    {
+      "trialIndex": 17,
+      "direction": "A-only-available",
+      "fitDiff": {
+        "k1": 7.836231663560511e-13,
+        "k2": 1.6375442668525864e-13
+      },
+      "jackknife": {
+        "A": {
+          "nFailed": 0,
+          "valid": true,
+          "failures": []
+        },
+        "B": {
+          "nFailed": 1,
+          "valid": false,
+          "failures": [
+            {
+              "observationIndex": 24,
+              "t": 24,
+              "species": "A",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            }
+          ]
+        },
+        "failuresOnlyInA": [],
+        "failuresOnlyInB": [
+          {
+            "observationIndex": 24,
+            "t": 24,
+            "species": "A",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          }
+        ]
+      }
+    },
+    {
+      "trialIndex": 23,
+      "direction": "B-only-available",
+      "fitDiff": {
+        "k1": 2.1736970556851531e-10,
+        "k2": 6.403523544751266e-12
+      },
+      "jackknife": {
+        "A": {
+          "nFailed": 2,
+          "valid": false,
+          "failures": [
+            {
+              "observationIndex": 42,
+              "t": 42,
+              "species": "A",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            },
+            {
+              "observationIndex": 57,
+              "t": 57,
+              "species": "A",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            }
+          ]
+        },
+        "B": {
+          "nFailed": 0,
+          "valid": true,
+          "failures": []
+        },
+        "failuresOnlyInA": [
+          {
+            "observationIndex": 42,
+            "t": 42,
+            "species": "A",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          },
+          {
+            "observationIndex": 57,
+            "t": 57,
+            "species": "A",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          }
+        ],
+        "failuresOnlyInB": []
+      }
+    },
+    {
+      "trialIndex": 25,
+      "direction": "A-only-available",
+      "fitDiff": {
+        "k1": 7.05260849720446e-11,
+        "k2": 3.5040935431052134e-11
+      },
+      "jackknife": {
+        "A": {
+          "nFailed": 0,
+          "valid": true,
+          "failures": []
+        },
+        "B": {
+          "nFailed": 1,
+          "valid": false,
+          "failures": [
+            {
+              "observationIndex": 19,
+              "t": 18,
+              "species": "B",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            }
+          ]
+        },
+        "failuresOnlyInA": [],
+        "failuresOnlyInB": [
+          {
+            "observationIndex": 19,
+            "t": 18,
+            "species": "B",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          }
+        ]
+      }
+    },
+    {
+      "trialIndex": 38,
+      "direction": "A-only-available",
+      "fitDiff": {
+        "k1": 6.276873465438371e-11,
+        "k2": 1.1655093556939278e-11
+      },
+      "jackknife": {
+        "A": {
+          "nFailed": 0,
+          "valid": true,
+          "failures": []
+        },
+        "B": {
+          "nFailed": 3,
+          "valid": false,
+          "failures": [
+            {
+              "observationIndex": 0,
+              "t": 0,
+              "species": "A",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            },
+            {
+              "observationIndex": 1,
+              "t": 0,
+              "species": "B",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            },
+            {
+              "observationIndex": 2,
+              "t": 0,
+              "species": "C",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            }
+          ]
+        },
+        "failuresOnlyInA": [],
+        "failuresOnlyInB": [
+          {
+            "observationIndex": 0,
+            "t": 0,
+            "species": "A",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          },
+          {
+            "observationIndex": 1,
+            "t": 0,
+            "species": "B",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          },
+          {
+            "observationIndex": 2,
+            "t": 0,
+            "species": "C",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          }
+        ]
+      }
+    },
+    {
+      "trialIndex": 39,
+      "direction": "B-only-available",
+      "fitDiff": {
+        "k1": 2.542807631122912e-11,
+        "k2": 4.122504421166795e-12
+      },
+      "jackknife": {
+        "A": {
+          "nFailed": 1,
+          "valid": false,
+          "failures": [
+            {
+              "observationIndex": 59,
+              "t": 57,
+              "species": "C",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            }
+          ]
+        },
+        "B": {
+          "nFailed": 0,
+          "valid": true,
+          "failures": []
+        },
+        "failuresOnlyInA": [
+          {
+            "observationIndex": 59,
+            "t": 57,
+            "species": "C",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          }
+        ],
+        "failuresOnlyInB": []
+      }
+    },
+    {
+      "trialIndex": 40,
+      "direction": "A-only-available",
+      "fitDiff": {
+        "k1": 1.3430746792497672e-10,
+        "k2": 4.3080469747103223e-13
+      },
+      "jackknife": {
+        "A": {
+          "nFailed": 0,
+          "valid": true,
+          "failures": []
+        },
+        "B": {
+          "nFailed": 2,
+          "valid": false,
+          "failures": [
+            {
+              "observationIndex": 8,
+              "t": 6,
+              "species": "C",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            },
+            {
+              "observationIndex": 28,
+              "t": 27,
+              "species": "B",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            }
+          ]
+        },
+        "failuresOnlyInA": [],
+        "failuresOnlyInB": [
+          {
+            "observationIndex": 8,
+            "t": 6,
+            "species": "C",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          },
+          {
+            "observationIndex": 28,
+            "t": 27,
+            "species": "B",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          }
+        ]
+      }
+    },
+    {
+      "trialIndex": 45,
+      "direction": "B-only-available",
+      "fitDiff": {
+        "k1": 2.1122441296039796e-10,
+        "k2": 8.387700256573538e-12
+      },
+      "jackknife": {
+        "A": {
+          "nFailed": 1,
+          "valid": false,
+          "failures": [
+            {
+              "observationIndex": 53,
+              "t": 51,
+              "species": "C",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            }
+          ]
+        },
+        "B": {
+          "nFailed": 0,
+          "valid": true,
+          "failures": []
+        },
+        "failuresOnlyInA": [
+          {
+            "observationIndex": 53,
+            "t": 51,
+            "species": "C",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          }
+        ],
+        "failuresOnlyInB": []
+      }
+    },
+    {
+      "trialIndex": 52,
+      "direction": "A-only-available",
+      "fitDiff": {
+        "k1": 2.388498981931164e-10,
+        "k2": 2.2239793340261826e-11
+      },
+      "jackknife": {
+        "A": {
+          "nFailed": 0,
+          "valid": true,
+          "failures": []
+        },
+        "B": {
+          "nFailed": 3,
+          "valid": false,
+          "failures": [
+            {
+              "observationIndex": 0,
+              "t": 0,
+              "species": "A",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            },
+            {
+              "observationIndex": 1,
+              "t": 0,
+              "species": "B",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            },
+            {
+              "observationIndex": 2,
+              "t": 0,
+              "species": "C",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            }
+          ]
+        },
+        "failuresOnlyInA": [],
+        "failuresOnlyInB": [
+          {
+            "observationIndex": 0,
+            "t": 0,
+            "species": "A",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          },
+          {
+            "observationIndex": 1,
+            "t": 0,
+            "species": "B",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          },
+          {
+            "observationIndex": 2,
+            "t": 0,
+            "species": "C",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          }
+        ]
+      }
+    },
+    {
+      "trialIndex": 55,
+      "direction": "A-only-available",
+      "fitDiff": {
+        "k1": 9.200994133262697e-11,
+        "k2": 1.5768088224010768e-11
+      },
+      "jackknife": {
+        "A": {
+          "nFailed": 0,
+          "valid": true,
+          "failures": []
+        },
+        "B": {
+          "nFailed": 1,
+          "valid": false,
+          "failures": [
+            {
+              "observationIndex": 52,
+              "t": 51,
+              "species": "B",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            }
+          ]
+        },
+        "failuresOnlyInA": [],
+        "failuresOnlyInB": [
+          {
+            "observationIndex": 52,
+            "t": 51,
+            "species": "B",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          }
+        ]
+      }
+    },
+    {
+      "trialIndex": 60,
+      "direction": "A-only-available",
+      "fitDiff": {
+        "k1": 3.1945418532686176e-12,
+        "k2": 2.4516152996589824e-13
+      },
+      "jackknife": {
+        "A": {
+          "nFailed": 0,
+          "valid": true,
+          "failures": []
+        },
+        "B": {
+          "nFailed": 2,
+          "valid": false,
+          "failures": [
+            {
+              "observationIndex": 1,
+              "t": 0,
+              "species": "B",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            },
+            {
+              "observationIndex": 2,
+              "t": 0,
+              "species": "C",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            }
+          ]
+        },
+        "failuresOnlyInA": [],
+        "failuresOnlyInB": [
+          {
+            "observationIndex": 1,
+            "t": 0,
+            "species": "B",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          },
+          {
+            "observationIndex": 2,
+            "t": 0,
+            "species": "C",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          }
+        ]
+      }
+    },
+    {
+      "trialIndex": 65,
+      "direction": "A-only-available",
+      "fitDiff": {
+        "k1": 6.929264106947386e-11,
+        "k2": 2.005862489995458e-11
+      },
+      "jackknife": {
+        "A": {
+          "nFailed": 0,
+          "valid": true,
+          "failures": []
+        },
+        "B": {
+          "nFailed": 3,
+          "valid": false,
+          "failures": [
+            {
+              "observationIndex": 0,
+              "t": 0,
+              "species": "A",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            },
+            {
+              "observationIndex": 1,
+              "t": 0,
+              "species": "B",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            },
+            {
+              "observationIndex": 2,
+              "t": 0,
+              "species": "C",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            }
+          ]
+        },
+        "failuresOnlyInA": [],
+        "failuresOnlyInB": [
+          {
+            "observationIndex": 0,
+            "t": 0,
+            "species": "A",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          },
+          {
+            "observationIndex": 1,
+            "t": 0,
+            "species": "B",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          },
+          {
+            "observationIndex": 2,
+            "t": 0,
+            "species": "C",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          }
+        ]
+      }
+    },
+    {
+      "trialIndex": 74,
+      "direction": "B-only-available",
+      "fitDiff": {
+        "k1": 1.5382214946235706e-10,
+        "k2": 2.2742512734152953e-11
+      },
+      "jackknife": {
+        "A": {
+          "nFailed": 2,
+          "valid": false,
+          "failures": [
+            {
+              "observationIndex": 32,
+              "t": 30,
+              "species": "C",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            },
+            {
+              "observationIndex": 40,
+              "t": 39,
+              "species": "B",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            }
+          ]
+        },
+        "B": {
+          "nFailed": 0,
+          "valid": true,
+          "failures": []
+        },
+        "failuresOnlyInA": [
+          {
+            "observationIndex": 32,
+            "t": 30,
+            "species": "C",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          },
+          {
+            "observationIndex": 40,
+            "t": 39,
+            "species": "B",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          }
+        ],
+        "failuresOnlyInB": []
+      }
+    },
+    {
+      "trialIndex": 76,
+      "direction": "A-only-available",
+      "fitDiff": {
+        "k1": 1.5327461522218755e-12,
+        "k2": 9.798759026402593e-14
+      },
+      "jackknife": {
+        "A": {
+          "nFailed": 0,
+          "valid": true,
+          "failures": []
+        },
+        "B": {
+          "nFailed": 1,
+          "valid": false,
+          "failures": [
+            {
+              "observationIndex": 18,
+              "t": 18,
+              "species": "A",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            }
+          ]
+        },
+        "failuresOnlyInA": [],
+        "failuresOnlyInB": [
+          {
+            "observationIndex": 18,
+            "t": 18,
+            "species": "A",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          }
+        ]
+      }
+    },
+    {
+      "trialIndex": 103,
+      "direction": "A-only-available",
+      "fitDiff": {
+        "k1": 1.0210160494850129e-10,
+        "k2": 2.228323775499419e-11
+      },
+      "jackknife": {
+        "A": {
+          "nFailed": 0,
+          "valid": true,
+          "failures": []
+        },
+        "B": {
+          "nFailed": 1,
+          "valid": false,
+          "failures": [
+            {
+              "observationIndex": 58,
+              "t": 57,
+              "species": "B",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            }
+          ]
+        },
+        "failuresOnlyInA": [],
+        "failuresOnlyInB": [
+          {
+            "observationIndex": 58,
+            "t": 57,
+            "species": "B",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          }
+        ]
+      }
+    },
+    {
+      "trialIndex": 104,
+      "direction": "A-only-available",
+      "fitDiff": {
+        "k1": 1.0360082236537949e-10,
+        "k2": 6.025197701875484e-12
+      },
+      "jackknife": {
+        "A": {
+          "nFailed": 0,
+          "valid": true,
+          "failures": []
+        },
+        "B": {
+          "nFailed": 2,
+          "valid": false,
+          "failures": [
+            {
+              "observationIndex": 2,
+              "t": 0,
+              "species": "C",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            },
+            {
+              "observationIndex": 37,
+              "t": 36,
+              "species": "B",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            }
+          ]
+        },
+        "failuresOnlyInA": [],
+        "failuresOnlyInB": [
+          {
+            "observationIndex": 2,
+            "t": 0,
+            "species": "C",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          },
+          {
+            "observationIndex": 37,
+            "t": 36,
+            "species": "B",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          }
+        ]
+      }
+    },
+    {
+      "trialIndex": 112,
+      "direction": "B-only-available",
+      "fitDiff": {
+        "k1": 1.3000739373936199e-11,
+        "k2": 9.334928663395914e-13
+      },
+      "jackknife": {
+        "A": {
+          "nFailed": 1,
+          "valid": false,
+          "failures": [
+            {
+              "observationIndex": 58,
+              "t": 57,
+              "species": "B",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            }
+          ]
+        },
+        "B": {
+          "nFailed": 0,
+          "valid": true,
+          "failures": []
+        },
+        "failuresOnlyInA": [
+          {
+            "observationIndex": 58,
+            "t": 57,
+            "species": "B",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          }
+        ],
+        "failuresOnlyInB": []
+      }
+    },
+    {
+      "trialIndex": 120,
+      "direction": "A-only-available",
+      "fitDiff": {
+        "k1": 1.2977748042874993e-10,
+        "k2": 1.7424013620814804e-11
+      },
+      "jackknife": {
+        "A": {
+          "nFailed": 0,
+          "valid": true,
+          "failures": []
+        },
+        "B": {
+          "nFailed": 2,
+          "valid": false,
+          "failures": [
+            {
+              "observationIndex": 34,
+              "t": 33,
+              "species": "B",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            },
+            {
+              "observationIndex": 43,
+              "t": 42,
+              "species": "B",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            }
+          ]
+        },
+        "failuresOnlyInA": [],
+        "failuresOnlyInB": [
+          {
+            "observationIndex": 34,
+            "t": 33,
+            "species": "B",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          },
+          {
+            "observationIndex": 43,
+            "t": 42,
+            "species": "B",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          }
+        ]
+      }
+    },
+    {
+      "trialIndex": 121,
+      "direction": "B-only-available",
+      "fitDiff": {
+        "k1": 1.5409049036740896e-11,
+        "k2": 4.144345977508124e-11
+      },
+      "jackknife": {
+        "A": {
+          "nFailed": 1,
+          "valid": false,
+          "failures": [
+            {
+              "observationIndex": 30,
+              "t": 30,
+              "species": "A",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            }
+          ]
+        },
+        "B": {
+          "nFailed": 0,
+          "valid": true,
+          "failures": []
+        },
+        "failuresOnlyInA": [
+          {
+            "observationIndex": 30,
+            "t": 30,
+            "species": "A",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          }
+        ],
+        "failuresOnlyInB": []
+      }
+    },
+    {
+      "trialIndex": 123,
+      "direction": "A-only-available",
+      "fitDiff": {
+        "k1": 2.816800959148935e-10,
+        "k2": 1.2593030784824322e-11
+      },
+      "jackknife": {
+        "A": {
+          "nFailed": 0,
+          "valid": true,
+          "failures": []
+        },
+        "B": {
+          "nFailed": 3,
+          "valid": false,
+          "failures": [
+            {
+              "observationIndex": 0,
+              "t": 0,
+              "species": "A",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            },
+            {
+              "observationIndex": 1,
+              "t": 0,
+              "species": "B",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            },
+            {
+              "observationIndex": 2,
+              "t": 0,
+              "species": "C",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            }
+          ]
+        },
+        "failuresOnlyInA": [],
+        "failuresOnlyInB": [
+          {
+            "observationIndex": 0,
+            "t": 0,
+            "species": "A",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          },
+          {
+            "observationIndex": 1,
+            "t": 0,
+            "species": "B",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          },
+          {
+            "observationIndex": 2,
+            "t": 0,
+            "species": "C",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          }
+        ]
+      }
+    },
+    {
+      "trialIndex": 135,
+      "direction": "A-only-available",
+      "fitDiff": {
+        "k1": 7.981573735271752e-12,
+        "k2": 2.433539481039304e-13
+      },
+      "jackknife": {
+        "A": {
+          "nFailed": 0,
+          "valid": true,
+          "failures": []
+        },
+        "B": {
+          "nFailed": 1,
+          "valid": false,
+          "failures": [
+            {
+              "observationIndex": 61,
+              "t": 60,
+              "species": "B",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            }
+          ]
+        },
+        "failuresOnlyInA": [],
+        "failuresOnlyInB": [
+          {
+            "observationIndex": 61,
+            "t": 60,
+            "species": "B",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          }
+        ]
+      }
+    },
+    {
+      "trialIndex": 136,
+      "direction": "A-only-available",
+      "fitDiff": {
+        "k1": 2.913671665050188e-10,
+        "k2": 5.453994894599745e-12
+      },
+      "jackknife": {
+        "A": {
+          "nFailed": 0,
+          "valid": true,
+          "failures": []
+        },
+        "B": {
+          "nFailed": 3,
+          "valid": false,
+          "failures": [
+            {
+              "observationIndex": 0,
+              "t": 0,
+              "species": "A",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            },
+            {
+              "observationIndex": 1,
+              "t": 0,
+              "species": "B",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            },
+            {
+              "observationIndex": 2,
+              "t": 0,
+              "species": "C",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            }
+          ]
+        },
+        "failuresOnlyInA": [],
+        "failuresOnlyInB": [
+          {
+            "observationIndex": 0,
+            "t": 0,
+            "species": "A",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          },
+          {
+            "observationIndex": 1,
+            "t": 0,
+            "species": "B",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          },
+          {
+            "observationIndex": 2,
+            "t": 0,
+            "species": "C",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          }
+        ]
+      }
+    },
+    {
+      "trialIndex": 155,
+      "direction": "A-only-available",
+      "fitDiff": {
+        "k1": 1.6325191198873767e-11,
+        "k2": 6.045199063553497e-13
+      },
+      "jackknife": {
+        "A": {
+          "nFailed": 0,
+          "valid": true,
+          "failures": []
+        },
+        "B": {
+          "nFailed": 3,
+          "valid": false,
+          "failures": [
+            {
+              "observationIndex": 0,
+              "t": 0,
+              "species": "A",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            },
+            {
+              "observationIndex": 1,
+              "t": 0,
+              "species": "B",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            },
+            {
+              "observationIndex": 2,
+              "t": 0,
+              "species": "C",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            }
+          ]
+        },
+        "failuresOnlyInA": [],
+        "failuresOnlyInB": [
+          {
+            "observationIndex": 0,
+            "t": 0,
+            "species": "A",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          },
+          {
+            "observationIndex": 1,
+            "t": 0,
+            "species": "B",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          },
+          {
+            "observationIndex": 2,
+            "t": 0,
+            "species": "C",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          }
+        ]
+      }
+    },
+    {
+      "trialIndex": 170,
+      "direction": "A-only-available",
+      "fitDiff": {
+        "k1": 8.028713804897336e-11,
+        "k2": 6.810246810928788e-13
+      },
+      "jackknife": {
+        "A": {
+          "nFailed": 0,
+          "valid": true,
+          "failures": []
+        },
+        "B": {
+          "nFailed": 4,
+          "valid": false,
+          "failures": [
+            {
+              "observationIndex": 0,
+              "t": 0,
+              "species": "A",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            },
+            {
+              "observationIndex": 1,
+              "t": 0,
+              "species": "B",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            },
+            {
+              "observationIndex": 2,
+              "t": 0,
+              "species": "C",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            },
+            {
+              "observationIndex": 56,
+              "t": 54,
+              "species": "C",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            }
+          ]
+        },
+        "failuresOnlyInA": [],
+        "failuresOnlyInB": [
+          {
+            "observationIndex": 0,
+            "t": 0,
+            "species": "A",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          },
+          {
+            "observationIndex": 1,
+            "t": 0,
+            "species": "B",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          },
+          {
+            "observationIndex": 2,
+            "t": 0,
+            "species": "C",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          },
+          {
+            "observationIndex": 56,
+            "t": 54,
+            "species": "C",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          }
+        ]
+      }
+    },
+    {
+      "trialIndex": 180,
+      "direction": "B-only-available",
+      "fitDiff": {
+        "k1": 5.413582082613999e-11,
+        "k2": 1.30918470508945e-11
+      },
+      "jackknife": {
+        "A": {
+          "nFailed": 1,
+          "valid": false,
+          "failures": [
+            {
+              "observationIndex": 35,
+              "t": 33,
+              "species": "C",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            }
+          ]
+        },
+        "B": {
+          "nFailed": 0,
+          "valid": true,
+          "failures": []
+        },
+        "failuresOnlyInA": [
+          {
+            "observationIndex": 35,
+            "t": 33,
+            "species": "C",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          }
+        ],
+        "failuresOnlyInB": []
+      }
+    },
+    {
+      "trialIndex": 190,
+      "direction": "A-only-available",
+      "fitDiff": {
+        "k1": 1.1004253064328395e-12,
+        "k2": 2.172494822927362e-12
+      },
+      "jackknife": {
+        "A": {
+          "nFailed": 0,
+          "valid": true,
+          "failures": []
+        },
+        "B": {
+          "nFailed": 3,
+          "valid": false,
+          "failures": [
+            {
+              "observationIndex": 0,
+              "t": 0,
+              "species": "A",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            },
+            {
+              "observationIndex": 1,
+              "t": 0,
+              "species": "B",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            },
+            {
+              "observationIndex": 2,
+              "t": 0,
+              "species": "C",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            }
+          ]
+        },
+        "failuresOnlyInA": [],
+        "failuresOnlyInB": [
+          {
+            "observationIndex": 0,
+            "t": 0,
+            "species": "A",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          },
+          {
+            "observationIndex": 1,
+            "t": 0,
+            "species": "B",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          },
+          {
+            "observationIndex": 2,
+            "t": 0,
+            "species": "C",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          }
+        ]
+      }
+    },
+    {
+      "trialIndex": 195,
+      "direction": "A-only-available",
+      "fitDiff": {
+        "k1": 2.1849175246835273e-11,
+        "k2": 6.473925562300309e-12
+      },
+      "jackknife": {
+        "A": {
+          "nFailed": 0,
+          "valid": true,
+          "failures": []
+        },
+        "B": {
+          "nFailed": 3,
+          "valid": false,
+          "failures": [
+            {
+              "observationIndex": 0,
+              "t": 0,
+              "species": "A",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            },
+            {
+              "observationIndex": 1,
+              "t": 0,
+              "species": "B",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            },
+            {
+              "observationIndex": 2,
+              "t": 0,
+              "species": "C",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            }
+          ]
+        },
+        "failuresOnlyInA": [],
+        "failuresOnlyInB": [
+          {
+            "observationIndex": 0,
+            "t": 0,
+            "species": "A",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          },
+          {
+            "observationIndex": 1,
+            "t": 0,
+            "species": "B",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          },
+          {
+            "observationIndex": 2,
+            "t": 0,
+            "species": "C",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          }
+        ]
+      }
+    },
+    {
+      "trialIndex": 201,
+      "direction": "A-only-available",
+      "fitDiff": {
+        "k1": 9.913167509090215e-12,
+        "k2": 6.753902992429062e-13
+      },
+      "jackknife": {
+        "A": {
+          "nFailed": 0,
+          "valid": true,
+          "failures": []
+        },
+        "B": {
+          "nFailed": 3,
+          "valid": false,
+          "failures": [
+            {
+              "observationIndex": 52,
+              "t": 51,
+              "species": "B",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            },
+            {
+              "observationIndex": 55,
+              "t": 54,
+              "species": "B",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            },
+            {
+              "observationIndex": 58,
+              "t": 57,
+              "species": "B",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            }
+          ]
+        },
+        "failuresOnlyInA": [],
+        "failuresOnlyInB": [
+          {
+            "observationIndex": 52,
+            "t": 51,
+            "species": "B",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          },
+          {
+            "observationIndex": 55,
+            "t": 54,
+            "species": "B",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          },
+          {
+            "observationIndex": 58,
+            "t": 57,
+            "species": "B",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          }
+        ]
+      }
+    },
+    {
+      "trialIndex": 212,
+      "direction": "A-only-available",
+      "fitDiff": {
+        "k1": 3.749445476319835e-10,
+        "k2": 1.5667567937471816e-11
+      },
+      "jackknife": {
+        "A": {
+          "nFailed": 0,
+          "valid": true,
+          "failures": []
+        },
+        "B": {
+          "nFailed": 3,
+          "valid": false,
+          "failures": [
+            {
+              "observationIndex": 0,
+              "t": 0,
+              "species": "A",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            },
+            {
+              "observationIndex": 1,
+              "t": 0,
+              "species": "B",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            },
+            {
+              "observationIndex": 2,
+              "t": 0,
+              "species": "C",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            }
+          ]
+        },
+        "failuresOnlyInA": [],
+        "failuresOnlyInB": [
+          {
+            "observationIndex": 0,
+            "t": 0,
+            "species": "A",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          },
+          {
+            "observationIndex": 1,
+            "t": 0,
+            "species": "B",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          },
+          {
+            "observationIndex": 2,
+            "t": 0,
+            "species": "C",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          }
+        ]
+      }
+    },
+    {
+      "trialIndex": 227,
+      "direction": "A-only-available",
+      "fitDiff": {
+        "k1": 2.8912050531459954e-10,
+        "k2": 2.0444170661937378e-11
+      },
+      "jackknife": {
+        "A": {
+          "nFailed": 0,
+          "valid": true,
+          "failures": []
+        },
+        "B": {
+          "nFailed": 3,
+          "valid": false,
+          "failures": [
+            {
+              "observationIndex": 0,
+              "t": 0,
+              "species": "A",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            },
+            {
+              "observationIndex": 1,
+              "t": 0,
+              "species": "B",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            },
+            {
+              "observationIndex": 2,
+              "t": 0,
+              "species": "C",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            }
+          ]
+        },
+        "failuresOnlyInA": [],
+        "failuresOnlyInB": [
+          {
+            "observationIndex": 0,
+            "t": 0,
+            "species": "A",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          },
+          {
+            "observationIndex": 1,
+            "t": 0,
+            "species": "B",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          },
+          {
+            "observationIndex": 2,
+            "t": 0,
+            "species": "C",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          }
+        ]
+      }
+    },
+    {
+      "trialIndex": 232,
+      "direction": "A-only-available",
+      "fitDiff": {
+        "k1": 1.5567286348883158e-10,
+        "k2": 2.2745177269412054e-11
+      },
+      "jackknife": {
+        "A": {
+          "nFailed": 0,
+          "valid": true,
+          "failures": []
+        },
+        "B": {
+          "nFailed": 2,
+          "valid": false,
+          "failures": [
+            {
+              "observationIndex": 27,
+              "t": 27,
+              "species": "A",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            },
+            {
+              "observationIndex": 41,
+              "t": 39,
+              "species": "C",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            }
+          ]
+        },
+        "failuresOnlyInA": [],
+        "failuresOnlyInB": [
+          {
+            "observationIndex": 27,
+            "t": 27,
+            "species": "A",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          },
+          {
+            "observationIndex": 41,
+            "t": 39,
+            "species": "C",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          }
+        ]
+      }
+    },
+    {
+      "trialIndex": 247,
+      "direction": "B-only-available",
+      "fitDiff": {
+        "k1": 4.4426171075251375e-11,
+        "k2": 4.0064729311950487e-11
+      },
+      "jackknife": {
+        "A": {
+          "nFailed": 1,
+          "valid": false,
+          "failures": [
+            {
+              "observationIndex": 12,
+              "t": 12,
+              "species": "A",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            }
+          ]
+        },
+        "B": {
+          "nFailed": 0,
+          "valid": true,
+          "failures": []
+        },
+        "failuresOnlyInA": [
+          {
+            "observationIndex": 12,
+            "t": 12,
+            "species": "A",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          }
+        ],
+        "failuresOnlyInB": []
+      }
+    },
+    {
+      "trialIndex": 251,
+      "direction": "A-only-available",
+      "fitDiff": {
+        "k1": 3.9502262572099767e-11,
+        "k2": 2.365468931841974e-13
+      },
+      "jackknife": {
+        "A": {
+          "nFailed": 0,
+          "valid": true,
+          "failures": []
+        },
+        "B": {
+          "nFailed": 1,
+          "valid": false,
+          "failures": [
+            {
+              "observationIndex": 35,
+              "t": 33,
+              "species": "C",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            }
+          ]
+        },
+        "failuresOnlyInA": [],
+        "failuresOnlyInB": [
+          {
+            "observationIndex": 35,
+            "t": 33,
+            "species": "C",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          }
+        ]
+      }
+    },
+    {
+      "trialIndex": 263,
+      "direction": "A-only-available",
+      "fitDiff": {
+        "k1": 9.768595654602308e-11,
+        "k2": 6.1606414414328015e-12
+      },
+      "jackknife": {
+        "A": {
+          "nFailed": 0,
+          "valid": true,
+          "failures": []
+        },
+        "B": {
+          "nFailed": 3,
+          "valid": false,
+          "failures": [
+            {
+              "observationIndex": 0,
+              "t": 0,
+              "species": "A",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            },
+            {
+              "observationIndex": 1,
+              "t": 0,
+              "species": "B",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            },
+            {
+              "observationIndex": 2,
+              "t": 0,
+              "species": "C",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            }
+          ]
+        },
+        "failuresOnlyInA": [],
+        "failuresOnlyInB": [
+          {
+            "observationIndex": 0,
+            "t": 0,
+            "species": "A",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          },
+          {
+            "observationIndex": 1,
+            "t": 0,
+            "species": "B",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          },
+          {
+            "observationIndex": 2,
+            "t": 0,
+            "species": "C",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          }
+        ]
+      }
+    },
+    {
+      "trialIndex": 278,
+      "direction": "A-only-available",
+      "fitDiff": {
+        "k1": 2.1326797272624987e-10,
+        "k2": 1.4459648756126597e-11
+      },
+      "jackknife": {
+        "A": {
+          "nFailed": 0,
+          "valid": true,
+          "failures": []
+        },
+        "B": {
+          "nFailed": 1,
+          "valid": false,
+          "failures": [
+            {
+              "observationIndex": 50,
+              "t": 48,
+              "species": "C",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            }
+          ]
+        },
+        "failuresOnlyInA": [],
+        "failuresOnlyInB": [
+          {
+            "observationIndex": 50,
+            "t": 48,
+            "species": "C",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          }
+        ]
+      }
+    },
+    {
+      "trialIndex": 279,
+      "direction": "A-only-available",
+      "fitDiff": {
+        "k1": 5.982933592996176e-11,
+        "k2": 3.8192365936495776e-13
+      },
+      "jackknife": {
+        "A": {
+          "nFailed": 0,
+          "valid": true,
+          "failures": []
+        },
+        "B": {
+          "nFailed": 1,
+          "valid": false,
+          "failures": [
+            {
+              "observationIndex": 41,
+              "t": 39,
+              "species": "C",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            }
+          ]
+        },
+        "failuresOnlyInA": [],
+        "failuresOnlyInB": [
+          {
+            "observationIndex": 41,
+            "t": 39,
+            "species": "C",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          }
+        ]
+      }
+    },
+    {
+      "trialIndex": 289,
+      "direction": "A-only-available",
+      "fitDiff": {
+        "k1": 3.069040854786209e-11,
+        "k2": 3.1315783299845634e-12
+      },
+      "jackknife": {
+        "A": {
+          "nFailed": 0,
+          "valid": true,
+          "failures": []
+        },
+        "B": {
+          "nFailed": 3,
+          "valid": false,
+          "failures": [
+            {
+              "observationIndex": 18,
+              "t": 18,
+              "species": "A",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            },
+            {
+              "observationIndex": 33,
+              "t": 33,
+              "species": "A",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            },
+            {
+              "observationIndex": 50,
+              "t": 48,
+              "species": "C",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            }
+          ]
+        },
+        "failuresOnlyInA": [],
+        "failuresOnlyInB": [
+          {
+            "observationIndex": 18,
+            "t": 18,
+            "species": "A",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          },
+          {
+            "observationIndex": 33,
+            "t": 33,
+            "species": "A",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          },
+          {
+            "observationIndex": 50,
+            "t": 48,
+            "species": "C",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          }
+        ]
+      }
+    },
+    {
+      "trialIndex": 291,
+      "direction": "A-only-available",
+      "fitDiff": {
+        "k1": 1.0378552184331369e-10,
+        "k2": 2.1066641486822135e-11
+      },
+      "jackknife": {
+        "A": {
+          "nFailed": 0,
+          "valid": true,
+          "failures": []
+        },
+        "B": {
+          "nFailed": 1,
+          "valid": false,
+          "failures": [
+            {
+              "observationIndex": 44,
+              "t": 42,
+              "species": "C",
+              "reason": "not-converged",
+              "code": null,
+              "boundHit": false
+            }
+          ]
+        },
+        "failuresOnlyInA": [],
+        "failuresOnlyInB": [
+          {
+            "observationIndex": 44,
+            "t": 42,
+            "species": "C",
+            "reason": "not-converged",
+            "code": null,
+            "boundHit": false
+          }
+        ]
+      }
+    }
+  ]
+}

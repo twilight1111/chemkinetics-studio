@@ -1,0 +1,134 @@
+{
+  "generatedAt": "2026-11-29T11:14:00.104Z",
+  "arms": [
+    "S10-1000-a",
+    "S10-1000-b",
+    "S10-2000-a",
+    "S10-2000-b"
+  ],
+  "N": 200,
+  "preregistrationQuote": {
+    "design": "S10-1000-a/b = B=1000 on boot streams boot/boot-alt; S10-2000-a/b = B=2000 on the same streams; K=S1, r=0..199; fit + percentile only",
+    "G8": "same data, same master stream: |uncond(B=1000)-uncond(B=2000)| <= 0.005 and endpoint median diff <= 0.01 x median width",
+    "backlogSuperseded": "P6-4-07 literal wording \"2 master seed\" is superseded by the frozen preregistration (one master seed, two boot substreams); statistically equivalent because data and B are fixed"
+  },
+  "configMatch": {
+    "dataSeedKey": "S1",
+    "R": 200,
+    "includeBca": false,
+    "runProfile": false,
+    "bootStreams": {
+      "S10-1000-a": "boot",
+      "S10-1000-b": "boot-alt",
+      "S10-2000-a": "boot",
+      "S10-2000-b": "boot-alt"
+    }
+  },
+  "seedChecks": {
+    "dataMismatch": 0,
+    "withinStreamBootMismatch": 0,
+    "crossStreamCollisions": 0,
+    "b1000PrefixMismatches": 0
+  },
+  "estimableVarianceSources": {
+    "withinStreamB1000vs2000": "finite-B truncation: B=1000 is a strict prefix of B=2000, so the delta measures the effect of adding 1000 tail replicates, NOT an independent redraw",
+    "acrossStreams": "bootstrap RNG realization variability at fixed data/B: only two independent substreams (df=1), a coarse stability check rather than a variance estimate",
+    "notEstimated": "independent B=1000-vs-B=1000 redraw variability would need disjoint replicate seeds or multiple masters; it is outside the frozen G8 criterion"
+  },
+  "coverageSubcriterion": {
+    "pass": true,
+    "rows": [
+      {
+        "stream": "a",
+        "parameter": "k1",
+        "waldCovered1000": 185,
+        "waldCovered2000": 185,
+        "pctCovered1000": 185,
+        "pctCovered2000": 185,
+        "waldDeltaUncond": 0,
+        "pctDeltaUncond": 0,
+        "coveragePass": true,
+        "atCoverageBoundary": false,
+        "endpoint": {
+          "parameter": "k1",
+          "pairs": 199,
+          "medianWidth2000": 0.00235599550170032,
+          "relativeMaxPerTrial": 0.014660855057678628,
+          "relativePooledPerTrial": 0.008458463458005492,
+          "relativeMedianLevelLower": 0.0008910073898990957,
+          "relativeMedianLevelUpper": 0.000786250975803639
+        }
+      },
+      {
+        "stream": "a",
+        "parameter": "k2",
+        "waldCovered1000": 191,
+        "waldCovered2000": 191,
+        "pctCovered1000": 191,
+        "pctCovered2000": 191,
+        "waldDeltaUncond": 0,
+        "pctDeltaUncond": 0,
+        "coveragePass": true,
+        "atCoverageBoundary": false,
+        "endpoint": {
+          "parameter": "k2",
+          "pairs": 199,
+          "medianWidth2000": 0.0006086433688806438,
+          "relativeMaxPerTrial": 0.0150424353627052,
+          "relativePooledPerTrial": 0.00883954033446556,
+          "relativeMedianLevelLower": 0.0034440953186236434,
+          "relativeMedianLevelUpper": 0.0004872576374145252
+        }
+      },
+      {
+        "stream": "b",
+        "parameter": "k1",
+        "waldCovered1000": 185,
+        "waldCovered2000": 185,
+        "pctCovered1000": 185,
+        "pctCovered2000": 184,
+        "waldDeltaUncond": 0,
+        "pctDeltaUncond": 0.005,
+        "coveragePass": true,
+        "atCoverageBoundary": true,
+        "endpoint": {
+          "parameter": "k1",
+          "pairs": 199,
+          "medianWidth2000": 0.0023381688472827455,
+          "relativeMaxPerTrial": 0.015335363414355518,
+          "relativePooledPerTrial": 0.009352083383588592,
+          "relativeMedianLevelLower": 0.008615735651113674,
+          "relativeMedianLevelUpper": 0.011370921035737903
+        }
+      },
+      {
+        "stream": "b",
+        "parameter": "k2",
+        "waldCovered1000": 191,
+        "waldCovered2000": 191,
+        "pctCovered1000": 189,
+        "pctCovered2000": 190,
+        "waldDeltaUncond": 0,
+        "pctDeltaUncond": 0.005,
+        "coveragePass": true,
+        "atCoverageBoundary": true,
+        "endpoint": {
+          "parameter": "k2",
+          "pairs": 199,
+          "medianWidth2000": 0.0006117157714566369,
+          "relativeMaxPerTrial": 0.015531221240430429,
+          "relativePooledPerTrial": 0.008777164728536076,
+          "relativeMedianLevelLower": 0.0008557421209748191,
+          "relativeMedianLevelUpper": 0.0037538130749090147
+        }
+      }
+    ]
+  },
+  "endpointSubcriterion": {
+    "definitionSensitive": true,
+    "explain": "The frozen G8 wording \"endpoint median diff <= 0.01 x median width\" does not fix the endpoint statistic. Three plausible readings are recorded per cell: (A) median per-trial max(|dLower|,|dUpper|)/width; (B) median of pooled |dLower|,|dUpper|/width; (C) |median(endpoint_2000)-median(endpoint_1000)|/width. Reading (A) exceeds 0.01 in every cell.",
+    "strictReadingFailures": 4,
+    "registeredReportValues": "the published P6-4-D §8.2 endpoint column (4.02e-3, 1.83e-3, 3.99e-4, 3.18e-3) cannot be byte-reproduced from raw JSONL without the original metric; treat as unverified if its definition is not documented"
+  },
+  "registeredVerdict": "G8 PASS (boundary): coverage sub-criterion passes (stream b has 1/200 = 0.005 exactly); endpoint sub-criterion is pass under readings B/C but fail under strict reading A. Registered verdict is preserved; endpoint definition must be adjudicated by the user before final sign-off."
+}

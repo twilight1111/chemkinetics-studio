@@ -1,0 +1,346 @@
+{
+  "generatedAt": "2026-11-29T11:19:00.016Z",
+  "notes": {
+    "method": "same dataset + same reference fit per trial (official S1/S5 data seeds); only the geometric grid point count changes",
+    "grids": [
+      31,
+      81,
+      201
+    ],
+    "endpoints": "identical [lo, hi] bounds per parameter as the frozen 81-point grid",
+    "invariant": "profileLikelihood algorithm, chi-square cutoff and convergence tolerance are unchanged; 81 reproduces the frozen grid",
+    "R": 200
+  },
+  "scenarios": {
+    "S1": {
+      "modelId": "consecutive-first-order",
+      "truth": {
+        "k1": 0.08,
+        "k2": 0.025
+      },
+      "R": 200,
+      "fitValidCount": 199,
+      "fitValidRate": 0.995,
+      "params": {
+        "k1": {
+          "grids": {
+            "31": {
+              "nTrials": 200,
+              "statusCounts": {
+                "closed": 199,
+                "error:FIT_NOT_CONVERGED": 1
+              },
+              "closedAvailable": 199,
+              "closedAvailability": 0.995,
+              "closedCoverageConditional": 0.9296482412060302,
+              "medianWidth": 0.002334495197826761,
+              "meanNPoints": 61.285,
+              "meanFailedPoints": 0,
+              "totalElapsedMs": 11333,
+              "meanElapsedMs": 56.665
+            },
+            "81": {
+              "nTrials": 200,
+              "statusCounts": {
+                "closed": 199,
+                "error:FIT_NOT_CONVERGED": 1
+              },
+              "closedAvailable": 199,
+              "closedAvailability": 0.995,
+              "closedCoverageConditional": 0.9296482412060302,
+              "medianWidth": 0.0023344951937065705,
+              "meanNPoints": 107.46,
+              "meanFailedPoints": 0,
+              "totalElapsedMs": 20795,
+              "meanElapsedMs": 103.975
+            },
+            "201": {
+              "nTrials": 200,
+              "statusCounts": {
+                "closed": 199,
+                "error:FIT_NOT_CONVERGED": 1
+              },
+              "closedAvailable": 199,
+              "closedAvailability": 0.995,
+              "closedCoverageConditional": 0.9296482412060302,
+              "medianWidth": 0.002334495195727093,
+              "meanNPoints": 224.87,
+              "meanFailedPoints": 0,
+              "totalElapsedMs": 44967,
+              "meanElapsedMs": 224.835
+            }
+          },
+          "paired": [
+            {
+              "grids": "31 vs 81",
+              "commonClosed": 199,
+              "statusMismatch": 0,
+              "endpointMaxAbsDiff": 3.872013820682696e-12,
+              "endpointMedianAbsDiff": 2.095532081192175e-12,
+              "endpointMedianRelative": 8.976382075411412e-10
+            },
+            {
+              "grids": "81 vs 201",
+              "commonClosed": 199,
+              "statusMismatch": 0,
+              "endpointMaxAbsDiff": 3.779199175824033e-12,
+              "endpointMedianAbsDiff": 1.6057433160909795e-12,
+              "endpointMedianRelative": 6.878332065236316e-10
+            },
+            {
+              "grids": "31 vs 201",
+              "commonClosed": 199,
+              "statusMismatch": 0,
+              "endpointMaxAbsDiff": 2.780234376054125e-12,
+              "endpointMedianAbsDiff": 1.2555789741242052e-12,
+              "endpointMedianRelative": 5.378374632864246e-10
+            }
+          ]
+        },
+        "k2": {
+          "grids": {
+            "31": {
+              "nTrials": 200,
+              "statusCounts": {
+                "closed": 199,
+                "error:FIT_NOT_CONVERGED": 1
+              },
+              "closedAvailable": 199,
+              "closedAvailability": 0.995,
+              "closedCoverageConditional": 0.9597989949748744,
+              "medianWidth": 0.0006118554401194042,
+              "meanNPoints": 58.745,
+              "meanFailedPoints": 0,
+              "totalElapsedMs": 12239,
+              "meanElapsedMs": 61.195
+            },
+            "81": {
+              "nTrials": 200,
+              "statusCounts": {
+                "closed": 199,
+                "error:FIT_NOT_CONVERGED": 1
+              },
+              "closedAvailable": 199,
+              "closedAvailability": 0.995,
+              "closedCoverageConditional": 0.9597989949748744,
+              "medianWidth": 0.0006118554399359259,
+              "meanNPoints": 107.15,
+              "meanFailedPoints": 0,
+              "totalElapsedMs": 22965,
+              "meanElapsedMs": 114.825
+            },
+            "201": {
+              "nTrials": 200,
+              "statusCounts": {
+                "closed": 199,
+                "error:FIT_NOT_CONVERGED": 1
+              },
+              "closedAvailable": 199,
+              "closedAvailability": 0.995,
+              "closedCoverageConditional": 0.9597989949748744,
+              "medianWidth": 0.0006118554419381854,
+              "meanNPoints": 224.87,
+              "meanFailedPoints": 0,
+              "totalElapsedMs": 47730,
+              "meanElapsedMs": 238.65
+            }
+          },
+          "paired": [
+            {
+              "grids": "31 vs 81",
+              "commonClosed": 199,
+              "statusMismatch": 0,
+              "endpointMaxAbsDiff": 2.7593795304259316e-12,
+              "endpointMedianAbsDiff": 1.0235493008714514e-12,
+              "endpointMedianRelative": 1.6728613232214434e-9
+            },
+            {
+              "grids": "81 vs 201",
+              "commonClosed": 199,
+              "statusMismatch": 0,
+              "endpointMaxAbsDiff": 2.8738955659690646e-12,
+              "endpointMedianAbsDiff": 7.401058932376969e-13,
+              "endpointMedianRelative": 1.2096090718638546e-9
+            },
+            {
+              "grids": "31 vs 201",
+              "commonClosed": 199,
+              "statusMismatch": 0,
+              "endpointMaxAbsDiff": 2.804610710338551e-12,
+              "endpointMedianAbsDiff": 8.55211734762662e-13,
+              "endpointMedianRelative": 1.3977349487218625e-9
+            }
+          ]
+        }
+      }
+    },
+    "S5": {
+      "modelId": "reversible-first-order",
+      "truth": {
+        "kf": 0.1,
+        "kr": 0.2
+      },
+      "R": 200,
+      "fitValidCount": 194,
+      "fitValidRate": 0.97,
+      "params": {
+        "kf": {
+          "grids": {
+            "31": {
+              "nTrials": 200,
+              "statusCounts": {
+                "unbracketed": 149,
+                "closed": 45,
+                "error:FIT_CONFIG_INVALID": 6
+              },
+              "closedAvailable": 45,
+              "closedAvailability": 0.225,
+              "closedCoverageConditional": 0.9333333333333333,
+              "medianWidth": 0.3222186439710288,
+              "meanNPoints": 49.885,
+              "meanFailedPoints": 0,
+              "totalElapsedMs": 2005,
+              "meanElapsedMs": 10.025
+            },
+            "81": {
+              "nTrials": 200,
+              "statusCounts": {
+                "unbracketed": 149,
+                "closed": 45,
+                "error:FIT_CONFIG_INVALID": 6
+              },
+              "closedAvailable": 45,
+              "closedAvailability": 0.225,
+              "closedCoverageConditional": 0.9333333333333333,
+              "medianWidth": 0.3222186439710378,
+              "meanNPoints": 96.79,
+              "meanFailedPoints": 0,
+              "totalElapsedMs": 3777,
+              "meanElapsedMs": 18.885
+            },
+            "201": {
+              "nTrials": 200,
+              "statusCounts": {
+                "unbracketed": 149,
+                "closed": 45,
+                "error:FIT_CONFIG_INVALID": 6
+              },
+              "closedAvailable": 45,
+              "closedAvailability": 0.225,
+              "closedCoverageConditional": 0.9333333333333333,
+              "medianWidth": 0.3222186439710491,
+              "meanNPoints": 211.67,
+              "meanFailedPoints": 0,
+              "totalElapsedMs": 8183,
+              "meanElapsedMs": 40.915
+            }
+          },
+          "paired": [
+            {
+              "grids": "31 vs 81",
+              "commonClosed": 45,
+              "statusMismatch": 0,
+              "endpointMaxAbsDiff": 2.6367796834847468e-12,
+              "endpointMedianAbsDiff": 1.6076029396572267e-13,
+              "endpointMedianRelative": 4.989167975648622e-13
+            },
+            {
+              "grids": "81 vs 201",
+              "commonClosed": 45,
+              "statusMismatch": 0,
+              "endpointMaxAbsDiff": 1.715960706860642e-12,
+              "endpointMedianAbsDiff": 1.4950540805358514e-13,
+              "endpointMedianRelative": 4.639874533983142e-13
+            },
+            {
+              "grids": "31 vs 201",
+              "commonClosed": 45,
+              "statusMismatch": 0,
+              "endpointMaxAbsDiff": 1.6248113965389166e-12,
+              "endpointMedianAbsDiff": 9.309220061481938e-14,
+              "endpointMedianRelative": 2.889100378163828e-13
+            }
+          ]
+        },
+        "kr": {
+          "grids": {
+            "31": {
+              "nTrials": 200,
+              "statusCounts": {
+                "unbracketed": 176,
+                "closed": 18,
+                "error:FIT_CONFIG_INVALID": 6
+              },
+              "closedAvailable": 18,
+              "closedAvailability": 0.09,
+              "closedCoverageConditional": 1,
+              "medianWidth": 0.5545502047355627,
+              "meanNPoints": 47.18,
+              "meanFailedPoints": 0,
+              "totalElapsedMs": 1747,
+              "meanElapsedMs": 8.735
+            },
+            "81": {
+              "nTrials": 200,
+              "statusCounts": {
+                "unbracketed": 176,
+                "closed": 18,
+                "error:FIT_CONFIG_INVALID": 6
+              },
+              "closedAvailable": 18,
+              "closedAvailability": 0.09,
+              "closedCoverageConditional": 1,
+              "medianWidth": 0.5545502047356854,
+              "meanNPoints": 94.45,
+              "meanFailedPoints": 0,
+              "totalElapsedMs": 3429,
+              "meanElapsedMs": 17.145
+            },
+            "201": {
+              "nTrials": 200,
+              "statusCounts": {
+                "unbracketed": 176,
+                "closed": 18,
+                "error:FIT_CONFIG_INVALID": 6
+              },
+              "closedAvailable": 18,
+              "closedAvailability": 0.09,
+              "closedCoverageConditional": 1,
+              "medianWidth": 0.5545502047356308,
+              "meanNPoints": 209.265,
+              "meanFailedPoints": 0,
+              "totalElapsedMs": 7778,
+              "meanElapsedMs": 38.89
+            }
+          },
+          "paired": [
+            {
+              "grids": "31 vs 81",
+              "commonClosed": 18,
+              "statusMismatch": 0,
+              "endpointMaxAbsDiff": 5.963007865261716e-13,
+              "endpointMedianAbsDiff": 4.855144064563888e-14,
+              "endpointMedianRelative": 8.755102825862249e-14
+            },
+            {
+              "grids": "81 vs 201",
+              "commonClosed": 18,
+              "statusMismatch": 0,
+              "endpointMaxAbsDiff": 4.0802083933755284e-13,
+              "endpointMedianAbsDiff": 4.9692888692831616e-14,
+              "endpointMedianRelative": 8.960935956469726e-14
+            },
+            {
+              "grids": "31 vs 201",
+              "commonClosed": 18,
+              "statusMismatch": 0,
+              "endpointMaxAbsDiff": 5.578870698741412e-13,
+              "endpointMedianAbsDiff": 1.9595436384634013e-14,
+              "endpointMedianRelative": 3.5335730141828535e-14
+            }
+          ]
+        }
+      }
+    }
+  }
+}

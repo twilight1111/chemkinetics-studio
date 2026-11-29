@@ -4,7 +4,7 @@
     "S9-A",
     "S9-B"
   ],
-  "note": "S9-A: fixed initialParams {k1:0.1,k2:0.05}, multiStart=1. S9-B: model default initial params, multiStart=3. Same dataSeedKey S1 and boot stream, so datasets/seeds are paired; the contrast bundles start strategy and multiStart.",
+  "note": "S9-A: explicit initialParams {k1:0.1,k2:0.05}, multiStart=1. S9-B: initialParams omitted; consecutive-first-order model defaults are also {k1:0.1,k2:0.05}, so effective initial values and bounds are identical and the ONLY effective optimizer difference is multiStart (1 vs 3), which also adds two seeded starts and splits the per-start evaluation budget. Same dataSeedKey S1 and boot stream, so datasets/seeds are paired. Effective-config resolution and deterministic flip replay in S9B_attribution.json.",
   "N": 300,
   "datasetMismatch": 0,
   "seedMismatch": 0,
