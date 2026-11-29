@@ -24,6 +24,8 @@
 
 > 一句话：**数据与工程链路全部通过；G4 是确定性不通过的科学结论；G8 因端点统计量定义歧义而不可验证，须人工裁决后方可锁定。**
 
+> **G8 最终结论（统一口径，五份文档一致）**：Coverage 子判据：通过（边界值 1/200 = 0.005）。Endpoint 子判据：不可验证，原因是预登记未固定统计量定义。Composite G8：不可验证。不得事后挑选 A/B/C 中更容易通过的定义。
+
 ---
 
 ## 1. 范围与冻结约束
@@ -77,7 +79,11 @@
 ### 3.2 当前设计 vs 预登记 vs Backlog
 
 - 预登记 §3 冻结为"**单 master + 两条 boot 子流**"（`boot`/`boot-alt`）。
-- Backlog P6-4-07 字面写作"2 个 master seed"。两者在**数据与 B 固定**的前提下统计等价：两条独立子流与两个独立 master 都提供两个独立的 bootstrap 实现；差别仅在术语。此为**术语收敛，非设计缺口**。
+- Backlog P6-4-07 字面写作"2 个 master seed"。二者**不构成统计等价**，须严格区分两种"独立"：
+  - **A. 固定数据集下的独立 Bootstrap 子流**：同一 `dataSeed` 数据集、两条独立 `boot` 主种子（a/b），各自重抽 B 次——**这是 S10 直接验证的对象**；
+  - **B. 完整实验层面的独立 master-seed 重复**：每次重新生成数据集并重拟合，数据层与 bootstrap 层方差一同重抽——**S10 不验证 B**（四臂共享同一批数据）。
+  两条子流与两个 master 都提供两条独立 bootstrap 实现（覆盖 A 层），但只有"两 master"额外重抽数据层（B 层）。因此这是就 A 层而言的**术语收敛**，不能据"两子流 = 两 master"而声称等价或覆盖 B 层。此为 P6-4-H 统一后的严格术语，原始 S10 数据未改、未重跑。
+- **机器产物旧措辞（superseded）**：生成产物 `summary/S10_prereg_audit.json` 的 `backlogSuperseded` 字段与 `mcS10PreregAudit.gated.test.ts` 仍含旧字面"…statistically equivalent…"。按 P6-4-H 限制（不改分析代码、不重跑审计），本轮未修改二者，仅声明其被本节的 A/B 严格术语取代；该审计的数值计算不受影响。彻底消除该字面需在允许改分析代码并重跑审计的后续任务中处理。
 
 ### 3.3 两种设计对 Monte Carlo 方差的含义
 
@@ -109,6 +115,10 @@
 **逐臂核验（全部 0 问题）**：文件存在、`trials.jsonl` 行数 = 场景 R、`trialIndex` 从 0 连续无重复、`meta.R/B` 与 `scenario.R/B` 一致、`scenarioId` 一致。R/B 一览：S0 200/200、S1–S6 2000/1000、S7 1000/1000、S8 1000/1000、S9-A/B 300/1000、S10-1000-a/b 200/1000、S10-2000-a/b 200/2000、S11 500/1000。
 
 **归档位置与可获取性**：原始数据位于 `artifacts/p6-4/raw/<arm>/`，被 `.gitignore` 排除，**不随 Git 分发**；本清单与 `SHA256SUMS.txt` 作为**权威完整性记录**随仓库提交。恢复：在同机 `sha256sum -c SHA256SUMS.txt`；跨机用门控运行器 `MC_STUDY=1` 重生成后比对哈希（详见清单 `archive.regeneration`）。**未删除任何原始数据**。诚实界定：种子流为跨平台确定性整数运算，bootstrap/数据抽样处处可复现；但拟合/Profile 浮点输出仅在记录的运行时（win32-x64 / node v24.21.0）保证逐字节一致，跨平台不保证，故以 SHA-256 清单为准。
+
+**灾难恢复（P6-4-H §3 核验，结论：未满足）**：经在仓库内（排除 `node_modules/`、`.git/`）全量检索，`trials.jsonl` 的 16 个**完整臂**仅存在于唯一权威位置 `artifacts/p6-4/raw/<arm>/`；`_bench/*` 每臂仅 2 行（基准碎片）、`_scratch/*` 仅含 S0 片段，均**非完整臂且同源同机**，不构成独立副本。仓库内唯一压缩包为无关的 `P5-2_visual_acceptance/P5-2.zip`；原始数据被 `.gitignore` 排除，未进入 Git 或任何远程。**因此不存在独立备份，归档尚未满足灾难恢复要求，不能声称长期可恢复。**
+- 完整性记录可用性（**非**灾难恢复）：随机抽取完整臂 **S11** 复制至临时目录并以 `sha256sum -c` 校验，3/3 `OK`（证明清单本身可验证），临时副本随后删除；该操作**同源**，不等同于从独立备份恢复。
+- 建议（需人工批准后执行）：将 16 臂原始数据打包并异地/异机保存一份冷备，附 `SHA256SUMS.txt`，届时方可满足灾难恢复要求。本轮**不擅自创建外部备份、不改动原始数据**。
 
 ## 5. 工作流 4：最终发布审计
 
@@ -146,7 +156,7 @@ a56657f  P6-4-F: final statistical report and six traceable figures
 
 | 项 | 现象 | 处置 |
 |---|---|---|
-| G8 总标签 | `P6-4_Coverage_Results.md:21` 与 `:451` 把 G8 标为"通过"；而 `:552`、`P6-4_Final_Research_Summary.md:165` 标为"端点待裁决" | **以 `P6-4_G8_Decision.md` 为准：复合 G8 = 不可验证**。此为既有报告内部标签不一致，应人工统一为"覆盖率通过（边界）/端点不可验证"；本轮不改冻结报告正文 |
+| G8 总标签 | `P6-4_Coverage_Results.md:21` 与 `:451` 曾把 G8 标为"通过"；而 `:552`、`P6-4_Final_Research_Summary.md:165` 曾标为"端点待裁决" | **已由 P6-4-H 统一**：五份文档（Coverage Results / Final Research Summary / Implementation Report / 本审计 / G8 Decision）均改为"Coverage 通过（边界 1/200=0.005）；Endpoint 不可验证（定义未固定）；Composite G8 不可验证" |
 | 端点派生值 4.02e-3 等 | 无法逐字节复现 | 已标"未验证派生值"，不作 G8 依据 |
 | S9 归因 | P6-4-E 曾述"初值策略 + multiStart 两因素" | 已在 P6-4-F 自查**撤回**，确认为"仅 multiStart 不同"（41/41 翻转确定性复现，见 `S9B_attribution.json`） |
 

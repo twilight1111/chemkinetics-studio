@@ -933,5 +933,28 @@
       ],
       "bitIdentityCaveat": "Seed streams are platform-independent 32-bit integer arithmetic, so bootstrap/dataset draws are reproducible everywhere. Floating-point fit/profile outputs are expected to match byte-for-byte on the recorded runtime (win32-x64, node v24.21.0); cross-platform bit identity of fit numerics is NOT guaranteed, so the SHA-256 list is the authoritative record rather than a cross-platform regeneration guarantee."
     }
+  },
+  "disasterRecovery": {
+    "verifiedBy": "P6-4-H",
+    "verifiedAt": "2026-11-29",
+    "independentCopyExists": false,
+    "disasterRecoverySatisfied": false,
+    "longTermRecoverabilityClaimed": false,
+    "evidence": {
+      "scope": "Whole repo excluding node_modules/ and .git/",
+      "trialsJsonlLocations": "All 16 complete arms exist only at artifacts/p6-4/raw/<arm>/trials.jsonl",
+      "nonCanonicalFragments": "artifacts/p6-4/raw/_bench/{S1,S4,S6,S8}/trials.jsonl are 2-line bench fragments; _scratch/* contains only S0 fragments (200/200/5 lines). Neither is a complete arm, and both are same-host/same-source, so neither is an independent copy.",
+      "archivesInRepo": "Only P5-2_visual_acceptance/P5-2.zip (unrelated to P6-4 raw); no tar/tgz/zip/7z archive of the P6-4 raw data exists.",
+      "distributedInGit": false,
+      "note": "Raw is .gitignore-excluded and untracked, so it is not preserved in Git history or any remote."
+    },
+    "sameSourceIntegrityCheckOnly": {
+      "arm": "S11",
+      "method": "Copied the 3 files to a temp dir and ran sha256sum -c against the SHA256SUMS.txt entries for that arm.",
+      "result": "3/3 OK (config.json, meta.json, trials.jsonl)",
+      "caveat": "This is a same-source copy verification, NOT a restore from an independent backup; it only proves the checksum record is valid."
+    },
+    "verdict": "Archive does NOT yet satisfy disaster-recovery requirements. Do not claim long-term recoverability.",
+    "recommendation": "Package the 16 raw arms and store one cold copy off-host/off-machine with SHA256SUMS.txt; only then is disaster recovery satisfied. Requires human approval; not performed in P6-4-H."
   }
 }

@@ -186,7 +186,7 @@ P6-4-06/07/08 → P6-4-14 → P6-4-15
 |---|---|---|
 | P6-4-04 运行器与产物（S0） | 完成 | `raw/S0`、`meta.json`、S0 两次特性重放（`MC_DIAG` 200/200） |
 | P6-4-06 正式主矩阵 S1–S6 | 完成 | 各 R=2000、B=1000；`summary/`；G1/G2/G3/G5 通过 |
-| P6-4-07 B 噪声审计 S10 | 完成 | 4 臂；G8 通过（流 b 边界 1/200） |
+| P6-4-07 B 噪声审计 S10 | 完成 | 4 臂；G8 复合判定不可验证（Coverage 通过边界 1/200；Endpoint 定义未固定；见 `P6-4_G8_Decision.md`） |
 | P6-4-08 Profile 专项分析 | 完成 | 状态分布/覆盖/可用率完成；P6-4-F 阶段 4 已用配对实验关闭网格密度 31/81/201 对比（`profile_grid_sensitivity.json`，状态/覆盖/宽度逐 trial 一致，端点差 ≤3.9e-12）；`bound-limited` 分支经阶段 5 确定性验证（`bound_limited_verification.json`） |
 | P6-4-09 优化器起点 S9 | 完成 | S9-A/B；Wald/Pct/Prof 300/300 一致，BCa 可用率 192→171 |
 | P6-4-10 异方差 S7 | 完成 | R=1000；k2 四法一致欠覆盖 ~0.885 |
@@ -198,4 +198,4 @@ P6-4-06/07/08 → P6-4-14 → P6-4-15
 | 独立审计 A–H | 完成 | `audit.json` 16/16 ok |
 | S0 Jackknife 专项 | 完成 | `P6-4_S0_Jackknife_Applicability.md`、`S0_jackknife_diag.json` |
 
-**遗留/未完成**：G4（BCa 可用率）不达 0.95——属结论不属缺陷；G8 端点子判据的统计量定义待用户裁决；`profile-bound-limited` 在主臂 0 触发但已用专门确定性场景验证逻辑。Profile 网格密度敏感性已关闭。详见结果报告 §11–§12.2。
+**遗留/未完成**：G4（BCa 可用率）不达 0.95——属结论不属缺陷；G8 复合判定 = 不可验证（Coverage 通过边界 1/200；Endpoint 不可验证，预登记未固定统计量定义），端点统计量口径待用户裁决；`profile-bound-limited` 在主臂 0 触发但已用专门确定性场景验证逻辑。Profile 网格密度敏感性已关闭。详见结果报告 §11–§12.2。
