@@ -192,6 +192,7 @@ P6-4 的目标是**量化并披露**这些差异，而非选出"最佳方法"；
 - S5 的 Profile 条件覆盖基于很小 closed 子集，解释力有限，应以可用率 + unbracketed 计数为准。
 - 主臂 `profile-bound-limited` 未自然触发，已用专门确定性场景验证逻辑（不改变主结论）。
 - S8 Jackknife 逐点分布来自 ~1,195 秒确定性重放，非原始 JSONL 常驻字段。
+- 灾难恢复：16 臂已打包为 `P6-4_Raw_Archive_20261129.tar.gz`（SHA-256 `2fedafb6…bc9bad`）并通过全 16 臂恢复演练；但本机仅有一块物理磁盘（`C:`/`D:` 同盘），无独立介质，`DISASTER_RECOVERY_STATUS = PENDING_EXTERNAL_BACKUP`，尚不能声称长期可恢复。
 
 ---
 
@@ -223,3 +224,4 @@ P6-4-F 新增（英文图题，Times New Roman；数据来自对应 CSV/JSON）�
 - 专项：`S1_S2_S6_integrity.json`、`S9B_paired.json`、`S9B_attribution.json`、`S10_prereg_audit.json`、`profile_grid_sensitivity.json`、`bound_limited_verification.json`、`S5_S8_deep.json`、`S0_jackknife_diag.json`、`S8_jackknife_diag.json`、`S8_jk_concentration.json`
 - 门控运行器：`MC_STUDY / MC_AGGREGATE / MC_AUDIT / MC_FIGURES / MC_DIAG / MC_S9AUDIT / MC_S10AUDIT / MC_GRIDTEST / MC_BOUNDTEST / MC_WALDAUDIT / MC_FINALFIG`（完整命令见 `P6-4_Coverage_Results.md` §13）
 - 版本：raw `b77b4b7`；冻结引擎此后未改；提交链与本阶段 SHA 见 `P6-4_Implementation_Report.md` §9 与最终交付消息。
+- 灾难恢复归档：`P6-4_Raw_Archive_20261129.tar.gz`（SHA-256 `2fedafb6e0927560c802215a28a699a78c7cddda55e25370e85a69a392bc9bad`，6,722,858 字节）；状态与备份清单见 `P6-4_Raw_Archive_Manifest.json` 的 `disasterRecovery` 块，恢复演练日志见 `P6-4_Raw_Archive_Restore_Log.json`。归档二进制不入 Git（`.gitignore` 排除）。

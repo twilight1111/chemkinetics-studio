@@ -935,11 +935,62 @@
     }
   },
   "disasterRecovery": {
-    "verifiedBy": "P6-4-H",
+    "verifiedBy": "P6-4-I",
     "verifiedAt": "2026-11-29",
+    "disasterRecoveryStatus": "PENDING_EXTERNAL_BACKUP",
     "independentCopyExists": false,
     "disasterRecoverySatisfied": false,
     "longTermRecoverabilityClaimed": false,
+    "archive": {
+      "filename": "P6-4_Raw_Archive_20261129.tar.gz",
+      "sha256": "2fedafb6e0927560c802215a28a699a78c7cddda55e25370e85a69a392bc9bad",
+      "sizeBytes": 6722858,
+      "rawBytes": 43407580,
+      "filesInArchive": 50,
+      "rawFiles": 48,
+      "compressionRatio": 0.1549,
+      "spaceSavedPct": 84.51,
+      "structure": "P6-4_Raw_Archive/<arm>/{config.json,meta.json,trials.jsonl} + SHA256SUMS.txt + P6-4_Raw_Archive_Manifest.json",
+      "generatedOn": "2026-11-29",
+      "generationSeconds": 1,
+      "sourceGitSha": "7655fd70a40e89b8713d4d8b00273855810f7829",
+      "node": "v24.21.0",
+      "tar": "GNU tar 1.35",
+      "gzip": "1.15",
+      "locationOnHost": "repo root: P6-4_Raw_Archive_20261129.tar.gz (same physical disk as the raw data; NOT an independent copy)",
+      "embeddedManifestNote": "The archive embeds a snapshot of this manifest as of P6-4-H (per-arm integrity records are unchanged). The disasterRecovery/archive block here is maintained outside the archive, because an archive cannot contain the SHA-256 of itself."
+    },
+    "backupLocations": [],
+    "backupIndependence": {
+      "status": "NONE",
+      "samePhysicalDisk": true,
+      "detail": "The host exposes only volumes C: and D:, both partitions of the same physical disk (Win32_DiskDrive Index 0, WDC PC SN730 SDBPNTY-512G, 512 GB). Copying the archive to C: is a same-physical-disk copy, therefore NOT independent. No external device, network share, or cloud destination is mounted or configured; 'net use' shows no connections."
+    },
+    "backupVerificationDate": null,
+    "restoreTest": {
+      "performedAt": "2026-11-29",
+      "restoredFrom": "P6-4_Raw_Archive_20261129.tar.gz extracted into a fresh temp directory on the same host",
+      "independentCopy": false,
+      "armsTested": 16,
+      "armsOk": 16,
+      "hashesOk": 48,
+      "trialsVerified": 16100,
+      "checks": [
+        "per-file SHA-256 vs embedded SHA256SUMS.txt (48/48)",
+        "config.json and meta.json JSON parse",
+        "trials.jsonl per-line JSON parse (0 errors)",
+        "trialIndex contiguous 0..R-1, no duplicates",
+        "trial count == scenario R",
+        "trial.scenarioId and trial.arm == arm",
+        "trial.seeds.data/boot/opt numeric",
+        "meta.R/B == scenario.R/B",
+        "config.masterSeed == 20261129",
+        "meta.gitSha == engineGitSha"
+      ],
+      "result": "PASS",
+      "caveat": "Restore was from an archive stored on the SAME physical disk, so it proves the archive is a valid restore artifact but does NOT demonstrate independent-copy disaster recovery.",
+      "logFile": "P6-4_Raw_Archive_Restore_Log.json"
+    },
     "evidence": {
       "scope": "Whole repo excluding node_modules/ and .git/",
       "trialsJsonlLocations": "All 16 complete arms exist only at artifacts/p6-4/raw/<arm>/trials.jsonl",
@@ -954,7 +1005,15 @@
       "result": "3/3 OK (config.json, meta.json, trials.jsonl)",
       "caveat": "This is a same-source copy verification, NOT a restore from an independent backup; it only proves the checksum record is valid."
     },
-    "verdict": "Archive does NOT yet satisfy disaster-recovery requirements. Do not claim long-term recoverability.",
-    "recommendation": "Package the 16 raw arms and store one cold copy off-host/off-machine with SHA256SUMS.txt; only then is disaster recovery satisfied. Requires human approval; not performed in P6-4-H."
+    "verdict": "Archive is built and verified, and a full 16-arm restore drill passes, but disaster recovery is NOT satisfied: no independent (off-host / off-disk) copy exists. Status = PENDING_EXTERNAL_BACKUP.",
+    "humanActionRequired": {
+      "required": true,
+      "reason": "An independent copy is required: a different physical disk, an external device, or an authorized cloud/offsite location.",
+      "proposal": "Copy P6-4_Raw_Archive_20261129.tar.gz (6,722,858 bytes) and this manifest to an approved external device or cloud bucket, recompute SHA-256 on the destination, then set backupVerificationDate and disasterRecoveryStatus=VERIFIED.",
+      "spaceRequiredBytes": 6722858,
+      "uploadPerformed": false,
+      "note": "Per P6-4-I constraints, no third-party upload and no new device were used without human approval."
+    },
+    "recommendation": "Obtain human approval for an independent destination, copy the archive, verify SHA-256 there, then set disasterRecoveryStatus = VERIFIED."
   }
 }
