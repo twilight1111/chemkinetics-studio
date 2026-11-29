@@ -1,0 +1,633 @@
+{
+  "generatedAt": "2026-11-29T09:34:00.963Z",
+  "scenarios": [
+    {
+      "scenarioId": "S0",
+      "arm": "S0",
+      "R": 200,
+      "B": 200,
+      "nRecords": 200,
+      "checks": {
+        "A-trial-ids": true,
+        "A-seeds-match": true,
+        "B-complete-R": true,
+        "C-dataset-and-params": true,
+        "D-unconditional-denominator": true,
+        "E-bca-rejections-separate": true,
+        "F-profile-statuses-separate": true,
+        "G-finite-numbers": true,
+        "H-coverage-identity": true,
+        "nesting": true
+      },
+      "counts": {
+        "fitValid": 200,
+        "bootstrapAttempted": 200,
+        "waldAvailable": {
+          "k": 200
+        },
+        "percentileAvailable": {
+          "k": 200
+        },
+        "bcaOk": 157,
+        "bcaRejected": 43,
+        "bcaNotAttempted": 0,
+        "profileStatuses": {
+          "closed": 200
+        }
+      },
+      "crossCheckIssues": 0,
+      "status": "ok"
+    },
+    {
+      "scenarioId": "S1",
+      "arm": "S1",
+      "R": 2000,
+      "B": 1000,
+      "nRecords": 2000,
+      "checks": {
+        "A-trial-ids": true,
+        "A-seeds-match": true,
+        "B-complete-R": true,
+        "C-dataset-and-params": true,
+        "D-unconditional-denominator": true,
+        "E-bca-rejections-separate": true,
+        "F-profile-statuses-separate": true,
+        "G-finite-numbers": true,
+        "H-coverage-identity": true,
+        "nesting": true
+      },
+      "counts": {
+        "fitValid": 1994,
+        "bootstrapAttempted": 1994,
+        "waldAvailable": {
+          "k1": 1994,
+          "k2": 1994
+        },
+        "percentileAvailable": {
+          "k1": 1994,
+          "k2": 1994
+        },
+        "bcaOk": 2388,
+        "bcaRejected": 1600,
+        "bcaNotAttempted": 0,
+        "profileStatuses": {
+          "closed": 3987,
+          "error": 12,
+          "unbracketed": 1
+        }
+      },
+      "crossCheckIssues": 0,
+      "status": "ok"
+    },
+    {
+      "scenarioId": "S2",
+      "arm": "S2",
+      "R": 2000,
+      "B": 1000,
+      "nRecords": 2000,
+      "checks": {
+        "A-trial-ids": true,
+        "A-seeds-match": true,
+        "B-complete-R": true,
+        "C-dataset-and-params": true,
+        "D-unconditional-denominator": true,
+        "E-bca-rejections-separate": true,
+        "F-profile-statuses-separate": true,
+        "G-finite-numbers": true,
+        "H-coverage-identity": true,
+        "nesting": true
+      },
+      "counts": {
+        "fitValid": 1994,
+        "bootstrapAttempted": 1994,
+        "waldAvailable": {
+          "k1": 1994,
+          "k2": 1994
+        },
+        "percentileAvailable": {
+          "k1": 1994,
+          "k2": 1994
+        },
+        "bcaOk": 3358,
+        "bcaRejected": 630,
+        "bcaNotAttempted": 0,
+        "profileStatuses": {
+          "closed": 3969,
+          "unbracketed": 19,
+          "error": 12
+        }
+      },
+      "crossCheckIssues": 0,
+      "status": "ok"
+    },
+    {
+      "scenarioId": "S3",
+      "arm": "S3",
+      "R": 2000,
+      "B": 1000,
+      "nRecords": 2000,
+      "checks": {
+        "A-trial-ids": true,
+        "A-seeds-match": true,
+        "B-complete-R": true,
+        "C-dataset-and-params": true,
+        "D-unconditional-denominator": true,
+        "E-bca-rejections-separate": true,
+        "F-profile-statuses-separate": true,
+        "G-finite-numbers": true,
+        "H-coverage-identity": true,
+        "nesting": true
+      },
+      "counts": {
+        "fitValid": 1977,
+        "bootstrapAttempted": 1977,
+        "waldAvailable": {
+          "k1": 1977,
+          "k2": 1977
+        },
+        "percentileAvailable": {
+          "k1": 1977,
+          "k2": 1977
+        },
+        "bcaOk": 3308,
+        "bcaRejected": 646,
+        "bcaNotAttempted": 0,
+        "profileStatuses": {
+          "closed": 3954,
+          "error": 46
+        }
+      },
+      "crossCheckIssues": 0,
+      "status": "ok"
+    },
+    {
+      "scenarioId": "S4",
+      "arm": "S4",
+      "R": 2000,
+      "B": 1000,
+      "nRecords": 2000,
+      "checks": {
+        "A-trial-ids": true,
+        "A-seeds-match": true,
+        "B-complete-R": true,
+        "C-dataset-and-params": true,
+        "D-unconditional-denominator": true,
+        "E-bca-rejections-separate": true,
+        "F-profile-statuses-separate": true,
+        "G-finite-numbers": true,
+        "H-coverage-identity": true,
+        "nesting": true
+      },
+      "counts": {
+        "fitValid": 2000,
+        "bootstrapAttempted": 2000,
+        "waldAvailable": {
+          "kf": 2000,
+          "kr": 2000
+        },
+        "percentileAvailable": {
+          "kf": 2000,
+          "kr": 2000
+        },
+        "bcaOk": 3582,
+        "bcaRejected": 418,
+        "bcaNotAttempted": 0,
+        "profileStatuses": {
+          "closed": 3999,
+          "unbracketed": 1
+        }
+      },
+      "crossCheckIssues": 0,
+      "status": "ok"
+    },
+    {
+      "scenarioId": "S5",
+      "arm": "S5",
+      "R": 2000,
+      "B": 1000,
+      "nRecords": 2000,
+      "checks": {
+        "A-trial-ids": true,
+        "A-seeds-match": true,
+        "B-complete-R": true,
+        "C-dataset-and-params": true,
+        "D-unconditional-denominator": true,
+        "E-bca-rejections-separate": true,
+        "F-profile-statuses-separate": true,
+        "G-finite-numbers": true,
+        "H-coverage-identity": true,
+        "nesting": true
+      },
+      "counts": {
+        "fitValid": 1960,
+        "bootstrapAttempted": 1960,
+        "waldAvailable": {
+          "kf": 1960,
+          "kr": 1960
+        },
+        "percentileAvailable": {
+          "kf": 1960,
+          "kr": 1960
+        },
+        "bcaOk": 3540,
+        "bcaRejected": 380,
+        "bcaNotAttempted": 0,
+        "profileStatuses": {
+          "unbracketed": 3191,
+          "closed": 729,
+          "error": 80
+        }
+      },
+      "crossCheckIssues": 0,
+      "status": "ok"
+    },
+    {
+      "scenarioId": "S6",
+      "arm": "S6",
+      "R": 2000,
+      "B": 1000,
+      "nRecords": 2000,
+      "checks": {
+        "A-trial-ids": true,
+        "A-seeds-match": true,
+        "B-complete-R": true,
+        "C-dataset-and-params": true,
+        "D-unconditional-denominator": true,
+        "E-bca-rejections-separate": true,
+        "F-profile-statuses-separate": true,
+        "G-finite-numbers": true,
+        "H-coverage-identity": true,
+        "nesting": true
+      },
+      "counts": {
+        "fitValid": 2000,
+        "bootstrapAttempted": 2000,
+        "waldAvailable": {
+          "k1": 2000,
+          "k2": 2000
+        },
+        "percentileAvailable": {
+          "k1": 2000,
+          "k2": 2000
+        },
+        "bcaOk": 2424,
+        "bcaRejected": 1576,
+        "bcaNotAttempted": 0,
+        "profileStatuses": {
+          "closed": 4000
+        }
+      },
+      "crossCheckIssues": 0,
+      "status": "ok"
+    },
+    {
+      "scenarioId": "S7",
+      "arm": "S7",
+      "R": 1000,
+      "B": 1000,
+      "nRecords": 1000,
+      "checks": {
+        "A-trial-ids": true,
+        "A-seeds-match": true,
+        "B-complete-R": true,
+        "C-dataset-and-params": true,
+        "D-unconditional-denominator": true,
+        "E-bca-rejections-separate": true,
+        "F-profile-statuses-separate": true,
+        "G-finite-numbers": true,
+        "H-coverage-identity": true,
+        "nesting": true
+      },
+      "counts": {
+        "fitValid": 994,
+        "bootstrapAttempted": 994,
+        "waldAvailable": {
+          "k1": 994,
+          "k2": 994
+        },
+        "percentileAvailable": {
+          "k1": 994,
+          "k2": 994
+        },
+        "bcaOk": 1530,
+        "bcaRejected": 458,
+        "bcaNotAttempted": 0,
+        "profileStatuses": {
+          "closed": 1986,
+          "error": 12,
+          "unbracketed": 2
+        }
+      },
+      "crossCheckIssues": 0,
+      "status": "ok"
+    },
+    {
+      "scenarioId": "S8",
+      "arm": "S8",
+      "R": 1000,
+      "B": 1000,
+      "nRecords": 1000,
+      "checks": {
+        "A-trial-ids": true,
+        "A-seeds-match": true,
+        "B-complete-R": true,
+        "C-dataset-and-params": true,
+        "D-unconditional-denominator": true,
+        "E-bca-rejections-separate": true,
+        "F-profile-statuses-separate": true,
+        "G-finite-numbers": true,
+        "H-coverage-identity": true,
+        "nesting": true
+      },
+      "counts": {
+        "fitValid": 995,
+        "bootstrapAttempted": 995,
+        "waldAvailable": {
+          "k": 995
+        },
+        "percentileAvailable": {
+          "k": 995
+        },
+        "bcaOk": 0,
+        "bcaRejected": 995,
+        "bcaNotAttempted": 0,
+        "profileStatuses": {
+          "closed": 945,
+          "unbracketed": 50,
+          "error": 5
+        }
+      },
+      "crossCheckIssues": 0,
+      "status": "ok"
+    },
+    {
+      "scenarioId": "S9-A",
+      "arm": "S9-A",
+      "R": 300,
+      "B": 1000,
+      "nRecords": 300,
+      "checks": {
+        "A-trial-ids": true,
+        "A-seeds-match": true,
+        "B-complete-R": true,
+        "C-dataset-and-params": true,
+        "D-unconditional-denominator": true,
+        "E-bca-rejections-separate": true,
+        "F-profile-statuses-separate": true,
+        "G-finite-numbers": true,
+        "H-coverage-identity": true,
+        "nesting": true
+      },
+      "counts": {
+        "fitValid": 298,
+        "bootstrapAttempted": 298,
+        "waldAvailable": {
+          "k1": 298,
+          "k2": 298
+        },
+        "percentileAvailable": {
+          "k1": 298,
+          "k2": 298
+        },
+        "bcaOk": 384,
+        "bcaRejected": 212,
+        "bcaNotAttempted": 0,
+        "profileStatuses": {
+          "closed": 596,
+          "error": 4
+        }
+      },
+      "crossCheckIssues": 0,
+      "status": "ok"
+    },
+    {
+      "scenarioId": "S9-B",
+      "arm": "S9-B",
+      "R": 300,
+      "B": 1000,
+      "nRecords": 300,
+      "checks": {
+        "A-trial-ids": true,
+        "A-seeds-match": true,
+        "B-complete-R": true,
+        "C-dataset-and-params": true,
+        "D-unconditional-denominator": true,
+        "E-bca-rejections-separate": true,
+        "F-profile-statuses-separate": true,
+        "G-finite-numbers": true,
+        "H-coverage-identity": true,
+        "nesting": true
+      },
+      "counts": {
+        "fitValid": 298,
+        "bootstrapAttempted": 298,
+        "waldAvailable": {
+          "k1": 298,
+          "k2": 298
+        },
+        "percentileAvailable": {
+          "k1": 298,
+          "k2": 298
+        },
+        "bcaOk": 342,
+        "bcaRejected": 254,
+        "bcaNotAttempted": 0,
+        "profileStatuses": {
+          "closed": 596,
+          "error": 4
+        }
+      },
+      "crossCheckIssues": 0,
+      "status": "ok"
+    },
+    {
+      "scenarioId": "S10-1000-a",
+      "arm": "S10-1000-a",
+      "R": 200,
+      "B": 1000,
+      "nRecords": 200,
+      "checks": {
+        "A-trial-ids": true,
+        "A-seeds-match": true,
+        "B-complete-R": true,
+        "C-dataset-and-params": true,
+        "D-unconditional-denominator": true,
+        "E-bca-rejections-separate": true,
+        "F-profile-statuses-separate": true,
+        "G-finite-numbers": true,
+        "H-coverage-identity": true,
+        "nesting": true
+      },
+      "counts": {
+        "fitValid": 199,
+        "bootstrapAttempted": 199,
+        "waldAvailable": {
+          "k1": 199,
+          "k2": 199
+        },
+        "percentileAvailable": {
+          "k1": 199,
+          "k2": 199
+        },
+        "bcaOk": 0,
+        "bcaRejected": 0,
+        "bcaNotAttempted": 0,
+        "profileStatuses": {}
+      },
+      "crossCheckIssues": 0,
+      "status": "ok"
+    },
+    {
+      "scenarioId": "S10-1000-b",
+      "arm": "S10-1000-b",
+      "R": 200,
+      "B": 1000,
+      "nRecords": 200,
+      "checks": {
+        "A-trial-ids": true,
+        "A-seeds-match": true,
+        "B-complete-R": true,
+        "C-dataset-and-params": true,
+        "D-unconditional-denominator": true,
+        "E-bca-rejections-separate": true,
+        "F-profile-statuses-separate": true,
+        "G-finite-numbers": true,
+        "H-coverage-identity": true,
+        "nesting": true
+      },
+      "counts": {
+        "fitValid": 199,
+        "bootstrapAttempted": 199,
+        "waldAvailable": {
+          "k1": 199,
+          "k2": 199
+        },
+        "percentileAvailable": {
+          "k1": 199,
+          "k2": 199
+        },
+        "bcaOk": 0,
+        "bcaRejected": 0,
+        "bcaNotAttempted": 0,
+        "profileStatuses": {}
+      },
+      "crossCheckIssues": 0,
+      "status": "ok"
+    },
+    {
+      "scenarioId": "S10-2000-a",
+      "arm": "S10-2000-a",
+      "R": 200,
+      "B": 2000,
+      "nRecords": 200,
+      "checks": {
+        "A-trial-ids": true,
+        "A-seeds-match": true,
+        "B-complete-R": true,
+        "C-dataset-and-params": true,
+        "D-unconditional-denominator": true,
+        "E-bca-rejections-separate": true,
+        "F-profile-statuses-separate": true,
+        "G-finite-numbers": true,
+        "H-coverage-identity": true,
+        "nesting": true
+      },
+      "counts": {
+        "fitValid": 199,
+        "bootstrapAttempted": 199,
+        "waldAvailable": {
+          "k1": 199,
+          "k2": 199
+        },
+        "percentileAvailable": {
+          "k1": 199,
+          "k2": 199
+        },
+        "bcaOk": 0,
+        "bcaRejected": 0,
+        "bcaNotAttempted": 0,
+        "profileStatuses": {}
+      },
+      "crossCheckIssues": 0,
+      "status": "ok"
+    },
+    {
+      "scenarioId": "S10-2000-b",
+      "arm": "S10-2000-b",
+      "R": 200,
+      "B": 2000,
+      "nRecords": 200,
+      "checks": {
+        "A-trial-ids": true,
+        "A-seeds-match": true,
+        "B-complete-R": true,
+        "C-dataset-and-params": true,
+        "D-unconditional-denominator": true,
+        "E-bca-rejections-separate": true,
+        "F-profile-statuses-separate": true,
+        "G-finite-numbers": true,
+        "H-coverage-identity": true,
+        "nesting": true
+      },
+      "counts": {
+        "fitValid": 199,
+        "bootstrapAttempted": 199,
+        "waldAvailable": {
+          "k1": 199,
+          "k2": 199
+        },
+        "percentileAvailable": {
+          "k1": 199,
+          "k2": 199
+        },
+        "bcaOk": 0,
+        "bcaRejected": 0,
+        "bcaNotAttempted": 0,
+        "profileStatuses": {}
+      },
+      "crossCheckIssues": 0,
+      "status": "ok"
+    },
+    {
+      "scenarioId": "S11",
+      "arm": "S11",
+      "R": 500,
+      "B": 1000,
+      "nRecords": 500,
+      "checks": {
+        "A-trial-ids": true,
+        "A-seeds-match": true,
+        "B-complete-R": true,
+        "C-dataset-and-params": true,
+        "D-unconditional-denominator": true,
+        "E-bca-rejections-separate": true,
+        "F-profile-statuses-separate": true,
+        "G-finite-numbers": true,
+        "H-coverage-identity": true,
+        "nesting": true
+      },
+      "counts": {
+        "fitValid": 499,
+        "bootstrapAttempted": 499,
+        "waldAvailable": {
+          "k1": 499,
+          "k2": 499
+        },
+        "percentileAvailable": {
+          "k1": 499,
+          "k2": 499
+        },
+        "bcaOk": 604,
+        "bcaRejected": 394,
+        "bcaNotAttempted": 0,
+        "profileStatuses": {
+          "closed": 998,
+          "error": 2
+        }
+      },
+      "crossCheckIssues": 0,
+      "status": "ok"
+    }
+  ],
+  "issues": []
+}

@@ -1,0 +1,2646 @@
+{
+  "generatedAt": "2026-11-29T08:55:11.537Z",
+  "gitSha": "b77b4b7511412c143a1f90df89d68d175640e81b",
+  "gitBranch": "feat/p6-4-coverage-monte-carlo",
+  "scenarioId": "S0",
+  "arm": "S0",
+  "parameter": "k",
+  "truth": 0.1,
+  "nTrials": 200,
+  "nObservations": 42,
+  "replayVerified": true,
+  "replayChecks": 200,
+  "percentileAvailable": 200,
+  "summary": {
+    "nTrials": 200,
+    "nObservations": 42,
+    "attemptsTotal": 8400,
+    "failuresTotal": 68,
+    "q": 0.008095238095238095,
+    "distribution": {
+      "zero": 157,
+      "one": 24,
+      "two": 13,
+      "threePlus": 6
+    },
+    "failureReasons": {
+      "not-converged": 68
+    },
+    "deletionPoints": [
+      {
+        "key": "A@0",
+        "species": "A",
+        "t": 0,
+        "attempts": 200,
+        "failures": 11,
+        "trialsAffected": 11
+      },
+      {
+        "key": "B@0",
+        "species": "B",
+        "t": 0,
+        "attempts": 200,
+        "failures": 11,
+        "trialsAffected": 11
+      },
+      {
+        "key": "A@6",
+        "species": "A",
+        "t": 6,
+        "attempts": 200,
+        "failures": 4,
+        "trialsAffected": 4
+      },
+      {
+        "key": "A@36",
+        "species": "A",
+        "t": 36,
+        "attempts": 200,
+        "failures": 3,
+        "trialsAffected": 3
+      },
+      {
+        "key": "A@39",
+        "species": "A",
+        "t": 39,
+        "attempts": 200,
+        "failures": 3,
+        "trialsAffected": 3
+      },
+      {
+        "key": "B@12",
+        "species": "B",
+        "t": 12,
+        "attempts": 200,
+        "failures": 3,
+        "trialsAffected": 3
+      },
+      {
+        "key": "B@24",
+        "species": "B",
+        "t": 24,
+        "attempts": 200,
+        "failures": 3,
+        "trialsAffected": 3
+      },
+      {
+        "key": "B@27",
+        "species": "B",
+        "t": 27,
+        "attempts": 200,
+        "failures": 3,
+        "trialsAffected": 3
+      },
+      {
+        "key": "A@15",
+        "species": "A",
+        "t": 15,
+        "attempts": 200,
+        "failures": 2,
+        "trialsAffected": 2
+      },
+      {
+        "key": "A@24",
+        "species": "A",
+        "t": 24,
+        "attempts": 200,
+        "failures": 2,
+        "trialsAffected": 2
+      },
+      {
+        "key": "A@3",
+        "species": "A",
+        "t": 3,
+        "attempts": 200,
+        "failures": 2,
+        "trialsAffected": 2
+      },
+      {
+        "key": "B@15",
+        "species": "B",
+        "t": 15,
+        "attempts": 200,
+        "failures": 2,
+        "trialsAffected": 2
+      },
+      {
+        "key": "B@18",
+        "species": "B",
+        "t": 18,
+        "attempts": 200,
+        "failures": 2,
+        "trialsAffected": 2
+      },
+      {
+        "key": "B@42",
+        "species": "B",
+        "t": 42,
+        "attempts": 200,
+        "failures": 2,
+        "trialsAffected": 2
+      },
+      {
+        "key": "B@9",
+        "species": "B",
+        "t": 9,
+        "attempts": 200,
+        "failures": 2,
+        "trialsAffected": 2
+      },
+      {
+        "key": "A@21",
+        "species": "A",
+        "t": 21,
+        "attempts": 200,
+        "failures": 1,
+        "trialsAffected": 1
+      },
+      {
+        "key": "A@30",
+        "species": "A",
+        "t": 30,
+        "attempts": 200,
+        "failures": 1,
+        "trialsAffected": 1
+      },
+      {
+        "key": "A@42",
+        "species": "A",
+        "t": 42,
+        "attempts": 200,
+        "failures": 1,
+        "trialsAffected": 1
+      },
+      {
+        "key": "A@45",
+        "species": "A",
+        "t": 45,
+        "attempts": 200,
+        "failures": 1,
+        "trialsAffected": 1
+      },
+      {
+        "key": "A@51",
+        "species": "A",
+        "t": 51,
+        "attempts": 200,
+        "failures": 1,
+        "trialsAffected": 1
+      },
+      {
+        "key": "A@9",
+        "species": "A",
+        "t": 9,
+        "attempts": 200,
+        "failures": 1,
+        "trialsAffected": 1
+      },
+      {
+        "key": "B@3",
+        "species": "B",
+        "t": 3,
+        "attempts": 200,
+        "failures": 1,
+        "trialsAffected": 1
+      },
+      {
+        "key": "B@30",
+        "species": "B",
+        "t": 30,
+        "attempts": 200,
+        "failures": 1,
+        "trialsAffected": 1
+      },
+      {
+        "key": "B@33",
+        "species": "B",
+        "t": 33,
+        "attempts": 200,
+        "failures": 1,
+        "trialsAffected": 1
+      },
+      {
+        "key": "B@36",
+        "species": "B",
+        "t": 36,
+        "attempts": 200,
+        "failures": 1,
+        "trialsAffected": 1
+      },
+      {
+        "key": "B@48",
+        "species": "B",
+        "t": 48,
+        "attempts": 200,
+        "failures": 1,
+        "trialsAffected": 1
+      },
+      {
+        "key": "B@51",
+        "species": "B",
+        "t": 51,
+        "attempts": 200,
+        "failures": 1,
+        "trialsAffected": 1
+      },
+      {
+        "key": "B@6",
+        "species": "B",
+        "t": 6,
+        "attempts": 200,
+        "failures": 1,
+        "trialsAffected": 1
+      }
+    ],
+    "distinctFailedPoints": 28,
+    "maxPointFailures": 11,
+    "maxPointKey": "A@0",
+    "boundHitObservationsTotal": 0
+  },
+  "independence": {
+    "nTrials": 200,
+    "nObservations": 42,
+    "attemptsTotal": 8400,
+    "failuresTotal": 68,
+    "q": 0.008095238095238095,
+    "predictedAvailability": 0.710786153593682,
+    "observedAvailable": 157,
+    "observedAvailability": 0.785,
+    "observedCp": [
+      0.7215289561159406,
+      0.839818304667665
+    ],
+    "predictedInsideCp": false,
+    "observedMinusPredicted": 0.07421384640631801,
+    "expectedDistribution": {
+      "zero": 142.1572307187364,
+      "one": 48.72792257953806,
+      "two": 8.15251129091167,
+      "threePlus": 0.9623354108138527
+    }
+  },
+  "coverage": {
+    "bca": {
+      "available": 157,
+      "coveredAvailable": 150,
+      "conditional": 0.9554140127388535,
+      "unconditional": 0.75
+    },
+    "percentile": {
+      "overall": 0.96,
+      "onBcaUnavailable": {
+        "n": 43,
+        "covered": 43,
+        "rate": 1
+      },
+      "onBcaAvailable": {
+        "n": 157,
+        "covered": 149,
+        "rate": 0.9490445859872612
+      }
+    },
+    "difficulty": {
+      "bcaAvailable": {
+        "n": 157,
+        "medianAbsError": 0.0005011902272156338,
+        "medianWaldSe": 0.0007583802002807206,
+        "medianConditionNumber": 1,
+        "medianResidualVariance": 0.00009538240050419837,
+        "medianObjectiveValue": 0.003910678420672133
+      },
+      "bcaUnavailable": {
+        "n": 43,
+        "medianAbsError": 0.0004197098220011103,
+        "medianWaldSe": 0.0007561394887251005,
+        "medianConditionNumber": 1,
+        "medianResidualVariance": 0.00009505806003091897,
+        "medianObjectiveValue": 0.003897380461267678
+      }
+    }
+  },
+  "perTrial": [
+    {
+      "trialIndex": 0,
+      "attempts": 42,
+      "failed": 1,
+      "boundHitObservations": 0,
+      "failures": [
+        {
+          "index": 2,
+          "t": 3,
+          "species": "A",
+          "reason": "not-converged",
+          "converged": false,
+          "qualityStatus": "suspect",
+          "boundHit": false,
+          "boundHitParams": []
+        }
+      ],
+      "bcaStatus": "rejected"
+    },
+    {
+      "trialIndex": 1,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 2,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 3,
+      "attempts": 42,
+      "failed": 1,
+      "boundHitObservations": 0,
+      "failures": [
+        {
+          "index": 6,
+          "t": 9,
+          "species": "A",
+          "reason": "not-converged",
+          "converged": false,
+          "qualityStatus": "suspect",
+          "boundHit": false,
+          "boundHitParams": []
+        }
+      ],
+      "bcaStatus": "rejected"
+    },
+    {
+      "trialIndex": 4,
+      "attempts": 42,
+      "failed": 1,
+      "boundHitObservations": 0,
+      "failures": [
+        {
+          "index": 29,
+          "t": 42,
+          "species": "B",
+          "reason": "not-converged",
+          "converged": false,
+          "qualityStatus": "suspect",
+          "boundHit": false,
+          "boundHitParams": []
+        }
+      ],
+      "bcaStatus": "rejected"
+    },
+    {
+      "trialIndex": 5,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 6,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 7,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 8,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 9,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 10,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 11,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 12,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 13,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 14,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 15,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 16,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 17,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 18,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 19,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 20,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 21,
+      "attempts": 42,
+      "failed": 3,
+      "boundHitObservations": 0,
+      "failures": [
+        {
+          "index": 0,
+          "t": 0,
+          "species": "A",
+          "reason": "not-converged",
+          "converged": false,
+          "qualityStatus": "suspect",
+          "boundHit": false,
+          "boundHitParams": []
+        },
+        {
+          "index": 1,
+          "t": 0,
+          "species": "B",
+          "reason": "not-converged",
+          "converged": false,
+          "qualityStatus": "suspect",
+          "boundHit": false,
+          "boundHitParams": []
+        },
+        {
+          "index": 10,
+          "t": 15,
+          "species": "A",
+          "reason": "not-converged",
+          "converged": false,
+          "qualityStatus": "suspect",
+          "boundHit": false,
+          "boundHitParams": []
+        }
+      ],
+      "bcaStatus": "rejected"
+    },
+    {
+      "trialIndex": 22,
+      "attempts": 42,
+      "failed": 2,
+      "boundHitObservations": 0,
+      "failures": [
+        {
+          "index": 0,
+          "t": 0,
+          "species": "A",
+          "reason": "not-converged",
+          "converged": false,
+          "qualityStatus": "suspect",
+          "boundHit": false,
+          "boundHitParams": []
+        },
+        {
+          "index": 1,
+          "t": 0,
+          "species": "B",
+          "reason": "not-converged",
+          "converged": false,
+          "qualityStatus": "suspect",
+          "boundHit": false,
+          "boundHitParams": []
+        }
+      ],
+      "bcaStatus": "rejected"
+    },
+    {
+      "trialIndex": 23,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 24,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 25,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 26,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 27,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 28,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 29,
+      "attempts": 42,
+      "failed": 2,
+      "boundHitObservations": 0,
+      "failures": [
+        {
+          "index": 14,
+          "t": 21,
+          "species": "A",
+          "reason": "not-converged",
+          "converged": false,
+          "qualityStatus": "suspect",
+          "boundHit": false,
+          "boundHitParams": []
+        },
+        {
+          "index": 16,
+          "t": 24,
+          "species": "A",
+          "reason": "not-converged",
+          "converged": false,
+          "qualityStatus": "suspect",
+          "boundHit": false,
+          "boundHitParams": []
+        }
+      ],
+      "bcaStatus": "rejected"
+    },
+    {
+      "trialIndex": 30,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 31,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 32,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 33,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 34,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 35,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 36,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 37,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 38,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 39,
+      "attempts": 42,
+      "failed": 1,
+      "boundHitObservations": 0,
+      "failures": [
+        {
+          "index": 26,
+          "t": 39,
+          "species": "A",
+          "reason": "not-converged",
+          "converged": false,
+          "qualityStatus": "suspect",
+          "boundHit": false,
+          "boundHitParams": []
+        }
+      ],
+      "bcaStatus": "rejected"
+    },
+    {
+      "trialIndex": 40,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 41,
+      "attempts": 42,
+      "failed": 1,
+      "boundHitObservations": 0,
+      "failures": [
+        {
+          "index": 10,
+          "t": 15,
+          "species": "A",
+          "reason": "not-converged",
+          "converged": false,
+          "qualityStatus": "suspect",
+          "boundHit": false,
+          "boundHitParams": []
+        }
+      ],
+      "bcaStatus": "rejected"
+    },
+    {
+      "trialIndex": 42,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 43,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 44,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 45,
+      "attempts": 42,
+      "failed": 3,
+      "boundHitObservations": 0,
+      "failures": [
+        {
+          "index": 0,
+          "t": 0,
+          "species": "A",
+          "reason": "not-converged",
+          "converged": false,
+          "qualityStatus": "suspect",
+          "boundHit": false,
+          "boundHitParams": []
+        },
+        {
+          "index": 1,
+          "t": 0,
+          "species": "B",
+          "reason": "not-converged",
+          "converged": false,
+          "qualityStatus": "suspect",
+          "boundHit": false,
+          "boundHitParams": []
+        },
+        {
+          "index": 13,
+          "t": 18,
+          "species": "B",
+          "reason": "not-converged",
+          "converged": false,
+          "qualityStatus": "suspect",
+          "boundHit": false,
+          "boundHitParams": []
+        }
+      ],
+      "bcaStatus": "rejected"
+    },
+    {
+      "trialIndex": 46,
+      "attempts": 42,
+      "failed": 1,
+      "boundHitObservations": 0,
+      "failures": [
+        {
+          "index": 26,
+          "t": 39,
+          "species": "A",
+          "reason": "not-converged",
+          "converged": false,
+          "qualityStatus": "suspect",
+          "boundHit": false,
+          "boundHitParams": []
+        }
+      ],
+      "bcaStatus": "rejected"
+    },
+    {
+      "trialIndex": 47,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 48,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 49,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 50,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 51,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 52,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 53,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 54,
+      "attempts": 42,
+      "failed": 1,
+      "boundHitObservations": 0,
+      "failures": [
+        {
+          "index": 5,
+          "t": 6,
+          "species": "B",
+          "reason": "not-converged",
+          "converged": false,
+          "qualityStatus": "suspect",
+          "boundHit": false,
+          "boundHitParams": []
+        }
+      ],
+      "bcaStatus": "rejected"
+    },
+    {
+      "trialIndex": 55,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 56,
+      "attempts": 42,
+      "failed": 1,
+      "boundHitObservations": 0,
+      "failures": [
+        {
+          "index": 35,
+          "t": 51,
+          "species": "B",
+          "reason": "not-converged",
+          "converged": false,
+          "qualityStatus": "suspect",
+          "boundHit": false,
+          "boundHitParams": []
+        }
+      ],
+      "bcaStatus": "rejected"
+    },
+    {
+      "trialIndex": 57,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 58,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 59,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 60,
+      "attempts": 42,
+      "failed": 1,
+      "boundHitObservations": 0,
+      "failures": [
+        {
+          "index": 13,
+          "t": 18,
+          "species": "B",
+          "reason": "not-converged",
+          "converged": false,
+          "qualityStatus": "suspect",
+          "boundHit": false,
+          "boundHitParams": []
+        }
+      ],
+      "bcaStatus": "rejected"
+    },
+    {
+      "trialIndex": 61,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 62,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 63,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 64,
+      "attempts": 42,
+      "failed": 2,
+      "boundHitObservations": 0,
+      "failures": [
+        {
+          "index": 0,
+          "t": 0,
+          "species": "A",
+          "reason": "not-converged",
+          "converged": false,
+          "qualityStatus": "suspect",
+          "boundHit": false,
+          "boundHitParams": []
+        },
+        {
+          "index": 1,
+          "t": 0,
+          "species": "B",
+          "reason": "not-converged",
+          "converged": false,
+          "qualityStatus": "suspect",
+          "boundHit": false,
+          "boundHitParams": []
+        }
+      ],
+      "bcaStatus": "rejected"
+    },
+    {
+      "trialIndex": 65,
+      "attempts": 42,
+      "failed": 1,
+      "boundHitObservations": 0,
+      "failures": [
+        {
+          "index": 17,
+          "t": 24,
+          "species": "B",
+          "reason": "not-converged",
+          "converged": false,
+          "qualityStatus": "suspect",
+          "boundHit": false,
+          "boundHitParams": []
+        }
+      ],
+      "bcaStatus": "rejected"
+    },
+    {
+      "trialIndex": 66,
+      "attempts": 42,
+      "failed": 2,
+      "boundHitObservations": 0,
+      "failures": [
+        {
+          "index": 4,
+          "t": 6,
+          "species": "A",
+          "reason": "not-converged",
+          "converged": false,
+          "qualityStatus": "suspect",
+          "boundHit": false,
+          "boundHitParams": []
+        },
+        {
+          "index": 23,
+          "t": 33,
+          "species": "B",
+          "reason": "not-converged",
+          "converged": false,
+          "qualityStatus": "suspect",
+          "boundHit": false,
+          "boundHitParams": []
+        }
+      ],
+      "bcaStatus": "rejected"
+    },
+    {
+      "trialIndex": 67,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 68,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 69,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 70,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 71,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 72,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 73,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 74,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 75,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 76,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 77,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 78,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 79,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 80,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 81,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 82,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 83,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 84,
+      "attempts": 42,
+      "failed": 2,
+      "boundHitObservations": 0,
+      "failures": [
+        {
+          "index": 0,
+          "t": 0,
+          "species": "A",
+          "reason": "not-converged",
+          "converged": false,
+          "qualityStatus": "suspect",
+          "boundHit": false,
+          "boundHitParams": []
+        },
+        {
+          "index": 1,
+          "t": 0,
+          "species": "B",
+          "reason": "not-converged",
+          "converged": false,
+          "qualityStatus": "suspect",
+          "boundHit": false,
+          "boundHitParams": []
+        }
+      ],
+      "bcaStatus": "rejected"
+    },
+    {
+      "trialIndex": 85,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 86,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 87,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 88,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 89,
+      "attempts": 42,
+      "failed": 2,
+      "boundHitObservations": 0,
+      "failures": [
+        {
+          "index": 4,
+          "t": 6,
+          "species": "A",
+          "reason": "not-converged",
+          "converged": false,
+          "qualityStatus": "suspect",
+          "boundHit": false,
+          "boundHitParams": []
+        },
+        {
+          "index": 25,
+          "t": 36,
+          "species": "B",
+          "reason": "not-converged",
+          "converged": false,
+          "qualityStatus": "suspect",
+          "boundHit": false,
+          "boundHitParams": []
+        }
+      ],
+      "bcaStatus": "rejected"
+    },
+    {
+      "trialIndex": 90,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 91,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 92,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 93,
+      "attempts": 42,
+      "failed": 3,
+      "boundHitObservations": 0,
+      "failures": [
+        {
+          "index": 0,
+          "t": 0,
+          "species": "A",
+          "reason": "not-converged",
+          "converged": false,
+          "qualityStatus": "suspect",
+          "boundHit": false,
+          "boundHitParams": []
+        },
+        {
+          "index": 1,
+          "t": 0,
+          "species": "B",
+          "reason": "not-converged",
+          "converged": false,
+          "qualityStatus": "suspect",
+          "boundHit": false,
+          "boundHitParams": []
+        },
+        {
+          "index": 19,
+          "t": 27,
+          "species": "B",
+          "reason": "not-converged",
+          "converged": false,
+          "qualityStatus": "suspect",
+          "boundHit": false,
+          "boundHitParams": []
+        }
+      ],
+      "bcaStatus": "rejected"
+    },
+    {
+      "trialIndex": 94,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 95,
+      "attempts": 42,
+      "failed": 1,
+      "boundHitObservations": 0,
+      "failures": [
+        {
+          "index": 7,
+          "t": 9,
+          "species": "B",
+          "reason": "not-converged",
+          "converged": false,
+          "qualityStatus": "suspect",
+          "boundHit": false,
+          "boundHitParams": []
+        }
+      ],
+      "bcaStatus": "rejected"
+    },
+    {
+      "trialIndex": 96,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 97,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 98,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 99,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 100,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 101,
+      "attempts": 42,
+      "failed": 3,
+      "boundHitObservations": 0,
+      "failures": [
+        {
+          "index": 4,
+          "t": 6,
+          "species": "A",
+          "reason": "not-converged",
+          "converged": false,
+          "qualityStatus": "suspect",
+          "boundHit": false,
+          "boundHitParams": []
+        },
+        {
+          "index": 9,
+          "t": 12,
+          "species": "B",
+          "reason": "not-converged",
+          "converged": false,
+          "qualityStatus": "suspect",
+          "boundHit": false,
+          "boundHitParams": []
+        },
+        {
+          "index": 11,
+          "t": 15,
+          "species": "B",
+          "reason": "not-converged",
+          "converged": false,
+          "qualityStatus": "suspect",
+          "boundHit": false,
+          "boundHitParams": []
+        }
+      ],
+      "bcaStatus": "rejected"
+    },
+    {
+      "trialIndex": 102,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 103,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 104,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 105,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 106,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 107,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 108,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 109,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 110,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 111,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 112,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 113,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 114,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 115,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 116,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 117,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 118,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 119,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 120,
+      "attempts": 42,
+      "failed": 1,
+      "boundHitObservations": 0,
+      "failures": [
+        {
+          "index": 9,
+          "t": 12,
+          "species": "B",
+          "reason": "not-converged",
+          "converged": false,
+          "qualityStatus": "suspect",
+          "boundHit": false,
+          "boundHitParams": []
+        }
+      ],
+      "bcaStatus": "rejected"
+    },
+    {
+      "trialIndex": 121,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 122,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 123,
+      "attempts": 42,
+      "failed": 3,
+      "boundHitObservations": 0,
+      "failures": [
+        {
+          "index": 2,
+          "t": 3,
+          "species": "A",
+          "reason": "not-converged",
+          "converged": false,
+          "qualityStatus": "suspect",
+          "boundHit": false,
+          "boundHitParams": []
+        },
+        {
+          "index": 20,
+          "t": 30,
+          "species": "A",
+          "reason": "not-converged",
+          "converged": false,
+          "qualityStatus": "suspect",
+          "boundHit": false,
+          "boundHitParams": []
+        },
+        {
+          "index": 26,
+          "t": 39,
+          "species": "A",
+          "reason": "not-converged",
+          "converged": false,
+          "qualityStatus": "suspect",
+          "boundHit": false,
+          "boundHitParams": []
+        }
+      ],
+      "bcaStatus": "rejected"
+    },
+    {
+      "trialIndex": 124,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 125,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 126,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 127,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 128,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 129,
+      "attempts": 42,
+      "failed": 1,
+      "boundHitObservations": 0,
+      "failures": [
+        {
+          "index": 19,
+          "t": 27,
+          "species": "B",
+          "reason": "not-converged",
+          "converged": false,
+          "qualityStatus": "suspect",
+          "boundHit": false,
+          "boundHitParams": []
+        }
+      ],
+      "bcaStatus": "rejected"
+    },
+    {
+      "trialIndex": 130,
+      "attempts": 42,
+      "failed": 2,
+      "boundHitObservations": 0,
+      "failures": [
+        {
+          "index": 24,
+          "t": 36,
+          "species": "A",
+          "reason": "not-converged",
+          "converged": false,
+          "qualityStatus": "suspect",
+          "boundHit": false,
+          "boundHitParams": []
+        },
+        {
+          "index": 29,
+          "t": 42,
+          "species": "B",
+          "reason": "not-converged",
+          "converged": false,
+          "qualityStatus": "suspect",
+          "boundHit": false,
+          "boundHitParams": []
+        }
+      ],
+      "bcaStatus": "rejected"
+    },
+    {
+      "trialIndex": 131,
+      "attempts": 42,
+      "failed": 1,
+      "boundHitObservations": 0,
+      "failures": [
+        {
+          "index": 9,
+          "t": 12,
+          "species": "B",
+          "reason": "not-converged",
+          "converged": false,
+          "qualityStatus": "suspect",
+          "boundHit": false,
+          "boundHitParams": []
+        }
+      ],
+      "bcaStatus": "rejected"
+    },
+    {
+      "trialIndex": 132,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 133,
+      "attempts": 42,
+      "failed": 2,
+      "boundHitObservations": 0,
+      "failures": [
+        {
+          "index": 0,
+          "t": 0,
+          "species": "A",
+          "reason": "not-converged",
+          "converged": false,
+          "qualityStatus": "suspect",
+          "boundHit": false,
+          "boundHitParams": []
+        },
+        {
+          "index": 1,
+          "t": 0,
+          "species": "B",
+          "reason": "not-converged",
+          "converged": false,
+          "qualityStatus": "suspect",
+          "boundHit": false,
+          "boundHitParams": []
+        }
+      ],
+      "bcaStatus": "rejected"
+    },
+    {
+      "trialIndex": 134,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 135,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 136,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 137,
+      "attempts": 42,
+      "failed": 2,
+      "boundHitObservations": 0,
+      "failures": [
+        {
+          "index": 0,
+          "t": 0,
+          "species": "A",
+          "reason": "not-converged",
+          "converged": false,
+          "qualityStatus": "suspect",
+          "boundHit": false,
+          "boundHitParams": []
+        },
+        {
+          "index": 1,
+          "t": 0,
+          "species": "B",
+          "reason": "not-converged",
+          "converged": false,
+          "qualityStatus": "suspect",
+          "boundHit": false,
+          "boundHitParams": []
+        }
+      ],
+      "bcaStatus": "rejected"
+    },
+    {
+      "trialIndex": 138,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 139,
+      "attempts": 42,
+      "failed": 1,
+      "boundHitObservations": 0,
+      "failures": [
+        {
+          "index": 24,
+          "t": 36,
+          "species": "A",
+          "reason": "not-converged",
+          "converged": false,
+          "qualityStatus": "suspect",
+          "boundHit": false,
+          "boundHitParams": []
+        }
+      ],
+      "bcaStatus": "rejected"
+    },
+    {
+      "trialIndex": 140,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 141,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 142,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 143,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 144,
+      "attempts": 42,
+      "failed": 1,
+      "boundHitObservations": 0,
+      "failures": [
+        {
+          "index": 4,
+          "t": 6,
+          "species": "A",
+          "reason": "not-converged",
+          "converged": false,
+          "qualityStatus": "suspect",
+          "boundHit": false,
+          "boundHitParams": []
+        }
+      ],
+      "bcaStatus": "rejected"
+    },
+    {
+      "trialIndex": 145,
+      "attempts": 42,
+      "failed": 1,
+      "boundHitObservations": 0,
+      "failures": [
+        {
+          "index": 3,
+          "t": 3,
+          "species": "B",
+          "reason": "not-converged",
+          "converged": false,
+          "qualityStatus": "suspect",
+          "boundHit": false,
+          "boundHitParams": []
+        }
+      ],
+      "bcaStatus": "rejected"
+    },
+    {
+      "trialIndex": 146,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 147,
+      "attempts": 42,
+      "failed": 1,
+      "boundHitObservations": 0,
+      "failures": [
+        {
+          "index": 16,
+          "t": 24,
+          "species": "A",
+          "reason": "not-converged",
+          "converged": false,
+          "qualityStatus": "suspect",
+          "boundHit": false,
+          "boundHitParams": []
+        }
+      ],
+      "bcaStatus": "rejected"
+    },
+    {
+      "trialIndex": 148,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 149,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 150,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 151,
+      "attempts": 42,
+      "failed": 2,
+      "boundHitObservations": 0,
+      "failures": [
+        {
+          "index": 0,
+          "t": 0,
+          "species": "A",
+          "reason": "not-converged",
+          "converged": false,
+          "qualityStatus": "suspect",
+          "boundHit": false,
+          "boundHitParams": []
+        },
+        {
+          "index": 1,
+          "t": 0,
+          "species": "B",
+          "reason": "not-converged",
+          "converged": false,
+          "qualityStatus": "suspect",
+          "boundHit": false,
+          "boundHitParams": []
+        }
+      ],
+      "bcaStatus": "rejected"
+    },
+    {
+      "trialIndex": 152,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 153,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 154,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 155,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 156,
+      "attempts": 42,
+      "failed": 1,
+      "boundHitObservations": 0,
+      "failures": [
+        {
+          "index": 24,
+          "t": 36,
+          "species": "A",
+          "reason": "not-converged",
+          "converged": false,
+          "qualityStatus": "suspect",
+          "boundHit": false,
+          "boundHitParams": []
+        }
+      ],
+      "bcaStatus": "rejected"
+    },
+    {
+      "trialIndex": 157,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 158,
+      "attempts": 42,
+      "failed": 1,
+      "boundHitObservations": 0,
+      "failures": [
+        {
+          "index": 11,
+          "t": 15,
+          "species": "B",
+          "reason": "not-converged",
+          "converged": false,
+          "qualityStatus": "suspect",
+          "boundHit": false,
+          "boundHitParams": []
+        }
+      ],
+      "bcaStatus": "rejected"
+    },
+    {
+      "trialIndex": 159,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 160,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 161,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 162,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 163,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 164,
+      "attempts": 42,
+      "failed": 1,
+      "boundHitObservations": 0,
+      "failures": [
+        {
+          "index": 21,
+          "t": 30,
+          "species": "B",
+          "reason": "not-converged",
+          "converged": false,
+          "qualityStatus": "suspect",
+          "boundHit": false,
+          "boundHitParams": []
+        }
+      ],
+      "bcaStatus": "rejected"
+    },
+    {
+      "trialIndex": 165,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 166,
+      "attempts": 42,
+      "failed": 1,
+      "boundHitObservations": 0,
+      "failures": [
+        {
+          "index": 33,
+          "t": 48,
+          "species": "B",
+          "reason": "not-converged",
+          "converged": false,
+          "qualityStatus": "suspect",
+          "boundHit": false,
+          "boundHitParams": []
+        }
+      ],
+      "bcaStatus": "rejected"
+    },
+    {
+      "trialIndex": 167,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 168,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 169,
+      "attempts": 42,
+      "failed": 2,
+      "boundHitObservations": 0,
+      "failures": [
+        {
+          "index": 0,
+          "t": 0,
+          "species": "A",
+          "reason": "not-converged",
+          "converged": false,
+          "qualityStatus": "suspect",
+          "boundHit": false,
+          "boundHitParams": []
+        },
+        {
+          "index": 1,
+          "t": 0,
+          "species": "B",
+          "reason": "not-converged",
+          "converged": false,
+          "qualityStatus": "suspect",
+          "boundHit": false,
+          "boundHitParams": []
+        }
+      ],
+      "bcaStatus": "rejected"
+    },
+    {
+      "trialIndex": 170,
+      "attempts": 42,
+      "failed": 2,
+      "boundHitObservations": 0,
+      "failures": [
+        {
+          "index": 17,
+          "t": 24,
+          "species": "B",
+          "reason": "not-converged",
+          "converged": false,
+          "qualityStatus": "suspect",
+          "boundHit": false,
+          "boundHitParams": []
+        },
+        {
+          "index": 30,
+          "t": 45,
+          "species": "A",
+          "reason": "not-converged",
+          "converged": false,
+          "qualityStatus": "suspect",
+          "boundHit": false,
+          "boundHitParams": []
+        }
+      ],
+      "bcaStatus": "rejected"
+    },
+    {
+      "trialIndex": 171,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 172,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 173,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 174,
+      "attempts": 42,
+      "failed": 1,
+      "boundHitObservations": 0,
+      "failures": [
+        {
+          "index": 17,
+          "t": 24,
+          "species": "B",
+          "reason": "not-converged",
+          "converged": false,
+          "qualityStatus": "suspect",
+          "boundHit": false,
+          "boundHitParams": []
+        }
+      ],
+      "bcaStatus": "rejected"
+    },
+    {
+      "trialIndex": 175,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 176,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 177,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 178,
+      "attempts": 42,
+      "failed": 2,
+      "boundHitObservations": 0,
+      "failures": [
+        {
+          "index": 19,
+          "t": 27,
+          "species": "B",
+          "reason": "not-converged",
+          "converged": false,
+          "qualityStatus": "suspect",
+          "boundHit": false,
+          "boundHitParams": []
+        },
+        {
+          "index": 28,
+          "t": 42,
+          "species": "A",
+          "reason": "not-converged",
+          "converged": false,
+          "qualityStatus": "suspect",
+          "boundHit": false,
+          "boundHitParams": []
+        }
+      ],
+      "bcaStatus": "rejected"
+    },
+    {
+      "trialIndex": 179,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 180,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 181,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 182,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 183,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 184,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 185,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 186,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 187,
+      "attempts": 42,
+      "failed": 1,
+      "boundHitObservations": 0,
+      "failures": [
+        {
+          "index": 34,
+          "t": 51,
+          "species": "A",
+          "reason": "not-converged",
+          "converged": false,
+          "qualityStatus": "suspect",
+          "boundHit": false,
+          "boundHitParams": []
+        }
+      ],
+      "bcaStatus": "rejected"
+    },
+    {
+      "trialIndex": 188,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 189,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 190,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 191,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 192,
+      "attempts": 42,
+      "failed": 3,
+      "boundHitObservations": 0,
+      "failures": [
+        {
+          "index": 0,
+          "t": 0,
+          "species": "A",
+          "reason": "not-converged",
+          "converged": false,
+          "qualityStatus": "suspect",
+          "boundHit": false,
+          "boundHitParams": []
+        },
+        {
+          "index": 1,
+          "t": 0,
+          "species": "B",
+          "reason": "not-converged",
+          "converged": false,
+          "qualityStatus": "suspect",
+          "boundHit": false,
+          "boundHitParams": []
+        },
+        {
+          "index": 7,
+          "t": 9,
+          "species": "B",
+          "reason": "not-converged",
+          "converged": false,
+          "qualityStatus": "suspect",
+          "boundHit": false,
+          "boundHitParams": []
+        }
+      ],
+      "bcaStatus": "rejected"
+    },
+    {
+      "trialIndex": 193,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 194,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 195,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 196,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 197,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 198,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    },
+    {
+      "trialIndex": 199,
+      "attempts": 42,
+      "failed": 0,
+      "boundHitObservations": 0,
+      "failures": [],
+      "bcaStatus": "ok"
+    }
+  ]
+}

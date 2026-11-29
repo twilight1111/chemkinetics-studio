@@ -1,0 +1,361 @@
+{
+  "scenarioId": "S4",
+  "arm": "S4",
+  "nTrials": 2000,
+  "targets": {
+    "kf": 0.5,
+    "kr": 0.05
+  },
+  "fit": {
+    "valid": 2000,
+    "error": 0,
+    "notConverged": 0,
+    "invalidQuality": 0,
+    "notIdentifiable": 0,
+    "validRate": 1,
+    "errorCodes": {}
+  },
+  "bootstrap": {
+    "completed": 2000,
+    "notExecuted": 0,
+    "error": 0,
+    "notRun": 0,
+    "meanSuccessRate": 0.9976250000000192,
+    "failureCounts": {
+      "not-converged": 4750
+    },
+    "reliability": {
+      "reliable": 2000
+    }
+  },
+  "bca": {
+    "ok": 3582,
+    "rejected": 418,
+    "notAttempted": 0,
+    "notRun": 0,
+    "rejectionReasons": {
+      "jackknife-failure": 418
+    },
+    "jackknifeInvalid": 209,
+    "meanZ0": 0.0010755967731772768,
+    "meanAcceleration": -0.0017757844400687172,
+    "medianZ0": 0.0012545690351250377,
+    "medianAcceleration": -0.0015782753533265304
+  },
+  "profile": {
+    "statusCounts": {
+      "closed": 3999,
+      "unbracketed": 1
+    },
+    "closedCovered": 3809,
+    "boundLimitedCovered": 0
+  },
+  "coverage": [
+    {
+      "scenarioId": "S4",
+      "method": "wald",
+      "parameter": "kf",
+      "nTrials": 2000,
+      "available": 2000,
+      "availability": 1,
+      "coveredAvailable": 1895,
+      "coverageConditional": 0.9475,
+      "cpConditional": [
+        0.936800097516713,
+        0.9568623819153776
+      ],
+      "mcseConditional": 0.004987171041783106,
+      "coveredUnconditional": 1895,
+      "coverageUnconditional": 0.9475,
+      "cpUnconditional": [
+        0.936800097516713,
+        0.9568623819153776
+      ],
+      "mcseUnconditional": 0.004987171041783106,
+      "meanWidth": 0.03390100589432405,
+      "medianWidth": 0.03349040908695042,
+      "widthCount": 2000,
+      "nullEndpointCount": 0
+    },
+    {
+      "scenarioId": "S4",
+      "method": "wald",
+      "parameter": "kr",
+      "nTrials": 2000,
+      "available": 2000,
+      "availability": 1,
+      "coveredAvailable": 1899,
+      "coverageConditional": 0.9495,
+      "cpConditional": [
+        0.938974133371997,
+        0.9586815775186615
+      ],
+      "mcseConditional": 0.0048964145045124596,
+      "coveredUnconditional": 1899,
+      "coverageUnconditional": 0.9495,
+      "cpUnconditional": [
+        0.938974133371997,
+        0.9586815775186615
+      ],
+      "mcseUnconditional": 0.0048964145045124596,
+      "meanWidth": 0.011617452949896809,
+      "medianWidth": 0.011471977236480472,
+      "widthCount": 2000,
+      "nullEndpointCount": 0
+    },
+    {
+      "scenarioId": "S4",
+      "method": "percentile",
+      "parameter": "kf",
+      "nTrials": 2000,
+      "available": 2000,
+      "availability": 1,
+      "coveredAvailable": 1904,
+      "coverageConditional": 0.952,
+      "cpConditional": [
+        0.9416975076588596,
+        0.9609496629444234
+      ],
+      "mcseConditional": 0.004779958158812692,
+      "coveredUnconditional": 1904,
+      "coverageUnconditional": 0.952,
+      "cpUnconditional": [
+        0.9416975076588596,
+        0.9609496629444234
+      ],
+      "mcseUnconditional": 0.004779958158812692,
+      "meanWidth": 0.030921512613979785,
+      "medianWidth": 0.030910244648039903,
+      "widthCount": 2000,
+      "nullEndpointCount": 0
+    },
+    {
+      "scenarioId": "S4",
+      "method": "percentile",
+      "parameter": "kr",
+      "nTrials": 2000,
+      "available": 2000,
+      "availability": 1,
+      "coveredAvailable": 1897,
+      "coverageConditional": 0.9485,
+      "cpConditional": [
+        0.937886613955373,
+        0.957772487888207
+      ],
+      "mcseConditional": 0.004942051699446293,
+      "coveredUnconditional": 1897,
+      "coverageUnconditional": 0.9485,
+      "cpUnconditional": [
+        0.937886613955373,
+        0.957772487888207
+      ],
+      "mcseUnconditional": 0.004942051699446293,
+      "meanWidth": 0.010529507290985706,
+      "medianWidth": 0.010527487834554494,
+      "widthCount": 2000,
+      "nullEndpointCount": 0
+    },
+    {
+      "scenarioId": "S4",
+      "method": "bca",
+      "parameter": "kf",
+      "nTrials": 2000,
+      "available": 1791,
+      "availability": 0.8955,
+      "coveredAvailable": 1703,
+      "coverageConditional": 0.9508654383026243,
+      "cpConditional": [
+        0.939812779248794,
+        0.960409076133028
+      ],
+      "mcseConditional": 0.005107463613032323,
+      "coveredUnconditional": 1703,
+      "coverageUnconditional": 0.8515,
+      "cpUnconditional": [
+        0.8351514765208856,
+        0.866810463344269
+      ],
+      "mcseUnconditional": 0.007951344225978397,
+      "meanWidth": 0.031154855044276432,
+      "medianWidth": 0.031134448871442066,
+      "widthCount": 1791,
+      "nullEndpointCount": 0
+    },
+    {
+      "scenarioId": "S4",
+      "method": "bca",
+      "parameter": "kr",
+      "nTrials": 2000,
+      "available": 1791,
+      "availability": 0.8955,
+      "coveredAvailable": 1707,
+      "coverageConditional": 0.9530988274706867,
+      "cpConditional": [
+        0.9422598670174711,
+        0.9624201266203614
+      ],
+      "mcseConditional": 0.004995891810026752,
+      "coveredUnconditional": 1707,
+      "coverageUnconditional": 0.8535,
+      "cpUnconditional": [
+        0.8372354592005353,
+        0.868720454220312
+      ],
+      "mcseUnconditional": 0.007906887820122402,
+      "meanWidth": 0.010575400221827999,
+      "medianWidth": 0.01057199075068592,
+      "widthCount": 1791,
+      "nullEndpointCount": 0
+    },
+    {
+      "scenarioId": "S4",
+      "method": "profile-closed",
+      "parameter": "kf",
+      "nTrials": 2000,
+      "available": 2000,
+      "availability": 1,
+      "coveredAvailable": 1903,
+      "coverageConditional": 0.9515,
+      "cpConditional": [
+        0.9411522948410238,
+        0.9604965913707735
+      ],
+      "mcseConditional": 0.004803527349771207,
+      "coveredUnconditional": 1903,
+      "coverageUnconditional": 0.9515,
+      "cpUnconditional": [
+        0.9411522948410238,
+        0.9604965913707735
+      ],
+      "mcseUnconditional": 0.004803527349771207,
+      "meanWidth": 0.0310444675947948,
+      "medianWidth": 0.031045602576751707,
+      "widthCount": 2000,
+      "nullEndpointCount": 0
+    },
+    {
+      "scenarioId": "S4",
+      "method": "profile-closed",
+      "parameter": "kr",
+      "nTrials": 2000,
+      "available": 1999,
+      "availability": 0.9995,
+      "coveredAvailable": 1906,
+      "coverageConditional": 0.9534767383691846,
+      "cpConditional": [
+        0.9433066288003651,
+        0.9622882377683508
+      ],
+      "mcseConditional": 0.004710681387930239,
+      "coveredUnconditional": 1906,
+      "coverageUnconditional": 0.953,
+      "cpUnconditional": [
+        0.9427887680385394,
+        0.9618549593358197
+      ],
+      "mcseUnconditional": 0.004732388403332932,
+      "meanWidth": 0.010616172273410591,
+      "medianWidth": 0.010611627241724833,
+      "widthCount": 1999,
+      "nullEndpointCount": 0
+    },
+    {
+      "scenarioId": "S4",
+      "method": "profile-bound-limited",
+      "parameter": "kf",
+      "nTrials": 2000,
+      "available": 0,
+      "availability": 0,
+      "coveredAvailable": 0,
+      "coverageConditional": null,
+      "cpConditional": null,
+      "mcseConditional": null,
+      "coveredUnconditional": 0,
+      "coverageUnconditional": 0,
+      "cpUnconditional": [
+        0,
+        0.0018427397934059897
+      ],
+      "mcseUnconditional": 0,
+      "meanWidth": null,
+      "medianWidth": null,
+      "widthCount": 0,
+      "nullEndpointCount": 0
+    },
+    {
+      "scenarioId": "S4",
+      "method": "profile-bound-limited",
+      "parameter": "kr",
+      "nTrials": 2000,
+      "available": 0,
+      "availability": 0,
+      "coveredAvailable": 0,
+      "coverageConditional": null,
+      "cpConditional": null,
+      "mcseConditional": null,
+      "coveredUnconditional": 0,
+      "coverageUnconditional": 0,
+      "cpUnconditional": [
+        0,
+        0.0018427397934059897
+      ],
+      "mcseUnconditional": 0,
+      "meanWidth": null,
+      "medianWidth": null,
+      "widthCount": 0,
+      "nullEndpointCount": 0
+    }
+  ],
+  "joint": [
+    {
+      "kind": "wald-chi2-ellipse",
+      "nTrials": 2000,
+      "available": 2000,
+      "availability": 1,
+      "coveredAvailable": 1834,
+      "coverageConditional": 0.917,
+      "cpConditional": [
+        0.9040385046375705,
+        0.9287227478315216
+      ],
+      "coveredUnconditional": 1834,
+      "coverageUnconditional": 0.917,
+      "cpUnconditional": [
+        0.9040385046375705,
+        0.9287227478315216
+      ]
+    },
+    {
+      "kind": "simultaneous-marginal-rectangle",
+      "nTrials": 2000,
+      "available": 2000,
+      "availability": 1,
+      "coveredAvailable": 1815,
+      "coverageConditional": 0.9075,
+      "cpConditional": [
+        0.8939476310929722,
+        0.9198433492045521
+      ],
+      "coveredUnconditional": 1815,
+      "coverageUnconditional": 0.9075,
+      "cpUnconditional": [
+        0.8939476310929722,
+        0.9198433492045521
+      ]
+    }
+  ],
+  "seRatio": {
+    "kf": {
+      "median": 1.0297648191094382,
+      "count": 2000
+    },
+    "kr": {
+      "median": 1.024483843204858,
+      "count": 2000
+    }
+  },
+  "accounting": {
+    "ok": true,
+    "violations": []
+  }
+}
