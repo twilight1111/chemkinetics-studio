@@ -1,0 +1,30 @@
+{
+  "generatedAt": "2026-11-29T11:31:07.115Z",
+  "source": "artifacts/p6-4/summary/*",
+  "figures": [
+    {
+      "name": "fig_joint_availability_coverage.svg",
+      "plottedCells": 150
+    },
+    {
+      "name": "fig_s9_pair.svg",
+      "plottedCells": 2
+    },
+    {
+      "name": "fig_s8_jk_time.svg",
+      "plottedCells": 21
+    },
+    {
+      "name": "fig_s5_profile_status.svg",
+      "plottedCells": 2
+    },
+    {
+      "name": "fig_s5_wald_widths.svg",
+      "plottedCells": 2
+    },
+    {
+      "name": "fig_profile_grid.svg",
+      "plottedCells": 4
+    }
+  ]
+}
