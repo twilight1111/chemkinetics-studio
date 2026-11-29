@@ -20,7 +20,7 @@
 | `mcAggregate.gated.test.ts` | `MC_AGGREGATE=1` 门控：从 raw 聚合全部臂并写 summary 产物 |
 | `jackknifeDiag.ts` | S0 专项纯函数：`summarizeJackknife`、`binomialBucketCounts`、`independenceDiagnostic`、`coverageAssociation` |
 | `jackknifeDiag.test.ts` | 专项单元测试（10 项） |
-| `mcJackknifeDiag.gated.test.ts` | `MC_DIAG=1` 门控：全量重放 S0 捕获 BootstrapResult，逐项校验并写 `S0_jackknife_diag.json` |
+| `mcJackknifeDiag.gated.test.ts` | `MC_DIAG=1` 门控：全量重放指定场景（S0/S8）捕获 BootstrapResult，逐项校验并写 `<scenario>_jackknife_diag.json`；S8 中合法 not-executed trial 校验"未 bootstrap/未尝试 BCa"状态而非假定存在区间 |
 | `figures.ts` | 确定性 SVG：`coverageSvg`、`widthSvg`、`availabilitySvg`；含 n/a 标记、CP 误差棒、名义 0.95 线、失败注记；不隐藏任何方法 |
 | `figures.test.ts` | 图表单元测试（确定性、要素存在） |
 | `mcFigures.gated.test.ts` | `MC_FIGURES=1` 门控：读持久化 aggregates+summary.csv 渲染三图，并逐项断言每个绘制标题可追溯到 CSV |
@@ -41,6 +41,11 @@
 | `summary/manifest.json` | 每臂 R/B/configHash/accounting | 是 |
 | `summary/audit.json` | 独立审计结果 | 是 |
 | `summary/S0_jackknife_diag.json` | S0 Jackknife 专项原始结果 | 是 |
+| `summary/S8_jackknife_diag.json` | S8 失配场景逐删除点重放结果（995 trial） | 是（本轮新增） |
+| `summary/S1_S2_S6_integrity.json` | S1/S2/S6 原始文件直接完整性复核 | 是（本轮新增） |
+| `summary/S9B_paired.json` | S9-A/B 配对统计（McNemar、风险差、宽度/失败配对） | 是（本轮新增） |
+| `summary/S5_S8_deep.json` | S5 Profile 状态分层 + S8 方法可用性/Jackknife 汇总 | 是（本轮新增） |
+| `summary/S8_jk_concentration.json` | S8 失败按物种/时间/删除点聚合（集中度） | 是（本轮新增） |
 | `figures/{coverage,width,availability}.svg` | 三张数据图 | 是 |
 
 ---
@@ -70,8 +75,10 @@
 | 聚合 | `MC_AGGREGATE=1 …mcAggregate.gated.test.ts` | 16/16 accountingOk |
 | 图表 | `MC_FIGURES=1 …mcFigures.gated.test.ts` | 通过，SVG↔CSV 逐项一致 |
 | S0 专项重放 | `MC_DIAG=1 …mcJackknifeDiag.gated.test.ts` | 200/200 重放一致 |
+| S8 失配重放 | `MC_DIAG=1 …mcJackknifeDiag.gated.test.ts`（S8） | **995/995 重放一致**；5 个 invalid-quality trial 精确校验为未 bootstrap/未 BCa；41,790 次 LOO 重拟合、6,981 次失败，BCa 可用 0 |
+| S1/S2/S6 直接复核 | 独立字节复核脚本（`S1_S2_S6_integrity.json`） | 3 臂 2000 行全部可解析、ID 连续唯一、configHash 一致 |
 
-> 6 个跳过项为 gated 实验/覆盖率测试（需显式环境变量），属预期跳过；6 个 gated P6-4 runner 已在上面单独实跑验证。
+> 6 个跳过项为 gated 实验/覆盖率测试（需显式环境变量），属预期跳过；6 个 gated P6-4 runner 已在上面单独实跑验证。以上 tsc/eslint/vitest/build/diff-check 均在最终字节上实跑。
 
 ---
 
@@ -80,6 +87,8 @@
 - 原始 `meta.json` 记录：`gitSha = b77b4b7511412c143a1f90df89d68d175640e81b`，`gitBranch = feat/p6-4-coverage-monte-carlo`，`node = v24.21.0`，`platform = win32-x64`。
 - 当前仓库 HEAD 在实验运行时即 `b77b4b7`（P6-4-A 提交）。本阶段新增的审计/聚合/图表/专项代码均为**分析层**，不改变 trial 引擎，因此 raw 数据与当前代码版本一致可复现。
 - 全部 16 臂 `meta.json` 的 R/B 与 `manifest.json`、运行日志一致；`summary.csv`/`aggregates.json` 由 `MC_AGGREGATE=1` 从 raw 重新生成，`audit.json` 由 `MC_AUDIT=1` 对 raw 与持久化 aggregates 双向核对，`S0_jackknife_diag.json` 由 `MC_DIAG=1` 全量重放核对。
+- 本轮另对 S1/S2/S6 做**不依赖聚合器**的直接字节复核（`S1_S2_S6_integrity.json`）：2000 行可解析、ID 连续唯一、种子派生正确且唯一、configHash 可重算一致、gitSha=b77b4b7、Node v24.21.0；S1/S2 的 6 个非收敛 trial、S8 的 5 个 invalid-quality trial 均保留为完整显式失败记录。
+- 聚合与图表确定性：`MC_AGGREGATE=1` 二次输出到临时目录与正式产物**逐字节一致**；`MC_FIGURES=1` 重渲染三张 SVG 的 SHA-256 与已入库文件完全一致（availability `0daad594…`、coverage `15e86989…`、width `03c099bb…`）；`MC_AUDIT=1` 复核 16/16 ok、0 issues。
 
 ---
 
@@ -99,9 +108,18 @@
 3. `profile-bound-limited` 分支在全部臂 0 触发，未构造专门触发场景。
 4. S10 以"同 master seed 两条 boot 子流"实现，与 Backlog 字面"2 master seed"略异，已在结果报告披露。
 5. S5 Profile 条件覆盖基于很小 closed 子集，解释力有限，以可用率 + unbracketed 计数为准。
+6. S9-A/B 对比打包了"固定初值 vs 模型默认初值"与"multiStart=1 vs 3"两个因素，无法单独归因；已按要求不将其定义为 multiStart=3 更优。
+7. S8 的覆盖真值是失配模型下的伪真值 `k=0.2413036791`，非生成器动力学常数。
+8. S8 Jackknife 逐点失败分布来自独立全量重放（约 1,195 s），非原始 JSONL 自带字段；重放次数、种子与原始 trial 完全一致。
+9. S8 条件覆盖在 0 个可用 BCa 区间时报告 NA，不写 0%。
 
 ---
 
 ## 8. 交付通道
 
-本阶段仅创建**本地提交**（P6-4-B / P6-4-C / P6-4-D），**未 Push、未创建 PR、未 Merge、未修改 main**。提交 SHA 见交付消息。
+本阶段仅创建**本地提交**（P6-4-B / P6-4-C / P6-4-D / P6-4-E），**未 Push、未创建 PR、未 Merge、未修改 main**。提交 SHA 见交付消息。
+
+- P6-4-B `1dd18d5`：Wald/Bootstrap/BCa 覆盖实验运行器与聚合基础。
+- P6-4-C `09948d2`：Profile likelihood 覆盖实验。
+- P6-4-D `a6ce5d7`：全臂聚合、审计、SVG 图表与最终验证。
+- P6-4-E：S1/S2/S6 直接复核、S9-B 配对分析、S5/S8 专项、S8 Jackknife 逐点失败证据。

@@ -82,6 +82,7 @@ it.skipIf(!enabled)(
     const details: JackknifeTrialDetail[] = [];
     const coverageRows: CoverageAssociationRow[] = [];
     let replayChecks = 0;
+    let skippedNotExecuted = 0;
     let nObservations = 0;
 
     for (const raw of records) {
@@ -92,10 +93,40 @@ it.skipIf(!enabled)(
       expect(record.seeds).toEqual(raw.seeds);
       expect(record.fit.status).toBe(raw.fit.status);
       expect(record.fit.params).toEqual(raw.fit.params);
+
+      const percentile = raw.bootstrap.params[parameter];
+      coverageRows.push({
+        bcaAvailable: raw.bca.params[parameter]?.available ?? false,
+        bcaCovered: raw.bca.params[parameter]?.covered ?? false,
+        percentileCovered: percentile ? percentile.available && percentile.covered : false,
+        absEstimateError:
+          raw.fit.params && raw.fit.params[parameter] !== undefined
+            ? Math.abs(raw.fit.params[parameter] - truth)
+            : null,
+        waldSe: raw.wald.params[parameter]?.se ?? null,
+        conditionNumber: raw.fit.conditionNumber,
+        residualVariance: raw.fit.residualVariance,
+        objectiveValue: raw.fit.objectiveValue,
+      });
+
+      if (raw.bootstrap.status !== 'completed') {
+        // Invalid reference fit: the engine must not bootstrap or attempt BCa.
+        expect(record.bootstrap.status).toBe(raw.bootstrap.status);
+        expect(record.bootstrap.reason).toBe(raw.bootstrap.reason);
+        expect(boot.status).toBe(raw.bootstrap.status);
+        expect(boot.notExecutedReason ?? null).toBe(raw.bootstrap.reason);
+        expect(boot.parameters.length).toBe(0);
+        expect(boot.jackknife ?? null).toBeNull();
+        expect(raw.bca.jackknife ?? null).toBeNull();
+        expect(record.bca.status).toBe('not-attempted');
+        replayChecks++;
+        skippedNotExecuted++;
+        continue;
+      }
+
       const replayP = boot.parameters.find((p) => p.id === parameter);
       if (!replayP) throw new Error(`trial ${raw.trialIndex}: replay has no ${parameter}`);
-      const rawBoot = raw.bootstrap.params[parameter];
-      expect(replayP.ci).toEqual(rawBoot.ci);
+      expect(replayP.ci).toEqual(percentile.ci);
       expect(replayP.bca?.status).toBe(raw.bca.params[parameter].status);
       expect(replayP.bca?.ci ?? null).toEqual(raw.bca.params[parameter].ci);
       const jk = boot.jackknife;
@@ -129,21 +160,6 @@ it.skipIf(!enabled)(
         failures,
         bcaStatus: raw.bca.params[parameter].status,
       });
-
-      const percentile = raw.bootstrap.params[parameter];
-      coverageRows.push({
-        bcaAvailable: raw.bca.params[parameter].available,
-        bcaCovered: raw.bca.params[parameter].covered,
-        percentileCovered: percentile ? percentile.available && percentile.covered : false,
-        absEstimateError:
-          raw.fit.params && raw.fit.params[parameter] !== undefined
-            ? Math.abs(raw.fit.params[parameter] - truth)
-            : null,
-        waldSe: raw.wald.params[parameter]?.se ?? null,
-        conditionNumber: raw.fit.conditionNumber,
-        residualVariance: raw.fit.residualVariance,
-        objectiveValue: raw.fit.objectiveValue,
-      });
     }
 
     const summary = summarizeJackknife(details, nObservations);
@@ -170,6 +186,7 @@ it.skipIf(!enabled)(
       parameter,
       truth,
       nTrials: details.length,
+      skippedNotExecuted,
       nObservations,
       replayVerified: replayChecks === records.length,
       replayChecks,

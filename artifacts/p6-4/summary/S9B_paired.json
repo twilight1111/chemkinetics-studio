@@ -1,0 +1,421 @@
+{
+  "generatedAt": "2026-11-29T09:52:28.922Z",
+  "arms": [
+    "S9-A",
+    "S9-B"
+  ],
+  "note": "S9-A: fixed initialParams {k1:0.1,k2:0.05}, multiStart=1. S9-B: model default initial params, multiStart=3. Same dataSeedKey S1 and boot stream, so datasets/seeds are paired; the contrast bundles start strategy and multiStart.",
+  "N": 300,
+  "datasetMismatch": 0,
+  "seedMismatch": 0,
+  "perParam": {
+    "k1": {
+      "truth": 0.08,
+      "nPair": 300,
+      "fit": {
+        "nChangedStrict": 96,
+        "nChanged": 93,
+        "maxAbsDiff": 5.070767139514487e-10,
+        "maxRelDiff": 6.251151557043673e-9,
+        "biasA": 0.000021794960042351567,
+        "biasB": 0.00002179497774650721,
+        "rmseA": 0.0006357535337981368,
+        "rmseB": 0.0006357535324432159
+      },
+      "percentile": {
+        "nChanged": 95,
+        "availabilityA": 0.9933333333333333,
+        "availabilityB": 0.9933333333333333,
+        "coverageConditionalA": 0.9395973154362416,
+        "coverageConditionalB": 0.9395973154362416,
+        "coverageUnconditionalA": 0.9333333333333333,
+        "coverageUnconditionalB": 0.9333333333333333,
+        "pairedCoverage": {
+          "n_pair": 298,
+          "n10_A_only_covered": 0,
+          "n01_B_only_covered": 0,
+          "exact_p_two_sided": 1,
+          "paired_diff_on_pairs": {
+            "diff": 0,
+            "se": 0,
+            "ci95": [
+              0,
+              0
+            ]
+          },
+          "coverageA": 0.9395973154362416,
+          "coverageB": 0.9395973154362416
+        },
+        "width": {
+          "meanA": 0.002356514934621882,
+          "medianA": 0.0023571007295555627,
+          "meanB": 0.0023565397002470122,
+          "medianB": 0.0023571007295555627,
+          "pairedMeanDiff": 2.4765625128673332e-8,
+          "pairedMedianDiff": 0,
+          "pairedDiffCI95": [
+            -1.1793212048041565e-7,
+            1.674633707377623e-7
+          ]
+        }
+      },
+      "bca": {
+        "availabilityA": 0.64,
+        "availabilityB": 0.57,
+        "nAvailableA": 192,
+        "nAvailableB": 171,
+        "coverageConditionalA": 0.9322916666666666,
+        "coverageConditionalB": 0.9415204678362573,
+        "coverageUnconditionalA": 0.5966666666666667,
+        "coverageUnconditionalB": 0.5366666666666666,
+        "flips": {
+          "aOnly": 31,
+          "bOnly": 10,
+          "trialIndicesAOnly": [
+            10,
+            13,
+            17,
+            25,
+            38,
+            40,
+            52,
+            55,
+            60,
+            65,
+            76,
+            103,
+            104,
+            120,
+            123,
+            135,
+            136,
+            155,
+            170,
+            190,
+            195,
+            201,
+            212,
+            227,
+            232,
+            251,
+            263,
+            278,
+            279,
+            289,
+            291
+          ],
+          "trialIndicesBOnly": [
+            2,
+            6,
+            23,
+            39,
+            45,
+            74,
+            112,
+            121,
+            180,
+            247
+          ]
+        },
+        "mcnemar": {
+          "n10_A_only": 31,
+          "n01_B_only": 10,
+          "both": 161,
+          "neither": 98,
+          "n_discordant": 41,
+          "exact_p_two_sided": 0.0014504910141328255,
+          "paired_diff": {
+            "diff": 0.07,
+            "se": 0.020957629212824198,
+            "ci95": [
+              0.028923801541520057,
+              0.11107619845847996
+            ]
+          },
+          "odds_ratio_B_vs_A": 0.3333333333333333
+        },
+        "pairedCoverage": {
+          "n_pair": 161,
+          "n10_A_only_covered": 0,
+          "n01_B_only_covered": 0,
+          "exact_p_two_sided": 1,
+          "paired_diff_on_pairs": {
+            "diff": 0,
+            "se": 0,
+            "ci95": [
+              0,
+              0
+            ]
+          },
+          "coverageA": 0.937888198757764,
+          "coverageB": 0.937888198757764
+        }
+      },
+      "jackknife": {
+        "nPairs": 298,
+        "totalFailA": 203,
+        "totalFailB": 274,
+        "attemptsA": 18774,
+        "attemptsB": 18774,
+        "meanFailA": 0.6812080536912751,
+        "meanFailB": 0.9194630872483222,
+        "medianFailA": 0,
+        "medianFailB": 0,
+        "distributionA": {
+          "0": 192,
+          "1": 55,
+          "2": 25,
+          "3+": 26
+        },
+        "distributionB": {
+          "0": 171,
+          "1": 56,
+          "2": 24,
+          "3+": 47
+        },
+        "trialsIncreased": 39,
+        "trialsDecreased": 11,
+        "trialsUnchanged": 248,
+        "signTest_p_two_sided": 0.00009021490107258735,
+        "meanDelta": 0.23825503355704697,
+        "deltaCI95": [
+          0.1340682633796006,
+          0.34244180373449334
+        ],
+        "spearman_paramChange_vs_deltaFail": 0.3532429688191863
+      }
+    },
+    "k2": {
+      "truth": 0.025,
+      "nPair": 300,
+      "fit": {
+        "nChangedStrict": 96,
+        "nChanged": 72,
+        "maxAbsDiff": 5.072198910882619e-11,
+        "maxRelDiff": 2.0464567482266883e-9,
+        "biasA": 0.000009557032874316247,
+        "biasB": 0.000009557033312205843,
+        "rmseA": 0.00015154642476831234,
+        "rmseB": 0.00015154642457453318
+      },
+      "percentile": {
+        "nChanged": 94,
+        "availabilityA": 0.9933333333333333,
+        "availabilityB": 0.9933333333333333,
+        "coverageConditionalA": 0.959731543624161,
+        "coverageConditionalB": 0.959731543624161,
+        "coverageUnconditionalA": 0.9533333333333334,
+        "coverageUnconditionalB": 0.9533333333333334,
+        "pairedCoverage": {
+          "n_pair": 298,
+          "n10_A_only_covered": 0,
+          "n01_B_only_covered": 0,
+          "exact_p_two_sided": 1,
+          "paired_diff_on_pairs": {
+            "diff": 0,
+            "se": 0,
+            "ci95": [
+              0,
+              0
+            ]
+          },
+          "coverageA": 0.959731543624161,
+          "coverageB": 0.959731543624161
+        },
+        "width": {
+          "meanA": 0.0006115132021230137,
+          "medianA": 0.0006078538588450196,
+          "meanB": 0.0006115199197517575,
+          "medianB": 0.0006078538588450196,
+          "pairedMeanDiff": 6.717628743560615e-9,
+          "pairedMedianDiff": 0,
+          "pairedDiffCI95": [
+            -3.2441952152863564e-8,
+            4.5877209639984794e-8
+          ]
+        }
+      },
+      "bca": {
+        "availabilityA": 0.64,
+        "availabilityB": 0.57,
+        "nAvailableA": 192,
+        "nAvailableB": 171,
+        "coverageConditionalA": 0.953125,
+        "coverageConditionalB": 0.9590643274853801,
+        "coverageUnconditionalA": 0.61,
+        "coverageUnconditionalB": 0.5466666666666666,
+        "flips": {
+          "aOnly": 31,
+          "bOnly": 10,
+          "trialIndicesAOnly": [
+            10,
+            13,
+            17,
+            25,
+            38,
+            40,
+            52,
+            55,
+            60,
+            65,
+            76,
+            103,
+            104,
+            120,
+            123,
+            135,
+            136,
+            155,
+            170,
+            190,
+            195,
+            201,
+            212,
+            227,
+            232,
+            251,
+            263,
+            278,
+            279,
+            289,
+            291
+          ],
+          "trialIndicesBOnly": [
+            2,
+            6,
+            23,
+            39,
+            45,
+            74,
+            112,
+            121,
+            180,
+            247
+          ]
+        },
+        "mcnemar": {
+          "n10_A_only": 31,
+          "n01_B_only": 10,
+          "both": 161,
+          "neither": 98,
+          "n_discordant": 41,
+          "exact_p_two_sided": 0.0014504910141328255,
+          "paired_diff": {
+            "diff": 0.07,
+            "se": 0.020957629212824198,
+            "ci95": [
+              0.028923801541520057,
+              0.11107619845847996
+            ]
+          },
+          "odds_ratio_B_vs_A": 0.3333333333333333
+        },
+        "pairedCoverage": {
+          "n_pair": 161,
+          "n10_A_only_covered": 0,
+          "n01_B_only_covered": 0,
+          "exact_p_two_sided": 1,
+          "paired_diff_on_pairs": {
+            "diff": 0,
+            "se": 0,
+            "ci95": [
+              0,
+              0
+            ]
+          },
+          "coverageA": 0.9565217391304348,
+          "coverageB": 0.9565217391304348
+        }
+      },
+      "jackknife": {
+        "nPairs": 298,
+        "totalFailA": 203,
+        "totalFailB": 274,
+        "attemptsA": 18774,
+        "attemptsB": 18774,
+        "meanFailA": 0.6812080536912751,
+        "meanFailB": 0.9194630872483222,
+        "medianFailA": 0,
+        "medianFailB": 0,
+        "distributionA": {
+          "0": 192,
+          "1": 55,
+          "2": 25,
+          "3+": 26
+        },
+        "distributionB": {
+          "0": 171,
+          "1": 56,
+          "2": 24,
+          "3+": 47
+        },
+        "trialsIncreased": 39,
+        "trialsDecreased": 11,
+        "trialsUnchanged": 248,
+        "signTest_p_two_sided": 0.00009021490107258735,
+        "meanDelta": 0.23825503355704697,
+        "deltaCI95": [
+          0.1340682633796006,
+          0.34244180373449334
+        ],
+        "spearman_paramChange_vs_deltaFail": 0.34602491262528245
+      }
+    }
+  },
+  "unionChange": {
+    "fitChangedStrictTrials": 96,
+    "fitChangedTol1e12Trials": 93,
+    "percentileCiChangedTrials": 95
+  },
+  "trialFlips": {
+    "aOnly": [
+      10,
+      13,
+      17,
+      25,
+      38,
+      40,
+      52,
+      55,
+      60,
+      65,
+      76,
+      103,
+      104,
+      120,
+      123,
+      135,
+      136,
+      155,
+      170,
+      190,
+      195,
+      201,
+      212,
+      227,
+      232,
+      251,
+      263,
+      278,
+      279,
+      289,
+      291
+    ],
+    "bOnly": [
+      2,
+      6,
+      23,
+      39,
+      45,
+      74,
+      112,
+      121,
+      180,
+      247
+    ],
+    "both": 161,
+    "neither": 98,
+    "nAOnly": 31,
+    "nBOnly": 10
+  }
+}
