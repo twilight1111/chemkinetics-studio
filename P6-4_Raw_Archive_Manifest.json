@@ -935,12 +935,12 @@
     }
   },
   "disasterRecovery": {
-    "verifiedBy": "P6-4-I",
+    "verifiedBy": "P6-4-I (final verification)",
     "verifiedAt": "2026-11-29",
-    "disasterRecoveryStatus": "PENDING_EXTERNAL_BACKUP",
-    "independentCopyExists": false,
-    "disasterRecoverySatisfied": false,
-    "longTermRecoverabilityClaimed": false,
+    "disasterRecoveryStatus": "VERIFIED",
+    "independentCopyExists": true,
+    "disasterRecoverySatisfied": true,
+    "longTermRecoverabilityClaimed": true,
     "archive": {
       "filename": "P6-4_Raw_Archive_20261129.tar.gz",
       "sha256": "2fedafb6e0927560c802215a28a699a78c7cddda55e25370e85a69a392bc9bad",
@@ -952,30 +952,46 @@
       "spaceSavedPct": 84.51,
       "structure": "P6-4_Raw_Archive/<arm>/{config.json,meta.json,trials.jsonl} + SHA256SUMS.txt + P6-4_Raw_Archive_Manifest.json",
       "generatedOn": "2026-11-29",
-      "generationSeconds": 1,
       "sourceGitSha": "7655fd70a40e89b8713d4d8b00273855810f7829",
       "node": "v24.21.0",
       "tar": "GNU tar 1.35",
       "gzip": "1.15",
-      "locationOnHost": "repo root: P6-4_Raw_Archive_20261129.tar.gz (same physical disk as the raw data; NOT an independent copy)",
-      "embeddedManifestNote": "The archive embeds a snapshot of this manifest as of P6-4-H (per-arm integrity records are unchanged). The disasterRecovery/archive block here is maintained outside the archive, because an archive cannot contain the SHA-256 of itself."
+      "localCopyOnHost": "repo root: P6-4_Raw_Archive_20261129.tar.gz (Disk #0; convenience copy)",
+      "embeddedManifestNote": "The archive embeds a snapshot of this manifest as of P6-4-H (per-arm integrity records unchanged). The disasterRecovery/archive block here is maintained outside the archive."
     },
-    "backupLocations": [],
+    "backupLocations": [
+      {
+        "type": "external-removable-usb",
+        "path": "E:\\P6-4_Raw_Backup\\P6-4_Raw_Archive_20261129.tar.gz",
+        "driveLetter": "E:",
+        "fileBytes": 6722858,
+        "fileSha256": "2fedafb6e0927560c802215a28a699a78c7cddda55e25370e85a69a392bc9bad",
+        "verifiedByReadingFromDevice": true
+      }
+    ],
     "backupIndependence": {
-      "status": "NONE",
-      "samePhysicalDisk": true,
-      "detail": "The host exposes only volumes C: and D:, both partitions of the same physical disk (Win32_DiskDrive Index 0, WDC PC SN730 SDBPNTY-512G, 512 GB). Copying the archive to C: is a same-physical-disk copy, therefore NOT independent. No external device, network share, or cloud destination is mounted or configured; 'net use' shows no connections."
+      "status": "INDEPENDENT",
+      "differentPhysicalDisk": true,
+      "rawDataDisk": "Disk #0 — WDC PC SN730 SDBPNTY-512G, internal NVMe (C:, D:)",
+      "backupDisk": "Disk #1 — USB SanDisk 3.2Gen1, Removable Media, serial 03022226092125183256, 123,041,963,520 bytes, FAT32",
+      "mappingEvidence": "Win32_LogicalDiskToPartition: 'Disk #1, Partition #0 -> E:' vs 'Disk #0, Partition #1/2 -> C:/D:'",
+      "detail": "E: is a USB removable disk (Disk #1), physically distinct from the raw data's internal NVMe (Disk #0). The external copy is not a folder on the original disk."
     },
-    "backupVerificationDate": null,
+    "backupVerificationDate": "2026-11-29",
+    "backupCreatedBy": "P6-4-I verification: copied the local archive to the user-provided external device E:; SHA-256 was then read back directly from E: and matched the frozen value.",
     "restoreTest": {
       "performedAt": "2026-11-29",
-      "restoredFrom": "P6-4_Raw_Archive_20261129.tar.gz extracted into a fresh temp directory on the same host",
-      "independentCopy": false,
+      "restoredFrom": "EXTERNAL DEVICE E:\\P6-4_Raw_Backup\\P6-4_Raw_Archive_20261129.tar.gz extracted into a fresh temp dir on the host",
+      "externalDevice": true,
+      "independentCopy": true,
       "armsTested": 16,
       "armsOk": 16,
       "hashesOk": 48,
       "trialsVerified": 16100,
+      "archiveShaMatch": true,
+      "spotCheckArm": "S11 (500 trials, index continuity OK, R/B match)",
       "checks": [
+        "archive SHA-256 read from E: == frozen value",
         "per-file SHA-256 vs embedded SHA256SUMS.txt (48/48)",
         "config.json and meta.json JSON parse",
         "trials.jsonl per-line JSON parse (0 errors)",
@@ -988,7 +1004,7 @@
         "meta.gitSha == engineGitSha"
       ],
       "result": "PASS",
-      "caveat": "Restore was from an archive stored on the SAME physical disk, so it proves the archive is a valid restore artifact but does NOT demonstrate independent-copy disaster recovery.",
+      "caveat": "None — full 16-arm restore verified from the external device.",
       "logFile": "P6-4_Raw_Archive_Restore_Log.json"
     },
     "evidence": {
@@ -1005,15 +1021,11 @@
       "result": "3/3 OK (config.json, meta.json, trials.jsonl)",
       "caveat": "This is a same-source copy verification, NOT a restore from an independent backup; it only proves the checksum record is valid."
     },
-    "verdict": "Archive is built and verified, and a full 16-arm restore drill passes, but disaster recovery is NOT satisfied: no independent (off-host / off-disk) copy exists. Status = PENDING_EXTERNAL_BACKUP.",
+    "verdict": "Disaster recovery SATISFIED: an independent external copy exists on a different physical disk (USB E:), its SHA-256 matches the frozen value, and a full 16-arm restore from that external device passes. Status = VERIFIED.",
     "humanActionRequired": {
-      "required": true,
-      "reason": "An independent copy is required: a different physical disk, an external device, or an authorized cloud/offsite location.",
-      "proposal": "Copy P6-4_Raw_Archive_20261129.tar.gz (6,722,858 bytes) and this manifest to an approved external device or cloud bucket, recompute SHA-256 on the destination, then set backupVerificationDate and disasterRecoveryStatus=VERIFIED.",
-      "spaceRequiredBytes": 6722858,
-      "uploadPerformed": false,
-      "note": "Per P6-4-I constraints, no third-party upload and no new device were used without human approval."
+      "required": false,
+      "note": "External backup verified; no further action required for disaster-recovery status."
     },
-    "recommendation": "Obtain human approval for an independent destination, copy the archive, verify SHA-256 there, then set disasterRecoveryStatus = VERIFIED."
+    "recommendation": "Keep the E: external copy cold and off-host; periodically re-verify its SHA-256 against the frozen value in this manifest."
   }
 }

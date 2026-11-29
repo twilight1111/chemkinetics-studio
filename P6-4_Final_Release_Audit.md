@@ -116,10 +116,11 @@
 
 **归档位置与可获取性**：原始数据位于 `artifacts/p6-4/raw/<arm>/`，被 `.gitignore` 排除，**不随 Git 分发**；本清单与 `SHA256SUMS.txt` 作为**权威完整性记录**随仓库提交。恢复：在同机 `sha256sum -c SHA256SUMS.txt`；跨机用门控运行器 `MC_STUDY=1` 重生成后比对哈希（详见清单 `archive.regeneration`）。**未删除任何原始数据**。诚实界定：种子流为跨平台确定性整数运算，bootstrap/数据抽样处处可复现；但拟合/Profile 浮点输出仅在记录的运行时（win32-x64 / node v24.21.0）保证逐字节一致，跨平台不保证，故以 SHA-256 清单为准。
 
-**灾难恢复（P6-4-I 核验，结论：尚未满足；`DISASTER_RECOVERY_STATUS = PENDING_EXTERNAL_BACKUP`）**：已将 16 臂打包为 `P6-4_Raw_Archive_20261129.tar.gz`（结构 `P6-4_Raw_Archive/<arm>/{config.json,meta.json,trials.jsonl}` + `SHA256SUMS.txt` + 清单快照；未压缩 43,407,580 字节 → 压缩 6,722,858 字节，占比 15.49%，节省 84.51%；SHA-256 `2fedafb6e0927560c802215a28a699a78c7cddda55e25370e85a69a392bc9bad`）。包内 48 个原始文件逐字节保留；解包至全新临时目录完成**全 16 臂**恢复演练：48/48 文件哈希、16,100 trial、JSON/JSONL 解析、`trialIndex` 0..R-1 连续、`meta.R/B`、`config.masterSeed`、`meta.gitSha` 全部通过（日志 `P6-4_Raw_Archive_Restore_Log.json`）。
-- **独立性核验**：本机仅有 `C:`/`D:` 两个卷，经 `Win32_DiskDrive` 确认二者是**同一块物理磁盘**（Index 0，WDC PC SN730 SDBPNTY-512G，512 GB）的不同分区；无外部设备、网络共享或云盘挂载（`net use` 为空）。故把归档复制到 `C:` 属**同盘异目录**，**不构成独立备份**；仓库内亦无独立副本。
-- 结论：**归档产物已生成且验证可完整恢复，但灾难恢复仍未满足（无独立介质），不能声称长期可恢复。** 按约束**未上传任何第三方云、未接入新设备、未改动原始数据**。
-- 待人工批准：将 `P6-4_Raw_Archive_20261129.tar.gz`（6,722,858 字节）复制到经批准的外部设备或云存储，在目标端重算 SHA-256 并登记，方可将 `disasterRecoveryStatus` 置为 `VERIFIED`。
+**灾难恢复（P6-4-I 最终验收，结论：已满足；`DISASTER_RECOVERY_STATUS = VERIFIED`）**：16 臂归档 `P6-4_Raw_Archive_20261129.tar.gz`（结构 `P6-4_Raw_Archive/<arm>/{config.json,meta.json,trials.jsonl}` + `SHA256SUMS.txt` + 清单快照；未压缩 43,407,580 → 压缩 6,722,858 字节，占比 15.49%，节省 84.51%；SHA-256 `2fedafb6e0927560c802215a28a699a78c7cddda55e25370e85a69a392bc9bad`）。
+- **外部独立副本**：用户提供的外部 USB 设备 `E:` 承载副本 `E:\P6-4_Raw_Backup\P6-4_Raw_Archive_20261129.tar.gz`；该卷为 **Disk #1（USB SanDisk 3.2Gen1，可移动，序列号 `03022226092125183256`，123,041,963,520 字节，FAT32）**；`Win32_LogicalDiskToPartition` 显示 `Disk #1, Partition #0 -> E:`，而原始数据位于 `Disk #0`（`C:`/`D:` 同一内部 NVMe），**确属不同物理磁盘**，且位于外部设备而非原工作目录的另一个文件夹。
+- **副本校验（直接读自 E:）**：文件大小 6,722,858 字节；SHA-256 `2fedafb6e0927560c802215a28a699a78c7cddda55e25370e85a69a392bc9bad`，与冻结值完全一致。
+- **外部独立恢复演练**：从 E: 归档解压至全新临时目录，**全 16 臂**通过：48/48 文件哈希、16,100 trial、JSON/JSONL 解析、`trialIndex` 0..R-1 连续、`meta.R/B`、`config.masterSeed`、`meta.gitSha` 全部 OK（S11 抽查 500 行通过）；日志 `P6-4_Raw_Archive_Restore_Log.json`（标记为 external-device restore）。
+- 结论：**原始文件完整性、本地归档完整性、外部独立副本完整性、外部设备恢复验证均通过，最终灾难恢复状态 = `VERIFIED`。** 未改动原始数据、未修改任何统计结论。
 
 ## 5. 工作流 4：最终发布审计
 
