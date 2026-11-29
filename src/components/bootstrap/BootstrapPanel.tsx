@@ -8,12 +8,15 @@ import {
   Radio,
   Select,
   Space,
+  Switch,
   Typography,
   message,
 } from 'antd';
 import { describeError } from '@/lib/errorMessages';
 import { downloadTextFile } from '@/lib/download';
 import {
+  bootstrapBcaToCsv,
+  bootstrapJackknifeToCsv,
   bootstrapParamsToCsv,
   bootstrapReplicatesToCsv,
   bootstrapResultToJson,
@@ -31,6 +34,7 @@ import {
 import BootstrapCharts from './BootstrapCharts';
 import BootstrapResults from './BootstrapResults';
 import MethodComparison from './MethodComparison';
+import { BCA_DISCLOSURE } from './bcaDisplay';
 
 const ASSUMPTION_SUMMARY =
   '参数化 Bootstrap：以原始拟合预测值为真值均值，按噪声模型重采样高斯噪声并重复拟合，得到参数的经验分布。' +
@@ -160,7 +164,36 @@ export default function BootstrapPanel() {
               { label: '99%', value: 0.99 },
             ]}
           />
+          <Typography.Text>Parametric BCa</Typography.Text>
+          <Switch
+            checked={config.includeBca}
+            disabled={status === 'running'}
+            checkedChildren="启用"
+            unCheckedChildren="关闭"
+            onChange={(v) => setConfig({ includeBca: v })}
+          />
         </Space>
+
+        {config.includeBca && (
+          <Alert
+            type="info"
+            showIcon
+            title="Parametric BCa 方法假设（逐项披露）"
+            description={
+              <>
+                <ul style={{ margin: 0, paddingLeft: 18 }}>
+                  {BCA_DISCLOSURE.map((line) => (
+                    <li key={line}>{line}</li>
+                  ))}
+                </ul>
+                <Typography.Text strong>
+                  BCa 区间不是不依赖模型假设的置信区间；任一删除重拟合失败即拒绝 BCa，Percentile
+                  区间不受影响。
+                </Typography.Text>
+              </>
+            }
+          />
+        )}
 
         <Space wrap>
           <Button type="primary" disabled={!canStart} onClick={onStart}>
@@ -182,8 +215,8 @@ export default function BootstrapPanel() {
           <Space orientation="vertical" style={{ width: '100%' }}>
             <Progress percent={percent} status="active" />
             <Typography.Text type="secondary">
-              已完成 {progress.completed} / {progress.total} 次抽样（{percent}%）——
-              进度来自 Worker 的真实逐次报告；取消将立即终止 Worker 线程。
+              已完成 {progress.completed} / {progress.total} 步（Bootstrap 复制 + Jackknife
+              删除重拟合）—— 进度来自 Worker 的真实逐次报告；取消将立即终止 Worker 线程。
             </Typography.Text>
           </Space>
         )}
@@ -222,6 +255,7 @@ export default function BootstrapPanel() {
                         nResamples: result.nResamples,
                         seed: result.seed,
                         confidence: result.confidence,
+                        includeBca: result.bcaMethod === 'parametric-bca',
                       }),
                       'application/json',
                     )
@@ -253,6 +287,34 @@ export default function BootstrapPanel() {
                 >
                   导出参数汇总 CSV
                 </Button>
+                {result.jackknife && (
+                  <>
+                    <Button
+                      size="small"
+                      onClick={() =>
+                        downloadTextFile(
+                          'bootstrap-bca.csv',
+                          `\uFEFF${bootstrapBcaToCsv(result, fitResult, dataset)}`,
+                          'text/csv',
+                        )
+                      }
+                    >
+                      导出 BCa 汇总 CSV
+                    </Button>
+                    <Button
+                      size="small"
+                      onClick={() =>
+                        downloadTextFile(
+                          'bootstrap-jackknife.csv',
+                          `\uFEFF${bootstrapJackknifeToCsv(result, fitResult, dataset)}`,
+                          'text/csv',
+                        )
+                      }
+                    >
+                      导出 Jackknife CSV
+                    </Button>
+                  </>
+                )}
               </Space>
             )}
           </>

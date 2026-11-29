@@ -1,6 +1,8 @@
 import type { ExperimentDataset, InitialState, SpeciesId } from './data';
 import type { FitQualityStatus, FitResult, OptimizationInfo } from './fitting';
 import type { EngineErrorCode } from './errors';
+import type { BcaResult } from '../uncertainty/bca';
+import type { JackknifeSummary } from '../uncertainty/jackknife';
 
 /**
  * Phase-3 bootstrap configuration. Version 1 implements the PARAMETRIC
@@ -34,6 +36,14 @@ export interface BootstrapConfig {
   boundHitWarnRate?: number;
   /** Optional refit optimizer overrides; warm-start multiStart defaults to 1. */
   refit?: BootstrapRefitOptions;
+  /**
+   * Compute Parametric BCa intervals in addition to the percentile intervals.
+   * Engine default is false: existing callers get the same result shape and
+   * cost (no jackknife). Enabling it adds n observation-deletion refits
+   * (n = fit.residuals.length) and never changes the percentile intervals or
+   * the bootstrap random stream. The UI enables it explicitly.
+   */
+  includeBca?: boolean;
 }
 
 export interface BootstrapRefitOptions {
@@ -199,6 +209,12 @@ export interface BootstrapParameterStats {
   max: number | null;
   /** Fraction of successful replicates where this parameter hit a bound. */
   boundHitRate: number;
+  /**
+   * Parametric BCa interval; present only when the run set includeBca. It is an
+   * ADDITIONAL interval and never replaces the percentile `ci` above. A rejected
+   * BCa has ci=null and machine-readable reasons (percentile ci is unaffected).
+   */
+  bca?: BcaResult;
 }
 
 /**
@@ -252,6 +268,13 @@ export interface BootstrapResult {
   /** Explicit statistical assumptions and caveats. */
   assumptions: string;
   warnings: string[];
+  /**
+   * Leave-one-observation-out jackknife behind the BCa acceleration; present
+   * only when includeBca ran. Every deletion is recorded (never dropped).
+   */
+  jackknife?: JackknifeSummary;
+  /** Method label for UI/export; present only when BCa was attempted. */
+  bcaMethod?: 'parametric-bca';
   /** Wall-clock milliseconds; metadata only, excluded from reproducibility. */
   elapsedMs: number;
 }

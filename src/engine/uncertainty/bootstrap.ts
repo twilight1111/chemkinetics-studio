@@ -21,6 +21,8 @@ import {
   simulateReplicateDataset,
 } from './resample';
 import { mean, pearsonCorrelation, quantileSorted, sampleSd } from './bootstrapStats';
+import { computeBcaInterval, type BcaResult } from './bca';
+import { jackknifeLooValues, runJackknife, type JackknifeSummary } from './jackknife';
 
 /**
  * Refit seam. The public entry point uses the real fitModel; tests inject a
@@ -55,12 +57,21 @@ const ASSUMPTIONS =
   '可靠性状态（reliability）独立报告抽样充分性与统计有效性：任一参数触界率超过阈值即视为触界风险，区间不再标记为可靠。' +
   'Bootstrap 区间不是无条件可靠的真实参数区间。';
 
+export const PARAMETRIC_BCA_ASSUMPTIONS =
+  'Parametric BCa（附加区间，不替代百分位）：偏差校正 z₀ 由参数化 Bootstrap 成功复制中 θ*<θ̂ 的比例经 Φ⁻¹ 得到；' +
+  '加速度 a 由原始数据逐标量观测删除 Jackknife（每条 (t,species) 观测删除一次，保留完整时间网格与其余观测）得到；' +
+  '调整分位数按标准 BCa 公式计算，端点取排序成功复制的 type-7 分位数。' +
+  '复制分布是参数化的（以拟合预测值为均值），加速度来自原始数据 Jackknife，属混合方法；' +
+  '对模型/噪声误设敏感，不等同于经典非参数 BCa。Jackknife 任一次删除重拟合失败/未收敛/触界即拒绝 BCa（D8），' +
+  '百分位区间不受影响、照常保留。';
+
 interface ResolvedConfig {
   confidence: number;
   minSuccessful: number;
   warnSuccessRate: number;
   boundHitWarnRate: number;
   multiStart: number;
+  includeBca: boolean;
 }
 
 /** Parametric bootstrap (phase 3 v1). Calls fitModel; does not modify it. */
@@ -91,7 +102,8 @@ export function runBootstrap(
 
   const resolved = resolveConfig(config);
   if (!resolved.ok) return resolved;
-  const { confidence, minSuccessful, warnSuccessRate, boundHitWarnRate, multiStart } = resolved.value;
+  const { confidence, minSuccessful, warnSuccessRate, boundHitWarnRate, multiStart, includeBca } =
+    resolved.value;
 
   if (config.method === 'residual') {
     return err(
@@ -148,6 +160,12 @@ export function runBootstrap(
   const numericalNoise = noiseAssessment.provenance === 'residual-numerical';
   const ambiguousNoise = noiseAssessment.provenance === 'residual-ambiguous';
 
+  // Unified progress: the jackknife refits are part of the same task, so the
+  // total is known up front. With includeBca=false this is exactly nResamples,
+  // preserving the historical progress contract bit for bit.
+  const nJackknife = includeBca ? fit.residuals.length : 0;
+  const progressTotal = config.nResamples + nJackknife;
+
   const baseConfig: FitConfig = {
     modelId: fit.modelId,
     initialState: fit.initialState,
@@ -177,7 +195,28 @@ export function runBootstrap(
     };
     const res = refit(simDataset, refitConfig);
     replicates.push(classifyReplicate(b, seed, res, freeIds, fit.boundsUsed, logScale));
-    onProgress?.(b + 1, config.nResamples);
+    onProgress?.(b + 1, progressTotal);
+  }
+
+  // Jackknife runs AFTER the replicate loop and consumes no RNG, so the
+  // bootstrap stream and every percentile endpoint are identical to an
+  // includeBca=false run with the same seed (D3/D8). A structural jackknife
+  // error (misaligned input) is a real engine error; per-deletion failures are
+  // recorded in the summary and only reject BCa.
+  let jackknife: JackknifeSummary | undefined;
+  if (includeBca) {
+    const jk = runJackknife(dataset, fit, refit, {
+      ...(config.refit?.maxIterations !== undefined
+        ? { maxIterations: config.refit.maxIterations }
+        : {}),
+      ...(config.refit?.maxEvaluations !== undefined
+        ? { maxEvaluations: config.refit.maxEvaluations }
+        : {}),
+      ...(config.refit?.tolerance !== undefined ? { tolerance: config.refit.tolerance } : {}),
+      onProgress: (completed) => onProgress?.(config.nResamples + completed, progressTotal),
+    });
+    if (!jk.ok) return jk;
+    jackknife = jk.value;
   }
 
   const successful = replicates.filter((r) => r.status === 'success');
@@ -185,9 +224,22 @@ export function runBootstrap(
   const nFailed = replicates.length - nSuccessful;
   const successRate = replicates.length > 0 ? nSuccessful / replicates.length : 0;
   const failureCounts = countFailures(replicates);
-  const parameters = freeIds.map((id) =>
-    parameterStats(id, fit, successful, confidence, minSuccessful),
-  );
+  const parameters = freeIds.map((id) => {
+    const bca = includeBca
+      ? computeBcaInterval({
+          estimate: fit.params[id],
+          bootstrapValues: successful.flatMap((r) => {
+            const v = r.params?.[id];
+            return v === undefined ? [] : [v];
+          }),
+          // null when ANY deletion failed -> the only BCa rejection (D8).
+          jackknifeValues: jackknife ? jackknifeLooValues(jackknife, id) : null,
+          confidence,
+          minSuccessful,
+        })
+      : undefined;
+    return parameterStats(id, fit, successful, confidence, minSuccessful, bca);
+  });
   const correlation = buildCorrelation(freeIds, successful);
   const samplingAdequate = nSuccessful >= minSuccessful && successRate >= warnSuccessRate;
   const boundHitRisk = parameters.some((p) => p.boundHitRate > boundHitWarnRate);
@@ -236,6 +288,31 @@ export function runBootstrap(
         '噪声尺度来源为拟合残差估计 s=√(SSE/(n−p))，其测量噪声解释在此水平不成立或无法验证；结果保留，但可靠性降级为 caution，区间解读须谨慎。',
     );
   }
+  if (jackknife !== undefined) {
+    if (jackknife.nFailed > 0) {
+      const breakdown = Object.entries(jackknife.failureCounts)
+        .map(([k, v]) => `${k}: ${v}`)
+        .join(', ');
+      warnings.push(
+        `${jackknife.nFailed}/${jackknife.nObservations} 次 Jackknife 删除重拟合失败（${breakdown}）：逐条记录见 jackknife.records。` +
+          '按 D8 仅拒绝 BCa，百分位区间不受影响、照常保留。',
+      );
+    }
+    for (const p of parameters) {
+      const b = p.bca;
+      if (!b) continue;
+      if (b.status === 'rejected') {
+        warnings.push(
+          `参数 ${p.id} 的 Parametric BCa 区间被拒绝（${b.rejectionReasons.join(', ')}）；未输出 BCa 区间，百分位区间（若存在）仍然有效。`,
+        );
+      } else if (b.z0 !== null && Math.abs(b.z0) > 2) {
+        warnings.push(
+          `参数 ${p.id} 的 BCa 偏差校正 z₀=${b.z0.toPrecision(3)}（|z₀|>2）：Bootstrap 分布显著偏斜或其中位数远离原估计，` +
+            'BCa 调整幅度大，请谨慎解读（仅警告，不作拒绝）。',
+        );
+      }
+    }
+  }
 
   return ok({
     status: 'completed',
@@ -253,8 +330,11 @@ export function runBootstrap(
     correlation,
     intervalsReliable,
     reliability,
-    assumptions: ASSUMPTIONS,
+    assumptions: includeBca ? ASSUMPTIONS + PARAMETRIC_BCA_ASSUMPTIONS : ASSUMPTIONS,
     warnings,
+    ...(jackknife !== undefined
+      ? { jackknife, bcaMethod: 'parametric-bca' as const }
+      : {}),
     elapsedMs: Date.now() - start,
   });
 }
@@ -288,6 +368,12 @@ function resolveConfig(config: BootstrapConfig): EngineResult<ResolvedConfig> {
   if (!Number.isFinite(boundHitWarnRate) || boundHitWarnRate < 0 || boundHitWarnRate > 1) {
     return err('FIT_CONFIG_INVALID', 'boundHitWarnRate must be in [0, 1]', { boundHitWarnRate });
   }
+  const includeBca = config.includeBca ?? false;
+  if (typeof config.includeBca !== 'undefined' && typeof config.includeBca !== 'boolean') {
+    return err('FIT_CONFIG_INVALID', 'includeBca must be a boolean', {
+      includeBca: config.includeBca,
+    });
+  }
   const multiStart = config.refit?.multiStart ?? 1;
   if (!Number.isInteger(multiStart) || multiStart < 1 || multiStart > 20) {
     return err('FIT_CONFIG_INVALID', 'refit.multiStart must be an integer in [1, 20]', {
@@ -310,7 +396,7 @@ function resolveConfig(config: BootstrapConfig): EngineResult<ResolvedConfig> {
   if (rt !== undefined && (!Number.isFinite(rt) || rt <= 0)) {
     return err('FIT_CONFIG_INVALID', 'refit.tolerance must be finite and > 0', { tolerance: rt });
   }
-  return ok({ confidence, minSuccessful, warnSuccessRate, boundHitWarnRate, multiStart });
+  return ok({ confidence, minSuccessful, warnSuccessRate, boundHitWarnRate, multiStart, includeBca });
 }
 
 /**
@@ -562,6 +648,7 @@ function parameterStats(
   successful: readonly BootstrapReplicate[],
   confidence: number,
   minSuccessful: number,
+  bca?: BcaResult,
 ): BootstrapParameterStats {
   const estimate = fit.params[id];
   const unit = fit.paramUnits[id];
@@ -587,6 +674,7 @@ function parameterStats(
       min: null,
       max: null,
       boundHitRate: 0,
+      ...(bca !== undefined ? { bca } : {}),
     };
   }
   const m = mean(values);
@@ -608,6 +696,7 @@ function parameterStats(
     min: values[0],
     max: values[n - 1],
     boundHitRate,
+    ...(bca !== undefined ? { bca } : {}),
   };
 }
 
