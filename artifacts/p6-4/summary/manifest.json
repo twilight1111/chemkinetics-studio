@@ -1,0 +1,178 @@
+[
+  {
+    "scenarioId": "S0",
+    "arm": "S0",
+    "R_requested": 200,
+    "R_completed": 200,
+    "B": 200,
+    "configHash": "e42543e3dafc19c724d04bb1c9db40b789f33f3fd72ca7d2d0e1270a528d8cbf",
+    "trialsBytes": 396906,
+    "accountingOk": true,
+    "accountingViolations": []
+  },
+  {
+    "scenarioId": "S1",
+    "arm": "S1",
+    "R_requested": 2000,
+    "R_completed": 2000,
+    "B": 1000,
+    "configHash": "6c80bab461527633281406ae8dff9a20d5e27ab9846f8dd3687a62ff835946bb",
+    "trialsBytes": 5544750,
+    "accountingOk": true,
+    "accountingViolations": []
+  },
+  {
+    "scenarioId": "S2",
+    "arm": "S2",
+    "R_requested": 2000,
+    "R_completed": 2000,
+    "B": 1000,
+    "configHash": "b0cefe7e874eef53ed00eb9316518692caffa0ebddef08537238d708af015725",
+    "trialsBytes": 5551551,
+    "accountingOk": true,
+    "accountingViolations": []
+  },
+  {
+    "scenarioId": "S3",
+    "arm": "S3",
+    "R_requested": 2000,
+    "R_completed": 2000,
+    "B": 1000,
+    "configHash": "fdff0a8562e7fee43c74cccba8ccf792a9d212ce844fa7accabfe0c2eb489566",
+    "trialsBytes": 5539015,
+    "accountingOk": true,
+    "accountingViolations": []
+  },
+  {
+    "scenarioId": "S4",
+    "arm": "S4",
+    "R_requested": 2000,
+    "R_completed": 2000,
+    "B": 1000,
+    "configHash": "d3cf05d83fe40b3a325da58936e4788000602f055a2165615e85a0fa4da7f468",
+    "trialsBytes": 5760848,
+    "accountingOk": true,
+    "accountingViolations": []
+  },
+  {
+    "scenarioId": "S5",
+    "arm": "S5",
+    "R_requested": 2000,
+    "R_completed": 2000,
+    "B": 1000,
+    "configHash": "b54c7130914e513ef0d980e90e09d37cc16b38374126c903c4c954fc00b60af6",
+    "trialsBytes": 5663808,
+    "accountingOk": true,
+    "accountingViolations": []
+  },
+  {
+    "scenarioId": "S6",
+    "arm": "S6",
+    "R_requested": 2000,
+    "R_completed": 2000,
+    "B": 1000,
+    "configHash": "52969ae3f066bd35c3efa029b6561c61671334f290c9ed39eda730ce6fb2ce98",
+    "trialsBytes": 5551819,
+    "accountingOk": true,
+    "accountingViolations": []
+  },
+  {
+    "scenarioId": "S7",
+    "arm": "S7",
+    "R_requested": 1000,
+    "R_completed": 1000,
+    "B": 1000,
+    "configHash": "1bf3fa5528b44db68e83c541565cca8db4776a89539ff88b173b7d9762e80eb3",
+    "trialsBytes": 2752249,
+    "accountingOk": true,
+    "accountingViolations": []
+  },
+  {
+    "scenarioId": "S8",
+    "arm": "S8",
+    "R_requested": 1000,
+    "R_completed": 1000,
+    "B": 1000,
+    "configHash": "beb2b4269ed4ad3afd847734ad71ea092b9149f5e78ee3bd71ca99c19da6b770",
+    "trialsBytes": 1975254,
+    "accountingOk": true,
+    "accountingViolations": []
+  },
+  {
+    "scenarioId": "S9-A",
+    "arm": "S9-A",
+    "R_requested": 300,
+    "R_completed": 300,
+    "B": 1000,
+    "configHash": "3f9088696ce9b47d6c439e2f5ed41872b57e1194bf7e09bbf101e9183aa50cc4",
+    "trialsBytes": 832410,
+    "accountingOk": true,
+    "accountingViolations": []
+  },
+  {
+    "scenarioId": "S9-B",
+    "arm": "S9-B",
+    "R_requested": 300,
+    "R_completed": 300,
+    "B": 1000,
+    "configHash": "750b91f1b08909a7c5e9d7239d6d027fc117d04e1609aee4ef1d0393523f4d09",
+    "trialsBytes": 832850,
+    "accountingOk": true,
+    "accountingViolations": []
+  },
+  {
+    "scenarioId": "S10-1000-a",
+    "arm": "S10-1000-a",
+    "R_requested": 200,
+    "R_completed": 200,
+    "B": 1000,
+    "configHash": "ab7076a991c46deb55b984ed088eda14d69bf82d0fc1e1627075a36175635905",
+    "trialsBytes": 380504,
+    "accountingOk": true,
+    "accountingViolations": []
+  },
+  {
+    "scenarioId": "S10-1000-b",
+    "arm": "S10-1000-b",
+    "R_requested": 200,
+    "R_completed": 200,
+    "B": 1000,
+    "configHash": "27f6d1666b0c8b02faff1cf4e5a243917b21e7366a697e8e1db1512c6b4cffbe",
+    "trialsBytes": 380504,
+    "accountingOk": true,
+    "accountingViolations": []
+  },
+  {
+    "scenarioId": "S10-2000-a",
+    "arm": "S10-2000-a",
+    "R_requested": 200,
+    "R_completed": 200,
+    "B": 2000,
+    "configHash": "e2c2d6a9fe9d48fa404659a2935ea1dec78e8988fabd0f74e45b8b3a363b0b6b",
+    "trialsBytes": 381080,
+    "accountingOk": true,
+    "accountingViolations": []
+  },
+  {
+    "scenarioId": "S10-2000-b",
+    "arm": "S10-2000-b",
+    "R_requested": 200,
+    "R_completed": 200,
+    "B": 2000,
+    "configHash": "8a8469c5b2903099b377b5844edfbd1fac53f58807b83138432b74da49418f9d",
+    "trialsBytes": 381124,
+    "accountingOk": true,
+    "accountingViolations": []
+  },
+  {
+    "scenarioId": "S11",
+    "arm": "S11",
+    "R_requested": 500,
+    "R_completed": 500,
+    "B": 1000,
+    "configHash": "f6da84d5eb2281960daf92f71ead058360c40276a8e22b7af1235d6a6384bac3",
+    "trialsBytes": 1378859,
+    "accountingOk": true,
+    "accountingViolations": []
+  }
+]
