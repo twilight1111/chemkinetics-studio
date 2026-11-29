@@ -198,4 +198,4 @@ P6-4-06/07/08 → P6-4-14 → P6-4-15
 | 独立审计 A–H | 完成 | `audit.json` 16/16 ok |
 | S0 Jackknife 专项 | 完成 | `P6-4_S0_Jackknife_Applicability.md`、`S0_jackknife_diag.json` |
 
-**遗留/未完成**：G4（BCa 可用率）不达 0.95——属结论不属缺陷；G8 复合判定 = 不可验证（Coverage 通过边界 1/200；Endpoint 不可验证，预登记未固定统计量定义），端点统计量口径待用户裁决；`profile-bound-limited` 在主臂 0 触发但已用专门确定性场景验证逻辑。Profile 网格密度敏感性已关闭。详见结果报告 §11–§12.2。
+**遗留/未完成**：G4（BCa 可用率）不达 0.95——属结论不属缺陷；G8 复合判定 = 不可验证（Coverage 通过边界 1/200；Endpoint 不可验证，预登记未固定统计量定义），端点统计量口径待用户裁决；`profile-bound-limited` 在主臂 0 触发但已用专门确定性场景验证逻辑。Profile 网格密度敏感性已关闭。灾难恢复：`P6-4_Raw_Archive_20261129.tar.gz` 已生成并通过全 16 臂恢复演练，但本机仅一块物理磁盘（`C:`/`D:` 同盘），无独立介质，`DISASTER_RECOVERY_STATUS = PENDING_EXTERNAL_BACKUP`，待人工批准外部/云备份后方可置 `VERIFIED`。详见结果报告 §11–§12.2。
