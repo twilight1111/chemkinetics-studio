@@ -1,0 +1,264 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="5280" height="600" viewBox="0 0 5280 600">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="78" y="26" font-size="16" font-family="Consolas,Menlo,monospace" fill="#111827">P6-4 width: median interval width among available intervals</text>
+<text x="78" y="46" font-size="11" font-family="Consolas,Menlo,monospace" fill="#4b5563">Parameters have different units and magnitudes; compare methods within a column, not columns against each other.</text>
+<rect x="90" y="57" width="12" height="12" fill="#1f77b4"/>
+<text x="107" y="67" font-size="11" font-family="Consolas,Menlo,monospace" fill="#111827">Wald</text>
+<rect x="142" y="57" width="12" height="12" fill="#2ca02c"/>
+<text x="159" y="67" font-size="11" font-family="Consolas,Menlo,monospace" fill="#111827">Percentile</text>
+<rect x="236" y="57" width="12" height="12" fill="#d62728"/>
+<text x="253" y="67" font-size="11" font-family="Consolas,Menlo,monospace" fill="#111827">BCa</text>
+<rect x="281" y="57" width="12" height="12" fill="#9467bd"/>
+<text x="298" y="67" font-size="11" font-family="Consolas,Menlo,monospace" fill="#111827">Profile (closed)</text>
+<rect x="417" y="57" width="12" height="12" fill="#8c564b"/>
+<text x="434" y="67" font-size="11" font-family="Consolas,Menlo,monospace" fill="#111827">Profile (bound-limited)</text>
+<line x1="78" y1="490" x2="5256" y2="490" stroke="#e5e7eb" stroke-width="1"/>
+<text x="68" y="494" text-anchor="end" font-size="11" font-family="Consolas,Menlo,monospace" fill="#374151">0.00</text>
+<line x1="78" y1="408.8" x2="5256" y2="408.8" stroke="#e5e7eb" stroke-width="1"/>
+<text x="68" y="412.8" text-anchor="end" font-size="11" font-family="Consolas,Menlo,monospace" fill="#374151">0.18</text>
+<line x1="78" y1="327.6" x2="5256" y2="327.6" stroke="#e5e7eb" stroke-width="1"/>
+<text x="68" y="331.6" text-anchor="end" font-size="11" font-family="Consolas,Menlo,monospace" fill="#374151">0.35</text>
+<line x1="78" y1="246.4" x2="5256" y2="246.4" stroke="#e5e7eb" stroke-width="1"/>
+<text x="68" y="250.4" text-anchor="end" font-size="11" font-family="Consolas,Menlo,monospace" fill="#374151">0.53</text>
+<line x1="78" y1="165.20000000000005" x2="5256" y2="165.20000000000005" stroke="#e5e7eb" stroke-width="1"/>
+<text x="68" y="169.20000000000005" text-anchor="end" font-size="11" font-family="Consolas,Menlo,monospace" fill="#374151">0.71</text>
+<line x1="78" y1="84.00000000000004" x2="5256" y2="84.00000000000004" stroke="#e5e7eb" stroke-width="1"/>
+<text x="68" y="88.00000000000004" text-anchor="end" font-size="11" font-family="Consolas,Menlo,monospace" fill="#374151">0.88</text>
+<text x="20" y="287" transform="rotate(-90 20 287)" text-anchor="middle" font-size="12" font-family="Consolas,Menlo,monospace" fill="#111827">median interval width</text>
+<rect x="86.5" y="488.59244996052394" width="28.72" height="1.4075500394760638" fill="#1f77b4" opacity="0.85"/>
+<title>S0 k Wald: median width 0.0031 (n=200)</title>
+<rect x="118.21999999999998" y="488.6608746658935" width="28.72" height="1.339125334106484" fill="#2ca02c" opacity="0.85"/>
+<title>S0 k Percentile: median width 0.0029 (n=200)</title>
+<rect x="149.94" y="488.6684319498868" width="28.72" height="1.3315680501132192" fill="#d62728" opacity="0.85"/>
+<title>S0 k BCa: median width 0.0029 (n=157)</title>
+<rect x="181.65999999999997" y="488.61719671934213" width="28.72" height="1.3828032806578676" fill="#9467bd" opacity="0.85"/>
+<title>S0 k Profile (closed): median width 0.0030 (n=200)</title>
+<rect x="259.1" y="488.8966290109671" width="28.72" height="1.1033709890328964" fill="#1f77b4" opacity="0.85"/>
+<title>S1 k1 Wald: median width 0.0024 (n=1994)</title>
+<rect x="290.82000000000005" y="488.91785252058406" width="28.72" height="1.0821474794159371" fill="#2ca02c" opacity="0.85"/>
+<title>S1 k1 Percentile: median width 0.0024 (n=1994)</title>
+<rect x="322.54" y="488.9132024168417" width="28.72" height="1.0867975831582726" fill="#d62728" opacity="0.85"/>
+<title>S1 k1 BCa: median width 0.0024 (n=1194)</title>
+<rect x="354.26" y="488.91916634093366" width="28.72" height="1.080833659066343" fill="#9467bd" opacity="0.85"/>
+<title>S1 k1 Profile (closed): median width 0.0023 (n=1994)</title>
+<rect x="431.7" y="489.71026283037054" width="28.72" height="0.5" fill="#1f77b4" opacity="0.85"/>
+<title>S1 k2 Wald: median width 0.0006 (n=1994)</title>
+<rect x="463.41999999999996" y="489.71800940389716" width="28.72" height="0.5" fill="#2ca02c" opacity="0.85"/>
+<title>S1 k2 Percentile: median width 0.0006 (n=1994)</title>
+<rect x="495.14" y="489.7155489148262" width="28.72" height="0.5" fill="#d62728" opacity="0.85"/>
+<title>S1 k2 BCa: median width 0.0006 (n=1194)</title>
+<rect x="526.86" y="489.71617455802914" width="28.72" height="0.5" fill="#9467bd" opacity="0.85"/>
+<title>S1 k2 Profile (closed): median width 0.0006 (n=1993)</title>
+<rect x="604.3" y="484.49257170777594" width="28.72" height="5.507428292224063" fill="#1f77b4" opacity="0.85"/>
+<title>S2 k1 Wald: median width 0.0120 (n=1994)</title>
+<rect x="636.02" y="484.6305418197394" width="28.72" height="5.369458180260608" fill="#2ca02c" opacity="0.85"/>
+<title>S2 k1 Percentile: median width 0.0117 (n=1994)</title>
+<rect x="667.74" y="484.6216210745277" width="28.72" height="5.378378925472305" fill="#d62728" opacity="0.85"/>
+<title>S2 k1 BCa: median width 0.0117 (n=1679)</title>
+<rect x="699.4599999999999" y="484.59177720085677" width="28.72" height="5.408222799143232" fill="#9467bd" opacity="0.85"/>
+<title>S2 k1 Profile (closed): median width 0.0118 (n=1981)</title>
+<rect x="776.9" y="488.5557794588541" width="28.72" height="1.44422054114591" fill="#1f77b4" opacity="0.85"/>
+<title>S2 k2 Wald: median width 0.0031 (n=1994)</title>
+<rect x="808.62" y="488.5931769729062" width="28.72" height="1.4068230270938216" fill="#2ca02c" opacity="0.85"/>
+<title>S2 k2 Percentile: median width 0.0031 (n=1994)</title>
+<rect x="840.3399999999999" y="488.5898997860348" width="28.72" height="1.4101002139652223" fill="#d62728" opacity="0.85"/>
+<title>S2 k2 BCa: median width 0.0031 (n=1679)</title>
+<rect x="872.06" y="488.5858780916279" width="28.72" height="1.414121908372124" fill="#9467bd" opacity="0.85"/>
+<title>S2 k2 Profile (closed): median width 0.0031 (n=1988)</title>
+<rect x="949.5" y="488.47450972893506" width="28.72" height="1.525490271064939" fill="#1f77b4" opacity="0.85"/>
+<title>S3 k1 Wald: median width 0.0033 (n=1977)</title>
+<rect x="981.22" y="488.58406178042173" width="28.72" height="1.4159382195782655" fill="#2ca02c" opacity="0.85"/>
+<title>S3 k1 Percentile: median width 0.0031 (n=1977)</title>
+<rect x="1012.9399999999999" y="488.5752729646449" width="28.72" height="1.4247270353550903" fill="#d62728" opacity="0.85"/>
+<title>S3 k1 BCa: median width 0.0031 (n=1654)</title>
+<rect x="1044.66" y="488.57711303540907" width="28.72" height="1.42288696459093" fill="#9467bd" opacity="0.85"/>
+<title>S3 k1 Profile (closed): median width 0.0031 (n=1977)</title>
+<rect x="1122.1" y="488.936876231109" width="28.72" height="1.0631237688909891" fill="#1f77b4" opacity="0.85"/>
+<title>S3 k2 Wald: median width 0.0023 (n=1977)</title>
+<rect x="1153.82" y="489.0112294034867" width="28.72" height="0.9887705965132909" fill="#2ca02c" opacity="0.85"/>
+<title>S3 k2 Percentile: median width 0.0021 (n=1977)</title>
+<rect x="1185.54" y="489.0001656437449" width="28.72" height="0.9998343562551213" fill="#d62728" opacity="0.85"/>
+<title>S3 k2 BCa: median width 0.0022 (n=1654)</title>
+<rect x="1217.26" y="489.00937701051186" width="28.72" height="0.9906229894881449" fill="#9467bd" opacity="0.85"/>
+<title>S3 k2 Profile (closed): median width 0.0022 (n=1977)</title>
+<rect x="1294.7" y="474.5905211862128" width="28.72" height="15.409478813787189" fill="#1f77b4" opacity="0.85"/>
+<title>S4 kf Wald: median width 0.0335 (n=2000)</title>
+<rect x="1326.42" y="475.77769656989517" width="28.72" height="14.22230343010483" fill="#2ca02c" opacity="0.85"/>
+<title>S4 kf Percentile: median width 0.0309 (n=2000)</title>
+<rect x="1358.14" y="475.67453658097094" width="28.72" height="14.325463419029063" fill="#d62728" opacity="0.85"/>
+<title>S4 kf BCa: median width 0.0311 (n=1791)</title>
+<rect x="1389.8600000000001" y="475.7154161979431" width="28.72" height="14.284583802056886" fill="#9467bd" opacity="0.85"/>
+<title>S4 kf Profile (closed): median width 0.0310 (n=2000)</title>
+<rect x="1467.3" y="484.72155775348006" width="28.72" height="5.278442246519944" fill="#1f77b4" opacity="0.85"/>
+<title>S4 kr Wald: median width 0.0115 (n=2000)</title>
+<rect x="1499.02" y="485.1561326011936" width="28.72" height="4.843867398806424" fill="#2ca02c" opacity="0.85"/>
+<title>S4 kr Percentile: median width 0.0105 (n=2000)</title>
+<rect x="1530.74" y="485.13565608979894" width="28.72" height="4.8643439102010575" fill="#d62728" opacity="0.85"/>
+<title>S4 kr BCa: median width 0.0106 (n=1791)</title>
+<rect x="1562.46" y="485.1174186992872" width="28.72" height="4.882581300712786" fill="#9467bd" opacity="0.85"/>
+<title>S4 kr Profile (closed): median width 0.0106 (n=1999)</title>
+<rect x="1639.8999999999999" y="333.0581869881196" width="28.72" height="156.9418130118804" fill="#1f77b4" opacity="0.85"/>
+<title>S5 kf Wald: median width 0.3411 (n=1960)</title>
+<rect x="1671.62" y="368.92847579463864" width="28.72" height="121.07152420536136" fill="#2ca02c" opacity="0.85"/>
+<title>S5 kf Percentile: median width 0.2631 (n=1960)</title>
+<rect x="1703.34" y="373.1880221607861" width="28.72" height="116.81197783921391" fill="#d62728" opacity="0.85"/>
+<title>S5 kf BCa: median width 0.2539 (n=1770)</title>
+<rect x="1735.06" y="345.0004466879218" width="28.72" height="144.9995533120782" fill="#9467bd" opacity="0.85"/>
+<title>S5 kf Profile (closed): median width 0.3151 (n=503)</title>
+<rect x="1812.5" y="114.07407407407408" width="28.72" height="375.9259259259259" fill="#1f77b4" opacity="0.85"/>
+<title>S5 kr Wald: median width 0.8170 (n=1960)</title>
+<rect x="1844.22" y="222.3431851512272" width="28.72" height="267.6568148487728" fill="#2ca02c" opacity="0.85"/>
+<title>S5 kr Percentile: median width 0.5817 (n=1960)</title>
+<rect x="1875.94" y="231.74455588520064" width="28.72" height="258.2554441147994" fill="#d62728" opacity="0.85"/>
+<title>S5 kr BCa: median width 0.5613 (n=1770)</title>
+<rect x="1907.66" y="225.6541056616734" width="28.72" height="264.3458943383266" fill="#9467bd" opacity="0.85"/>
+<title>S5 kr Profile (closed): median width 0.5745 (n=226)</title>
+<rect x="1985.1" y="488.9001862229119" width="28.72" height="1.0998137770881158" fill="#1f77b4" opacity="0.85"/>
+<title>S6 k1 Wald: median width 0.0024 (n=2000)</title>
+<rect x="2016.82" y="488.925589036768" width="28.72" height="1.074410963232026" fill="#2ca02c" opacity="0.85"/>
+<title>S6 k1 Percentile: median width 0.0023 (n=2000)</title>
+<rect x="2048.54" y="488.9216377365805" width="28.72" height="1.0783622634194785" fill="#d62728" opacity="0.85"/>
+<title>S6 k1 BCa: median width 0.0023 (n=1212)</title>
+<rect x="2080.2599999999998" y="488.92273053776614" width="28.72" height="1.0772694622338577" fill="#9467bd" opacity="0.85"/>
+<title>S6 k1 Profile (closed): median width 0.0023 (n=2000)</title>
+<rect x="2157.7" y="489.7496690765298" width="28.72" height="0.5" fill="#1f77b4" opacity="0.85"/>
+<title>S6 k2 Wald: median width 0.0005 (n=2000)</title>
+<rect x="2189.4199999999996" y="489.7562817990573" width="28.72" height="0.5" fill="#2ca02c" opacity="0.85"/>
+<title>S6 k2 Percentile: median width 0.0005 (n=2000)</title>
+<rect x="2221.14" y="489.75626824650254" width="28.72" height="0.5" fill="#d62728" opacity="0.85"/>
+<title>S6 k2 BCa: median width 0.0005 (n=1212)</title>
+<rect x="2252.8599999999997" y="489.7547542910937" width="28.72" height="0.5" fill="#9467bd" opacity="0.85"/>
+<title>S6 k2 Profile (closed): median width 0.0005 (n=2000)</title>
+<rect x="2330.2999999999997" y="487.77742687506844" width="28.72" height="2.2225731249315572" fill="#1f77b4" opacity="0.85"/>
+<title>S7 k1 Wald: median width 0.0048 (n=994)</title>
+<rect x="2362.0199999999995" y="487.8252244430548" width="28.72" height="2.1747755569451783" fill="#2ca02c" opacity="0.85"/>
+<title>S7 k1 Percentile: median width 0.0047 (n=994)</title>
+<rect x="2393.74" y="487.82240733343315" width="28.72" height="2.177592666566852" fill="#d62728" opacity="0.85"/>
+<title>S7 k1 BCa: median width 0.0047 (n=765)</title>
+<rect x="2425.4599999999996" y="487.81642294978946" width="28.72" height="2.1835770502105447" fill="#9467bd" opacity="0.85"/>
+<title>S7 k1 Profile (closed): median width 0.0047 (n=992)</title>
+<rect x="2502.9" y="489.41909295931623" width="28.72" height="0.5809070406837691" fill="#1f77b4" opacity="0.85"/>
+<title>S7 k2 Wald: median width 0.0013 (n=994)</title>
+<rect x="2534.62" y="489.4305678195246" width="28.72" height="0.5694321804754168" fill="#2ca02c" opacity="0.85"/>
+<title>S7 k2 Percentile: median width 0.0012 (n=994)</title>
+<rect x="2566.34" y="489.43059430678636" width="28.72" height="0.5694056932136391" fill="#d62728" opacity="0.85"/>
+<title>S7 k2 BCa: median width 0.0012 (n=765)</title>
+<rect x="2598.06" y="489.43090494713937" width="28.72" height="0.5690950528606322" fill="#9467bd" opacity="0.85"/>
+<title>S7 k2 Profile (closed): median width 0.0012 (n=994)</title>
+<rect x="2675.5" y="304.41098730070536" width="28.72" height="185.58901269929464" fill="#1f77b4" opacity="0.85"/>
+<title>S8 k Wald: median width 0.4034 (n=995)</title>
+<rect x="2707.22" y="256.49165556244054" width="28.72" height="233.50834443755946" fill="#2ca02c" opacity="0.85"/>
+<title>S8 k Percentile: median width 0.5075 (n=995)</title>
+<rect x="2770.66" y="120.51239054504242" width="28.72" height="369.4876094549576" fill="#9467bd" opacity="0.85"/>
+<title>S8 k Profile (closed): median width 0.8030 (n=945)</title>
+<rect x="2848.1" y="488.902862933968" width="28.72" height="1.097137066032019" fill="#1f77b4" opacity="0.85"/>
+<title>S9-A k1 Wald: median width 0.0024 (n=298)</title>
+<rect x="2879.8199999999997" y="488.9154598362848" width="28.72" height="1.0845401637151895" fill="#2ca02c" opacity="0.85"/>
+<title>S9-A k1 Percentile: median width 0.0024 (n=298)</title>
+<rect x="2911.54" y="488.9151773092219" width="28.72" height="1.0848226907780827" fill="#d62728" opacity="0.85"/>
+<title>S9-A k1 BCa: median width 0.0024 (n=192)</title>
+<rect x="2943.2599999999998" y="488.9255429080949" width="28.72" height="1.074457091905117" fill="#9467bd" opacity="0.85"/>
+<title>S9-A k1 Profile (closed): median width 0.0023 (n=298)</title>
+<rect x="3020.7" y="489.7113068301462" width="28.72" height="0.5" fill="#1f77b4" opacity="0.85"/>
+<title>S9-A k2 Wald: median width 0.0006 (n=298)</title>
+<rect x="3052.4199999999996" y="489.7203166095872" width="28.72" height="0.5" fill="#2ca02c" opacity="0.85"/>
+<title>S9-A k2 Percentile: median width 0.0006 (n=298)</title>
+<rect x="3084.14" y="489.71993420741853" width="28.72" height="0.5" fill="#d62728" opacity="0.85"/>
+<title>S9-A k2 BCa: median width 0.0006 (n=192)</title>
+<rect x="3115.8599999999997" y="489.71720739075124" width="28.72" height="0.5" fill="#9467bd" opacity="0.85"/>
+<title>S9-A k2 Profile (closed): median width 0.0006 (n=298)</title>
+<rect x="3193.2999999999997" y="488.90286293173216" width="28.72" height="1.0971370682678412" fill="#1f77b4" opacity="0.85"/>
+<title>S9-B k1 Wald: median width 0.0024 (n=298)</title>
+<rect x="3225.0199999999995" y="488.9154598362848" width="28.72" height="1.0845401637151895" fill="#2ca02c" opacity="0.85"/>
+<title>S9-B k1 Percentile: median width 0.0024 (n=298)</title>
+<rect x="3256.74" y="488.91254654124145" width="28.72" height="1.0874534587585458" fill="#d62728" opacity="0.85"/>
+<title>S9-B k1 BCa: median width 0.0024 (n=171)</title>
+<rect x="3288.4599999999996" y="488.9255429080949" width="28.72" height="1.074457091905117" fill="#9467bd" opacity="0.85"/>
+<title>S9-B k1 Profile (closed): median width 0.0023 (n=298)</title>
+<rect x="3365.9" y="489.7113068301462" width="28.72" height="0.5" fill="#1f77b4" opacity="0.85"/>
+<title>S9-B k2 Wald: median width 0.0006 (n=298)</title>
+<rect x="3397.62" y="489.7203166095872" width="28.72" height="0.5" fill="#2ca02c" opacity="0.85"/>
+<title>S9-B k2 Percentile: median width 0.0006 (n=298)</title>
+<rect x="3429.34" y="489.71872281067203" width="28.72" height="0.5" fill="#d62728" opacity="0.85"/>
+<title>S9-B k2 BCa: median width 0.0006 (n=171)</title>
+<rect x="3461.06" y="489.71720739075124" width="28.72" height="0.5" fill="#9467bd" opacity="0.85"/>
+<title>S9-B k2 Profile (closed): median width 0.0006 (n=298)</title>
+<rect x="3538.5" y="488.90227031604667" width="28.72" height="1.0977296839533324" fill="#1f77b4" opacity="0.85"/>
+<title>S10-1000-a k1 Wald: median width 0.0024 (n=199)</title>
+<rect x="3570.22" y="488.9115882704647" width="28.72" height="1.0884117295353235" fill="#2ca02c" opacity="0.85"/>
+<title>S10-1000-a k1 Percentile: median width 0.0024 (n=199)</title>
+<rect x="3711.1" y="489.71235736275764" width="28.72" height="0.5" fill="#1f77b4" opacity="0.85"/>
+<title>S10-1000-a k2 Wald: median width 0.0006 (n=199)</title>
+<rect x="3742.8199999999997" y="489.720465137273" width="28.72" height="0.5" fill="#2ca02c" opacity="0.85"/>
+<title>S10-1000-a k2 Percentile: median width 0.0006 (n=199)</title>
+<rect x="3883.7" y="488.90227031604667" width="28.72" height="1.0977296839533324" fill="#1f77b4" opacity="0.85"/>
+<title>S10-1000-b k1 Wald: median width 0.0024 (n=199)</title>
+<rect x="3915.4199999999996" y="488.92374156727203" width="28.72" height="1.0762584327279683" fill="#2ca02c" opacity="0.85"/>
+<title>S10-1000-b k1 Percentile: median width 0.0023 (n=199)</title>
+<rect x="4056.2999999999997" y="489.71235736275764" width="28.72" height="0.5" fill="#1f77b4" opacity="0.85"/>
+<title>S10-1000-b k2 Wald: median width 0.0006 (n=199)</title>
+<rect x="4088.019999999999" y="489.71943129716806" width="28.72" height="0.5" fill="#2ca02c" opacity="0.85"/>
+<title>S10-1000-b k2 Percentile: median width 0.0006 (n=199)</title>
+<rect x="4228.9" y="488.90227031604667" width="28.72" height="1.0977296839533324" fill="#1f77b4" opacity="0.85"/>
+<title>S10-2000-a k1 Wald: median width 0.0024 (n=199)</title>
+<rect x="4260.62" y="488.9159683694943" width="28.72" height="1.0840316305057058" fill="#2ca02c" opacity="0.85"/>
+<title>S10-2000-a k1 Percentile: median width 0.0024 (n=199)</title>
+<rect x="4401.5" y="489.71235736275764" width="28.72" height="0.5" fill="#1f77b4" opacity="0.85"/>
+<title>S10-2000-a k2 Wald: median width 0.0006 (n=199)</title>
+<rect x="4433.22" y="489.71995334325214" width="28.72" height="0.5" fill="#2ca02c" opacity="0.85"/>
+<title>S10-2000-a k2 Percentile: median width 0.0006 (n=199)</title>
+<rect x="4574.099999999999" y="488.90227031604667" width="28.72" height="1.0977296839533324" fill="#1f77b4" opacity="0.85"/>
+<title>S10-2000-b k1 Wald: median width 0.0024 (n=199)</title>
+<rect x="4605.82" y="488.92417070147707" width="28.72" height="1.0758292985229332" fill="#2ca02c" opacity="0.85"/>
+<title>S10-2000-b k1 Percentile: median width 0.0023 (n=199)</title>
+<rect x="4746.7" y="489.71235736275764" width="28.72" height="0.5" fill="#1f77b4" opacity="0.85"/>
+<title>S10-2000-b k2 Wald: median width 0.0006 (n=199)</title>
+<rect x="4778.42" y="489.7185396811413" width="28.72" height="0.5" fill="#2ca02c" opacity="0.85"/>
+<title>S10-2000-b k2 Percentile: median width 0.0006 (n=199)</title>
+<rect x="4919.3" y="488.91892935138696" width="28.72" height="1.0810706486130357" fill="#1f77b4" opacity="0.85"/>
+<title>S11 k1 Wald: median width 0.0023 (n=499)</title>
+<rect x="4951.02" y="488.939291047362" width="28.72" height="1.060708952637981" fill="#2ca02c" opacity="0.85"/>
+<title>S11 k1 Percentile: median width 0.0023 (n=499)</title>
+<rect x="4982.74" y="488.93602435050497" width="28.72" height="1.0639756494950348" fill="#d62728" opacity="0.85"/>
+<title>S11 k1 BCa: median width 0.0023 (n=302)</title>
+<rect x="5014.46" y="488.9417872248689" width="28.72" height="1.0582127751310964" fill="#9467bd" opacity="0.85"/>
+<title>S11 k1 Profile (closed): median width 0.0023 (n=499)</title>
+<rect x="5091.9" y="489.7163338577059" width="28.72" height="0.5" fill="#1f77b4" opacity="0.85"/>
+<title>S11 k2 Wald: median width 0.0006 (n=499)</title>
+<rect x="5123.62" y="489.724526882248" width="28.72" height="0.5" fill="#2ca02c" opacity="0.85"/>
+<title>S11 k2 Percentile: median width 0.0006 (n=499)</title>
+<rect x="5155.339999999999" y="489.7248900813799" width="28.72" height="0.5" fill="#d62728" opacity="0.85"/>
+<title>S11 k2 BCa: median width 0.0006 (n=302)</title>
+<rect x="5187.0599999999995" y="489.7220068739631" width="28.72" height="0.5" fill="#9467bd" opacity="0.85"/>
+<title>S11 k2 Profile (closed): median width 0.0006 (n=499)</title>
+<text x="164.3" y="510" text-anchor="middle" font-size="11" font-family="Consolas,Menlo,monospace" fill="#111827">S0 k</text>
+<text x="336.9" y="510" text-anchor="middle" font-size="11" font-family="Consolas,Menlo,monospace" fill="#111827">S1 k1</text>
+<text x="509.5" y="510" text-anchor="middle" font-size="11" font-family="Consolas,Menlo,monospace" fill="#111827">S1 k2</text>
+<text x="682.0999999999999" y="510" text-anchor="middle" font-size="11" font-family="Consolas,Menlo,monospace" fill="#111827">S2 k1</text>
+<text x="854.6999999999999" y="510" text-anchor="middle" font-size="11" font-family="Consolas,Menlo,monospace" fill="#111827">S2 k2</text>
+<text x="1027.3" y="510" text-anchor="middle" font-size="11" font-family="Consolas,Menlo,monospace" fill="#111827">S3 k1</text>
+<text x="1199.8999999999999" y="510" text-anchor="middle" font-size="11" font-family="Consolas,Menlo,monospace" fill="#111827">S3 k2</text>
+<text x="1372.5" y="510" text-anchor="middle" font-size="11" font-family="Consolas,Menlo,monospace" fill="#111827">S4 kf</text>
+<text x="1545.1" y="510" text-anchor="middle" font-size="11" font-family="Consolas,Menlo,monospace" fill="#111827">S4 kr</text>
+<text x="1717.6999999999998" y="510" text-anchor="middle" font-size="11" font-family="Consolas,Menlo,monospace" fill="#111827">S5 kf</text>
+<text x="1890.3" y="510" text-anchor="middle" font-size="11" font-family="Consolas,Menlo,monospace" fill="#111827">S5 kr</text>
+<text x="2062.9" y="510" text-anchor="middle" font-size="11" font-family="Consolas,Menlo,monospace" fill="#111827">S6 k1</text>
+<text x="2235.5" y="510" text-anchor="middle" font-size="11" font-family="Consolas,Menlo,monospace" fill="#111827">S6 k2</text>
+<text x="2408.1" y="510" text-anchor="middle" font-size="11" font-family="Consolas,Menlo,monospace" fill="#111827">S7 k1</text>
+<text x="2580.7000000000003" y="510" text-anchor="middle" font-size="11" font-family="Consolas,Menlo,monospace" fill="#111827">S7 k2</text>
+<text x="2753.3" y="510" text-anchor="middle" font-size="11" font-family="Consolas,Menlo,monospace" fill="#111827">S8 k</text>
+<text x="2925.9" y="510" text-anchor="middle" font-size="11" font-family="Consolas,Menlo,monospace" fill="#111827">S9-A k1</text>
+<text x="3098.5" y="510" text-anchor="middle" font-size="11" font-family="Consolas,Menlo,monospace" fill="#111827">S9-A k2</text>
+<text x="3271.1" y="510" text-anchor="middle" font-size="11" font-family="Consolas,Menlo,monospace" fill="#111827">S9-B k1</text>
+<text x="3443.7000000000003" y="510" text-anchor="middle" font-size="11" font-family="Consolas,Menlo,monospace" fill="#111827">S9-B k2</text>
+<text x="3616.3" y="510" text-anchor="middle" font-size="11" font-family="Consolas,Menlo,monospace" fill="#111827">S10-1000-a k1</text>
+<text x="3788.9" y="510" text-anchor="middle" font-size="11" font-family="Consolas,Menlo,monospace" fill="#111827">S10-1000-a k2</text>
+<text x="3961.5" y="510" text-anchor="middle" font-size="11" font-family="Consolas,Menlo,monospace" fill="#111827">S10-1000-b k1</text>
+<text x="4134.099999999999" y="510" text-anchor="middle" font-size="11" font-family="Consolas,Menlo,monospace" fill="#111827">S10-1000-b k2</text>
+<text x="4306.7" y="510" text-anchor="middle" font-size="11" font-family="Consolas,Menlo,monospace" fill="#111827">S10-2000-a k1</text>
+<text x="4479.3" y="510" text-anchor="middle" font-size="11" font-family="Consolas,Menlo,monospace" fill="#111827">S10-2000-a k2</text>
+<text x="4651.9" y="510" text-anchor="middle" font-size="11" font-family="Consolas,Menlo,monospace" fill="#111827">S10-2000-b k1</text>
+<text x="4824.5" y="510" text-anchor="middle" font-size="11" font-family="Consolas,Menlo,monospace" fill="#111827">S10-2000-b k2</text>
+<text x="4997.1" y="510" text-anchor="middle" font-size="11" font-family="Consolas,Menlo,monospace" fill="#111827">S11 k1</text>
+<text x="5169.7" y="510" text-anchor="middle" font-size="11" font-family="Consolas,Menlo,monospace" fill="#111827">S11 k2</text>
+</svg>
