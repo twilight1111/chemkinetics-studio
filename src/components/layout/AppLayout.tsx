@@ -1,5 +1,6 @@
 import { useLocation, useNavigate } from 'react-router-dom';
 import type { ReactNode } from 'react';
+import { motion } from 'motion/react';
 import { UI } from '@/theme';
 
 const NAV_ITEMS = [
@@ -37,7 +38,15 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                   aria-current={active ? 'page' : undefined}
                   onClick={() => navigate(item.key)}
                 >
-                  {item.label}
+                  {active && (
+                    <motion.span
+                      layoutId="ck-nav-active"
+                      className="ck-nav-pill-bg"
+                      transition={{ type: 'spring', stiffness: 520, damping: 40 }}
+                      aria-hidden
+                    />
+                  )}
+                  <span className="ck-nav-pill-label">{item.label}</span>
                 </button>
               );
             })}

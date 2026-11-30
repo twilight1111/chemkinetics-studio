@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import {
   Alert,
   Button,
@@ -14,6 +14,7 @@ import {
   Upload,
   message,
 } from 'antd';
+import { TrendingUpIcon, type TrendingUpIconHandle } from 'lucide-animated';
 import {
   datasetToCsv,
   describeUnitConversion,
@@ -59,6 +60,7 @@ export default function Analysis() {
   const [timeUnit, setTimeUnit] = useState<TimeUnit>('s');
   const [concUnit, setConcUnit] = useState<ConcentrationUnit>('mol/L');
   const [messageApi, contextHolder] = message.useMessage();
+  const previewIcon = useRef<TrendingUpIconHandle>(null);
 
   const modelRes = getModel(selectedModelId);
   const model = modelRes.ok ? modelRes.value : null;
@@ -280,7 +282,15 @@ export default function Analysis() {
         size="small"
         title="浓度-时间曲线"
         extra={
-          <Button type="primary" size="small" disabled={!dataset} onClick={runPreview}>
+          <Button
+            type="primary"
+            size="small"
+            disabled={!dataset}
+            icon={<TrendingUpIcon ref={previewIcon} size={14} animateOnHover={false} />}
+            onMouseEnter={() => previewIcon.current?.startAnimation()}
+            onMouseLeave={() => previewIcon.current?.stopAnimation()}
+            onClick={runPreview}
+          >
             计算预览曲线（DOPRI5）
           </Button>
         }
