@@ -42,7 +42,7 @@ export const DEMO_DATASET: PresetDataset = {
   id: 'demo-ab',
   label: 'A → B 模拟实验（一键演示）',
   description:
-    'k=0.1 s⁻¹，A₀=1 mol/L，t=0–60 s，1% 相对高斯噪声（seed=42）。模拟示例数据，非真实实验。',
+    '按 k=0.1 s⁻¹ 的 A→B 反应生成：A₀=1 mol/L，取 0–60 s，加 1% 相对高斯噪声（seed=42）。程序生成，用于演示。',
   modelId: 'first-order-decay',
   initialState: DEMO_INITIAL_STATE,
   trueParams: { k: DEMO_TRUE_K },
@@ -59,7 +59,7 @@ export const PRESET_DATASETS: PresetDataset[] = [
   {
     id: 'preset-ab-clean',
     label: 'A → B 无噪声数据',
-    description: 'k=0.1 s⁻¹ 解析解采样，无噪声，用于验证拟合精度。模拟示例数据，非真实实验。',
+    description: '同一条 A→B 反应，解析解直接采样，没有噪声。用来检验拟合能不能把 k=0.1 原样找回来。',
     modelId: 'first-order-decay',
     initialState: DEMO_INITIAL_STATE,
     trueParams: { k: DEMO_TRUE_K },
@@ -74,7 +74,7 @@ export const PRESET_DATASETS: PresetDataset[] = [
     id: 'preset-abc',
     label: 'A → B → C 模拟数据',
     description:
-      'k₁=0.1 s⁻¹、k₂=0.05 s⁻¹，t=0–100 s，1% 相对噪声（seed=7）。模拟示例数据，非真实实验。',
+      'A→B→C 连串反应：k₁=0.1、k₂=0.05 s⁻¹，取 0–100 s，加 1% 相对噪声（seed=7）。程序生成，用于演示。',
     modelId: 'consecutive-first-order',
     initialState: { t0: 0, values: { A: 1, B: 0, C: 0 } },
     trueParams: { k1: 0.1, k2: 0.05 },

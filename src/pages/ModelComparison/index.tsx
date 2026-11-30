@@ -223,13 +223,10 @@ export default function ModelComparison() {
     <Space orientation="vertical" size={16} style={{ width: '100%' }}>
       <div className="ck-intro">
         <Typography.Paragraph type="secondary" style={{ margin: 0 }}>
-          P2：A → B 与 A → B → C 的有界最小二乘拟合（默认 OLS，可选 WLS）。A → B 默认
-          Brent 全局括号搜索；多参数模型使用对数参数化 + 界投影 + 多种子起点的
-          Levenberg–Marquardt。预测由 DOPRI5 从已确认初始状态数值积分得到。WLS 最小化
-          SSE_w = Σ[(obs−pred)/σ]²，σ 为用户声明的测量误差（须来自仪器规格或先验知识，
-          不得用拟合残差标准差冒充）。结果附标准误 / 95% CI（Student-t，小样本感知）、
-          JᵀWJ 条件数 / 秩诊断与分物种残差统计。收敛不代表拟合质量合格：请一并查看警告、
-          残差结构与可辨识性；R² 高也不代表模型正确。
+          拟合在这一页完成：A→B 和 A→B→C 都在有界范围内做最小二乘，默认 OLS 等权，也可以按物种声明测量误差改走 WLS。A→B 用 Brent 搜索；多参数模型用对数参数化的 LM 从多个起点求解，避开坏解。预测曲线由 DOPRI5 从你确认的初始状态积分得到。
+        </Typography.Paragraph>
+        <Typography.Paragraph type="secondary" style={{ margin: '6px 0 0' }}>
+          结果里有标准误、95% 置信区间、条件数和分物种残差。注意：优化器收敛只说明它停了，不说明解可信。警告、残差结构和可辨识性要一起看；R² 高也可能是模型选错了。
         </Typography.Paragraph>
       </div>
 
@@ -284,9 +281,8 @@ export default function ModelComparison() {
                 })}
               </Space>
               <Typography.Text type="secondary">
-                「初值猜测」是拟合优化器的起点（多参数 LM 的首个种子起点），与数据分析页仅用于曲线预览的
-                参数相互独立。A → B 默认 Brent 全局括号搜索，不使用初值猜测。猜测须落在上下界内，
-                否则引擎显式报错（PARAM_OUT_OF_BOUNDS）。
+                「初值猜测」只是优化器的起点，和数据分析页预览曲线的参数互不影响。A→B 用 Brent
+                自己找区间，不用这个值；多参数模型会从它出发。超出上下界会直接报 PARAM_OUT_OF_BOUNDS。
               </Typography.Text>
               <Space wrap>
                 <Typography.Text>加权模式</Typography.Text>
@@ -316,7 +312,7 @@ export default function ModelComparison() {
                       </Space>
                     ))}
                   <Typography.Text type="secondary">
-                    σ 须来自仪器规格或先验知识；不同物种可不同。σ 非正或缺失时引擎会显式报错。
+                    σ 填仪器规格或先验估计，各物种可以不同；填 0 或负数会报错。
                   </Typography.Text>
                 </Space>
               )}
@@ -352,7 +348,7 @@ export default function ModelComparison() {
                     type="error"
                     showIcon
                     style={{ marginBottom: 12 }}
-                    title="科学有效性检查未通过：即使优化器收敛，该结果也不是可信估计"
+                    title="科学检查没通过：优化器虽然停了，这组参数不能当可信估计用"
                     description={
                       <ul style={{ margin: 0, paddingLeft: 18 }}>
                         {fitResult.quality.reasons.map((r, i) => (
@@ -367,7 +363,7 @@ export default function ModelComparison() {
                     type="warning"
                     showIcon
                     style={{ marginBottom: 12 }}
-                    title="拟合结果存在科学性问题（收敛不代表正确）"
+                    title="结果有科学性问题，别只看收敛状态"
                     description={
                       <ul style={{ margin: 0, paddingLeft: 18 }}>
                         {fitResult.warnings.map((w, i) => (
@@ -537,8 +533,8 @@ export default function ModelComparison() {
                   scroll={{ x: 'max-content' }}
                 />
                 <Typography.Paragraph type="secondary" style={{ marginTop: 8, marginBottom: 0 }}>
-                  残差均值显著非零提示系统偏差；lag-1 自相关显著为正提示模型失配或误差相关
-                  （i.i.d. 假设被破坏）。R² 高不能替代这些检查。
+                  残差均值明显偏离 0，多半是模型有偏差；lag-1 自相关明显为正，说明误差不独立或模型没选对。
+                  R² 再高也替代不了这两项检查。
                 </Typography.Paragraph>
               </Card>
 

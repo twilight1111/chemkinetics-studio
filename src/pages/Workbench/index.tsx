@@ -38,8 +38,8 @@ export default function Workbench() {
       <Alert
         type="info"
         showIcon
-        title="数据导入、曲线预览、最小二乘拟合（含 Bootstrap / Profile / 多模型比较）与 D-最优实验设计均已可用。"
-        description="所有示例数据均为模拟数据（synthetic=true），仅用于演示与数值验证，不是真实实验测量。"
+        title="现在整条流程都能用了：导入数据、预览曲线、拟合、不确定度分析、多模型比较和 D-最优采样设计。"
+        description="下面的示例数据是程序生成的（synthetic=true），拿来熟悉流程和验算用，不是真实实验记录。"
       />
 
       {demoError && (
@@ -48,7 +48,7 @@ export default function Workbench() {
           showIcon
           closable
           onClose={() => setDemoError(null)}
-          title="一键模拟实验失败（未跳转，数据与错误详情如下）"
+          title="这次演示没跑通：页面没有跳转，数据也没有被改动。原因在下面。"
           description={describeError(demoError)}
         />
       )}
