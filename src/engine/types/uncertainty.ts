@@ -5,13 +5,16 @@ import type { BcaResult } from '../uncertainty/bca';
 import type { JackknifeSummary } from '../uncertainty/jackknife';
 
 /**
- * Phase-3 bootstrap configuration. Version 1 implements the PARAMETRIC
- * bootstrap; 'residual' is reserved and returns NOT_IMPLEMENTED. The master
- * seed plus the replicate index determine every replicate's random draws, so
- * splitting the work into parallel chunks cannot change the sampled results.
+ * Bootstrap configuration. Both the PARAMETRIC bootstrap (Gaussian noise added
+ * to the fitted mean using an estimated/declared sigma) and the RESIDUAL
+ * bootstrap (per-species centered residuals resampled with replacement) are
+ * implemented; the interval method (percentile vs BCa) is orthogonal to the
+ * replication method. The master seed plus the replicate index determine every
+ * replicate's random draws, so splitting the work into parallel chunks cannot
+ * change the sampled results.
  */
 export interface BootstrapConfig {
-  /** 'parametric' is implemented in phase 3 v1; 'residual' is reserved. */
+  /** 'parametric' adds Gaussian noise; 'residual' resamples centered residuals (OLS only). */
   method: 'residual' | 'parametric';
   /** Number of bootstrap replicates; integer >= 1. */
   nResamples: number;
@@ -98,7 +101,13 @@ export type BootstrapNotExecutedReason =
   /** Noise scale is exactly zero everywhere: resampling would be a point mass. */
   | 'noise-scale-degenerate'
   /** Some noise scale is non-finite or negative (e.g. zero/invalid WLS weight). */
-  | 'noise-scale-invalid';
+  | 'noise-scale-invalid'
+  /** Residual bootstrap is OLS-only; a WLS fit is refused rather than silently degraded. */
+  | 'wls-not-supported'
+  /** Some species has fewer than the minimum number of finite residuals. */
+  | 'insufficient-residual-pool'
+  /** At least one fitted residual is non-finite, so the residual pool is not usable. */
+  | 'residual-nonfinite';
 
 /**
  * Independent reliability assessment of the emitted intervals. Sampling
@@ -142,6 +151,8 @@ export type BootstrapReliabilityReason =
  *   uncertainty — reliability is 'unreliable'.
  * - 'declared': WLS sigma declared by the user (instrument spec / prior); not
  *   residual-estimated and not subject to this assessment.
+ * - 'residual-empirical': RESIDUAL bootstrap; widths come from the empirical
+ *   residual distribution, so this noise-scale assessment does not apply.
  * - 'not-assessed': pre-check refused before a noise scale was available.
  */
 export type NoiseScaleProvenance =
@@ -149,6 +160,7 @@ export type NoiseScaleProvenance =
   | 'residual-ambiguous'
   | 'residual-numerical'
   | 'declared'
+  | 'residual-empirical'
   | 'not-assessed';
 
 export interface BootstrapReliability {
@@ -274,7 +286,13 @@ export interface BootstrapResult {
    */
   jackknife?: JackknifeSummary;
   /** Method label for UI/export; present only when BCa was attempted. */
-  bcaMethod?: 'parametric-bca';
+  bcaMethod?: 'parametric-bca' | 'residual-bca';
+  /**
+   * Residual bootstrap only: number of finite centered residuals per species,
+   * i.e. the size of the empirical residual pool each species was resampled
+   * from. Species pools are never mixed. Absent for the parametric method.
+   */
+  residualPoolSizes?: Record<string, number>;
   /** Wall-clock milliseconds; metadata only, excluded from reproducibility. */
   elapsedMs: number;
 }

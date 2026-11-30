@@ -445,11 +445,20 @@ describe('P5-1 S5 W1: bootstrap worker real-engine integration (fit-in-worker bo
     if (mismatchPosted[0].type !== 'error') throw new Error('unreachable: expected error');
     expect(mismatchPosted[0].error.code).toBe('BOOTSTRAP_INPUT_MISMATCH');
 
-    // REAL engine error passthrough 3: reserved method stays NOT_IMPLEMENTED.
-    const residualPosted = collectBootstrap({ dataset, fit, config: { ...BOOT_CFG, method: 'residual' } });
-    expect(residualPosted).toHaveLength(1);
-    if (residualPosted[0].type !== 'error') throw new Error('unreachable: expected error');
-    expect(residualPosted[0].error.code).toBe('NOT_IMPLEMENTED');
+    // Phase 7: the residual method is implemented and the worker forwards it to
+    // the real engine (it returns a done response labeled 'residual', not an
+    // error). Engine-side refusals still surface as not-executed results.
+    const residualPosted = collectBootstrap({
+      dataset,
+      fit,
+      config: { ...BOOT_CFG, method: 'residual' },
+    });
+    expect(residualPosted.filter((m) => m.type === 'error')).toHaveLength(0);
+    expect(residualPosted.some((m) => m.type === 'progress')).toBe(true);
+    const residualResult = bootstrapDone(residualPosted);
+    expect(residualResult.method).toBe('residual');
+    expect(residualResult.status).toBe('completed');
+    expect(residualResult.nAttempted).toBe(BOOT_CFG.nResamples);
   });
 });
 
