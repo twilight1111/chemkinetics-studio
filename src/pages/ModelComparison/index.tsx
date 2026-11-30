@@ -5,7 +5,6 @@ import {
   Card,
   Col,
   Descriptions,
-  Empty,
   InputNumber,
   Radio,
   Row,
@@ -29,6 +28,7 @@ import ConcentrationChart, { type CurveOverlay } from '@/components/charts/Conce
 import ResidualChart from '@/components/charts/ResidualChart';
 import ResidualVsPredictedChart from '@/components/charts/ResidualVsPredictedChart';
 import InitialStatePanel from '@/components/InitialStatePanel';
+import EmptyState from '@/components/ui/EmptyState';
 import BootstrapPanel from '@/components/bootstrap/BootstrapPanel';
 import ProfileLikelihoodPanel from '@/components/profile/ProfileLikelihoodPanel';
 import MultiModelComparisonPanel from '@/components/comparison/MultiModelComparisonPanel';
@@ -221,18 +221,20 @@ export default function ModelComparison() {
 
   return (
     <Space orientation="vertical" size={16} style={{ width: '100%' }}>
-      <Typography.Paragraph type="secondary" style={{ margin: 0 }}>
-        P2：A → B 与 A → B → C 的有界最小二乘拟合（默认 OLS，可选 WLS）。A → B 默认
-        Brent 全局括号搜索；多参数模型使用对数参数化 + 界投影 + 多种子起点的
-        Levenberg–Marquardt。预测由 DOPRI5 从已确认初始状态数值积分得到。WLS 最小化
-        SSE_w = Σ[(obs−pred)/σ]²，σ 为用户声明的测量误差（须来自仪器规格或先验知识，
-        不得用拟合残差标准差冒充）。结果附标准误 / 95% CI（Student-t，小样本感知）、
-        JᵀWJ 条件数 / 秩诊断与分物种残差统计。收敛不代表拟合质量合格：请一并查看警告、
-        残差结构与可辨识性；R² 高也不代表模型正确。
-      </Typography.Paragraph>
+      <div className="ck-intro">
+        <Typography.Paragraph type="secondary" style={{ margin: 0 }}>
+          P2：A → B 与 A → B → C 的有界最小二乘拟合（默认 OLS，可选 WLS）。A → B 默认
+          Brent 全局括号搜索；多参数模型使用对数参数化 + 界投影 + 多种子起点的
+          Levenberg–Marquardt。预测由 DOPRI5 从已确认初始状态数值积分得到。WLS 最小化
+          SSE_w = Σ[(obs−pred)/σ]²，σ 为用户声明的测量误差（须来自仪器规格或先验知识，
+          不得用拟合残差标准差冒充）。结果附标准误 / 95% CI（Student-t，小样本感知）、
+          JᵀWJ 条件数 / 秩诊断与分物种残差统计。收敛不代表拟合质量合格：请一并查看警告、
+          残差结构与可辨识性；R² 高也不代表模型正确。
+        </Typography.Paragraph>
+      </div>
 
       {!dataset && (
-        <Empty
+        <EmptyState
           description={
             <>
               尚未载入数据，请先前往 <Link to="/analysis">数据分析</Link> 导入 CSV

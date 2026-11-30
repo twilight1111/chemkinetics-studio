@@ -120,12 +120,18 @@ export const echartsDarkTheme = {
   logAxis: axisTheme,
   dataZoom: {
     backgroundColor: 'transparent',
+    borderColor: 'transparent',
     dataBackground: {
-      lineStyle: { color: 'rgba(255, 255, 255, 0.25)' },
-      areaStyle: { color: 'rgba(255, 255, 255, 0.08)' },
+      lineStyle: { color: 'rgba(255, 255, 255, 0.15)' },
+      areaStyle: { color: 'rgba(255, 255, 255, 0.04)' },
     },
-    fillerColor: 'rgba(99, 102, 241, 0.15)',
-    handleStyle: { color: UI.color.accent },
+    selectedDataBackground: {
+      lineStyle: { color: 'rgba(129, 140, 248, 0.35)' },
+      areaStyle: { color: 'rgba(99, 102, 241, 0.10)' },
+    },
+    fillerColor: 'rgba(99, 102, 241, 0.18)',
+    handleStyle: { color: '#6366f1', borderColor: 'rgba(255, 255, 255, 0.25)' },
+    moveHandleStyle: { color: 'rgba(129, 140, 248, 0.55)' },
     textStyle: { color: UI.color.textMuted },
   },
 };

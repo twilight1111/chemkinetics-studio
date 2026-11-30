@@ -196,6 +196,38 @@ body {
   }
 }
 
+/* ---------- Empty state ---------- */
+
+.ck-empty-icon {
+  width: 64px;
+  height: 64px;
+  margin: 8px auto 4px;
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #a5b4fc;
+  background: radial-gradient(
+    120% 120% at 30% 20%,
+    rgba(99, 102, 241, 0.22) 0%,
+    rgba(99, 102, 241, 0.06) 60%,
+    transparent 100%
+  );
+  border: 1px solid rgba(129, 140, 248, 0.22);
+  box-shadow:
+    0 0 32px rgba(99, 102, 241, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+/* ---------- Page intro panel ---------- */
+
+.ck-intro {
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.015));
+}
+
 /* ---------- Numeric polish ---------- */
 
 .ant-table,

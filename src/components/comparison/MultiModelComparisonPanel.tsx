@@ -4,7 +4,6 @@ import {
   Button,
   Card,
   Descriptions,
-  Empty,
   Select,
   Space,
   Table,
@@ -13,6 +12,7 @@ import {
   message,
 } from 'antd';
 import type { TableProps } from 'antd';
+import EmptyState from '@/components/ui/EmptyState';
 import {
   comparisonRankingToCsv,
   comparisonResultToJson,
@@ -267,7 +267,7 @@ export default function MultiModelComparisonPanel() {
         />
 
         {!dataset && (
-          <Empty description="尚未载入数据，请先在「数据分析」页导入 CSV 或选择示例数据" />
+          <EmptyState description="尚未载入数据，请先在「数据分析」页导入 CSV 或选择示例数据" />
         )}
 
         {dataset && (
