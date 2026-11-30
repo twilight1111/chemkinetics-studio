@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Alert, Button, Card, Col, Descriptions, Empty, Row, Space, Tag, Typography } from 'antd';
+import { Alert, Button, Card, Col, Descriptions, Row, Space, Tag, Typography } from 'antd';
 import { useNavigate } from 'react-router-dom';
 import { RocketIcon, type RocketIconHandle } from 'lucide-animated';
 import { getModel, type EngineError } from '@/engine';
@@ -9,6 +9,7 @@ import { loadPreset, runOneClickDemo } from '@/stores/actions';
 import { useDatasetStore } from '@/stores/datasetStore';
 import { useModelStore } from '@/stores/modelStore';
 import { useResultsStore } from '@/stores/resultsStore';
+import EmptyState from '@/components/ui/EmptyState';
 
 export default function Workbench() {
   const navigate = useNavigate();
@@ -37,7 +38,7 @@ export default function Workbench() {
       <Alert
         type="info"
         showIcon
-        title="P1 阶段：数据导入、浓度曲线预览、A→B 单参数拟合与导出已可用。"
+        title="数据导入、曲线预览、最小二乘拟合（含 Bootstrap / Profile / 多模型比较）与 D-最优实验设计均已可用。"
         description="所有示例数据均为模拟数据（synthetic=true），仅用于演示与数值验证，不是真实实验测量。"
       />
 
@@ -133,7 +134,7 @@ export default function Workbench() {
             ]}
           />
         ) : (
-          <Empty description="尚未载入数据：选择上方示例数据，或前往「数据分析」导入 CSV" />
+          <EmptyState description="尚未载入数据：选择上方示例数据，或前往「数据分析」导入 CSV" />
         )}
         <Space style={{ marginTop: 12 }} wrap>
           <Button type="primary" onClick={() => navigate('/analysis')}>

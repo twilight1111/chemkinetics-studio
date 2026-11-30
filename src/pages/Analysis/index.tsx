@@ -5,7 +5,6 @@ import {
   Card,
   Col,
   Descriptions,
-  Empty,
   Row,
   Select,
   Space,
@@ -35,6 +34,7 @@ import { loadPreset, runPreview } from '@/stores/actions';
 import { useDatasetStore } from '@/stores/datasetStore';
 import { useModelStore } from '@/stores/modelStore';
 import { useResultsStore } from '@/stores/resultsStore';
+import EmptyState from '@/components/ui/EmptyState';
 
 const TIME_UNIT_OPTIONS = [
   { value: 's', label: '秒 (s)' },
@@ -315,7 +315,7 @@ export default function Analysis() {
             )}
           </Space>
         ) : (
-          <Empty description="暂无数据：请先导入 CSV 或选择示例数据" />
+          <EmptyState description="暂无数据：请先导入 CSV 或选择示例数据" />
         )}
       </Card>
 
