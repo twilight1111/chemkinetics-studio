@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Alert, Button, Card, Col, Descriptions, Empty, Row, Space, Tag, Typography } from 'antd';
 import { useNavigate } from 'react-router-dom';
+import { RocketIcon, type RocketIconHandle } from 'lucide-animated';
 import { getModel, type EngineError } from '@/engine';
 import { describeError } from '@/lib/errorMessages';
 import { DEMO_DATASET, PRESET_DATASETS, type PresetDataset } from '@/presets/datasets';
@@ -16,6 +17,7 @@ export default function Workbench() {
   const confirmed = useModelStore((s) => s.initialState.confirmed);
   const preview = useResultsStore((s) => s.preview);
   const [demoError, setDemoError] = useState<EngineError | null>(null);
+  const demoIcon = useRef<RocketIconHandle>(null);
 
   const modelRes = getModel(selectedModelId);
   const modelName = modelRes.ok ? modelRes.value.name : selectedModelId;
@@ -67,7 +69,13 @@ export default function Workbench() {
               </Typography.Paragraph>
               <Space wrap>
                 {preset.id === DEMO_DATASET.id && (
-                  <Button type="primary" onClick={handleDemo}>
+                  <Button
+                    type="primary"
+                    icon={<RocketIcon ref={demoIcon} size={15} animateOnHover={false} />}
+                    onMouseEnter={() => demoIcon.current?.startAnimation()}
+                    onMouseLeave={() => demoIcon.current?.stopAnimation()}
+                    onClick={handleDemo}
+                  >
                     一键模拟实验
                   </Button>
                 )}

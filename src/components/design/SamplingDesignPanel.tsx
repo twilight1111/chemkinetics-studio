@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Alert,
   Button,
@@ -13,6 +13,7 @@ import {
   message,
 } from 'antd';
 import { Link } from 'react-router-dom';
+import { SparklesIcon, type SparklesIconHandle } from 'lucide-animated';
 import {
   getModel,
   reconstructSamplingDesignConfig,
@@ -64,6 +65,7 @@ export default function SamplingDesignPanel() {
   const setSuspectAcknowledged = useSamplingStore((s) => s.setSuspectAcknowledged);
   const resetSuspectAcknowledgment = useSamplingStore((s) => s.resetSuspectAcknowledgment);
   const startedAt = useSamplingStore((s) => s.startedAt);
+  const samplingIcon = useRef<SparklesIconHandle>(null);
   const finishedAt = useSamplingStore((s) => s.finishedAt);
 
   const model = useMemo(() => {
@@ -410,7 +412,14 @@ export default function SamplingDesignPanel() {
           )}
 
         <Space wrap>
-          <Button type="primary" disabled={!canStart} onClick={onStart}>
+          <Button
+            type="primary"
+            disabled={!canStart}
+            icon={<SparklesIcon ref={samplingIcon} size={15} animateOnHover={false} />}
+            onMouseEnter={() => samplingIcon.current?.startAnimation()}
+            onMouseLeave={() => samplingIcon.current?.stopAnimation()}
+            onClick={onStart}
+          >
             开始采样设计
           </Button>
           {status === 'running' && (

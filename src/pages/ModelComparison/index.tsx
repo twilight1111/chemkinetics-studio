@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
 import {
   Alert,
   Button,
@@ -16,6 +16,7 @@ import {
 } from 'antd';
 import type { TableProps } from 'antd';
 import { Link } from 'react-router-dom';
+import { CircleCheckIcon, PlayIcon, type PlayIconHandle } from 'lucide-animated';
 import {
   fitResidualsToCsv,
   fitResultToJson,
@@ -99,6 +100,7 @@ export default function ModelComparison() {
   const confirmed = useModelStore((s) => s.initialState.confirmed);
   const fitResult = useResultsStore((s) => s.fitResult);
   const fitError = useResultsStore((s) => s.fitError);
+  const fitIcon = useRef<PlayIconHandle>(null);
 
   const modelRes = getModel(selectedModelId);
   const model = modelRes.ok ? modelRes.value : null;
@@ -317,7 +319,14 @@ export default function ModelComparison() {
                 </Space>
               )}
               <Space wrap>
-                <Button type="primary" disabled={!canFit} onClick={runFit}>
+                <Button
+                  type="primary"
+                  disabled={!canFit}
+                  icon={<PlayIcon ref={fitIcon} size={15} animateOnHover={false} />}
+                  onMouseEnter={() => fitIcon.current?.startAnimation()}
+                  onMouseLeave={() => fitIcon.current?.stopAnimation()}
+                  onClick={runFit}
+                >
                   运行拟合
                 </Button>
                 {!confirmed && (
@@ -387,7 +396,13 @@ export default function ModelComparison() {
                       key: 'converged',
                       label: '优化器收敛',
                       children: fitResult.converged ? (
-                        <Tag color="green">已收敛</Tag>
+                        <Tag color="green">
+                          <CircleCheckIcon
+                            size={13}
+                            style={{ display: 'inline-flex', verticalAlign: '-2px', marginRight: 4 }}
+                          />
+                          已收敛
+                        </Tag>
                       ) : (
                         <Tag color="red">未收敛（结果仅供参考）</Tag>
                       ),
