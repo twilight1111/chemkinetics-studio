@@ -5,6 +5,8 @@ import type { BootstrapSource } from '@/lib/bootstrapSource';
 export type BootstrapRunStatus = 'idle' | 'running' | 'completed' | 'cancelled' | 'error';
 
 export interface BootstrapUiConfig {
+  /** Replicate generation: Gaussian parametric noise or per-species residual resampling. */
+  method: 'parametric' | 'residual';
   nResamples: number;
   seed: number;
   /** Percentile CI confidence level, in (0, 1). */
@@ -17,6 +19,7 @@ export interface BootstrapUiConfig {
 }
 
 export const DEFAULT_BOOTSTRAP_CONFIG: BootstrapUiConfig = {
+  method: 'parametric',
   nResamples: 200,
   seed: 2026,
   confidence: 0.95,
