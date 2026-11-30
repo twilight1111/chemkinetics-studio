@@ -1,6 +1,7 @@
-import { Layout, Menu } from 'antd';
 import { useLocation, useNavigate } from 'react-router-dom';
 import type { ReactNode } from 'react';
+import { motion } from 'motion/react';
+import { UI } from '@/theme';
 
 const NAV_ITEMS = [
   { key: '/', label: '实验工作台' },
@@ -9,44 +10,54 @@ const NAV_ITEMS = [
   { key: '/design', label: '实验设计' },
 ];
 
-const PAGE_TITLES: Record<string, string> = {
-  '/': '实验工作台',
-  '/analysis': '数据分析',
-  '/comparison': '模型比较',
-  '/design': '实验设计',
-};
-
 export default function AppLayout({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const location = useLocation();
 
   return (
-    <Layout style={{ minHeight: '100vh' }}>
-      <Layout.Sider breakpoint="lg" collapsedWidth={0} theme="light" width={220}>
-        <div style={{ padding: '20px 16px', fontWeight: 700, fontSize: 16 }}>
-          ChemKinetics Studio
+    <div style={{ minHeight: '100vh', background: UI.color.canvas }}>
+      <header className="ck-topbar">
+        <div className="ck-topbar-inner">
+          <button
+            type="button"
+            className="ck-brand"
+            onClick={() => navigate('/')}
+            aria-label="ChemKinetics Studio 首页"
+          >
+            <span className="ck-brand-dot" aria-hidden />
+            ChemKinetics Studio
+          </button>
+          <nav className="ck-nav" aria-label="主导航">
+            {NAV_ITEMS.map((item) => {
+              const active = location.pathname === item.key;
+              return (
+                <button
+                  key={item.key}
+                  type="button"
+                  className={`ck-nav-pill${active ? ' is-active' : ''}`}
+                  aria-current={active ? 'page' : undefined}
+                  onClick={() => navigate(item.key)}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="ck-nav-active"
+                      className="ck-nav-pill-bg"
+                      transition={{ type: 'spring', stiffness: 520, damping: 40 }}
+                      aria-hidden
+                    />
+                  )}
+                  <span className="ck-nav-pill-label">{item.label}</span>
+                </button>
+              );
+            })}
+          </nav>
+          <div className="ck-status-pill" title="所有计算在本机浏览器内完成，数据不出本机">
+            <span className="ck-status-dot" aria-hidden />
+            LOCAL · 浏览器端计算
+          </div>
         </div>
-        <Menu
-          mode="inline"
-          selectedKeys={[location.pathname]}
-          items={NAV_ITEMS}
-          onClick={(e) => navigate(e.key)}
-        />
-      </Layout.Sider>
-      <Layout>
-        <Layout.Header
-          style={{
-            background: '#fff',
-            paddingInline: 24,
-            fontSize: 16,
-            fontWeight: 600,
-            borderBottom: '1px solid #f0f0f0',
-          }}
-        >
-          {PAGE_TITLES[location.pathname] ?? 'ChemKinetics Studio'}
-        </Layout.Header>
-        <Layout.Content style={{ margin: 16 }}>{children}</Layout.Content>
-      </Layout>
-    </Layout>
+      </header>
+      <main className="ck-main">{children}</main>
+    </div>
   );
 }

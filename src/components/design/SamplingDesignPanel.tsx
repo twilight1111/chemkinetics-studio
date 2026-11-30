@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Alert,
   Button,
@@ -13,6 +13,7 @@ import {
   message,
 } from 'antd';
 import { Link } from 'react-router-dom';
+import { SparklesIcon, type SparklesIconHandle } from 'lucide-animated';
 import {
   getModel,
   reconstructSamplingDesignConfig,
@@ -43,10 +44,10 @@ import {
 import SamplingResults from './SamplingResults';
 
 const ASSUMPTION_SUMMARY =
-  'D-最优采样时间设计：以当前拟合的收敛参数为名义参数，在离散候选网格上最大化 log det F（Fisher 信息行列式），' +
-  '局部正态近似下等价于最小化参数联合置信椭球体积。结果是有限网格上的近似局部最优，不是全局最优保证；' +
-  '名义参数偏离真实参数时最优性可能失效。各物种测量 σ 必须由用户按仪器/先验显式声明并确认，绝不由残差估计。' +
-  '搜索为 Worker 内同步计算：无百分比进度，仅真实阶段事件与耗时；取消立即终止 Worker 线程。';
+  '做 D-最优设计时，把当前拟合出的参数当作真值，在候选时间点里挑一组让 Fisher 信息行列式最大的采样方案，等价于把参数联合置信椭球压到最小。' +
+  '这是有限网格上的近似局部最优，参数估计一旦偏了，最优性也会跟着失效。' +
+  '各物种的 σ 用你声明的值，系统不会从残差里自己估。' +
+  '搜索在 Worker 里一次算完，没有百分比进度，只有阶段事件和耗时；点取消会立刻终止线程。';
 
 export default function SamplingDesignPanel() {
   const dataset = useDatasetStore((s) => s.dataset);
@@ -64,6 +65,7 @@ export default function SamplingDesignPanel() {
   const setSuspectAcknowledged = useSamplingStore((s) => s.setSuspectAcknowledged);
   const resetSuspectAcknowledgment = useSamplingStore((s) => s.resetSuspectAcknowledgment);
   const startedAt = useSamplingStore((s) => s.startedAt);
+  const samplingIcon = useRef<SparklesIconHandle>(null);
   const finishedAt = useSamplingStore((s) => s.finishedAt);
 
   const model = useMemo(() => {
@@ -410,7 +412,14 @@ export default function SamplingDesignPanel() {
           )}
 
         <Space wrap>
-          <Button type="primary" disabled={!canStart} onClick={onStart}>
+          <Button
+            type="primary"
+            disabled={!canStart}
+            icon={<SparklesIcon ref={samplingIcon} size={15} animateOnHover={false} />}
+            onMouseEnter={() => samplingIcon.current?.startAnimation()}
+            onMouseLeave={() => samplingIcon.current?.stopAnimation()}
+            onClick={onStart}
+          >
             开始采样设计
           </Button>
           {status === 'running' && (

@@ -218,10 +218,8 @@ export default function ProfileLikelihoodPanel() {
     <Card size="small" title="P6-2 · Profile Likelihood（剖面似然）">
       <Space orientation="vertical" size={12} style={{ width: '100%' }}>
         <Typography.Paragraph type="secondary" style={{ margin: 0 }}>
-          固定一个目标参数，在每个网格点重新优化其余自由参数。OLS 使用
-          LR = n·ln(SSE_profile/SSE_min)；WLS 使用 LR = Q_profile − Q_min。
-          置信区间由 χ²(1) 阈值确定，不依赖局部 Wald 正态近似。剖面扫描仍受模型、
-          高斯误差假设、拟合边界及数值优化收敛情况影响。
+          固定一个目标参数，每个网格点都重新优化其余参数。OLS 用 LR = n·ln(SSE_profile/SSE_min)，WLS 用 LR = Q_profile − Q_min，
+          置信区间由 χ²(1) 阈值定，不依赖局部 Wald 正态近似。不过剖面扫描本身仍受模型、高斯误差假设、拟合边界和优化器收敛情况影响。
         </Typography.Paragraph>
 
         {!dataset && <Alert type="info" showIcon title="请先载入实验数据集" />}

@@ -40,11 +40,10 @@ interface ParamRow {
 }
 
 const RELIABILITY_NOTE =
-  '三种参数区间含义不同，不可混用：Wald 来自局部正态近似（JᵀWJ 信息矩阵，收敛≠可靠）；' +
-  'Bootstrap Percentile 由重采样的经验分布直接取分位数（一阶精度）；' +
-  'Bootstrap BCa 在百分位基础上做偏差校正与加速度校正（依赖 Jackknife 与可交换性假设）。' +
-  '浓度预测带使用 Delta 方法，是 95% 逐点预测区间（Pointwise Prediction Interval），' +
-  '不是同时置信带，也不与参数均值置信区间强制对应。';
+  '三种区间不能混着读：Wald 来自局部正态近似（JᵀWJ 信息矩阵），收敛了也不保证可靠；' +
+  'Bootstrap Percentile 直接从重采样分布取分位数，精度是一阶的；' +
+  'BCa 在百分位基础上做偏差和加速度校正，代价是更依赖 Jackknife 与可交换性假设。' +
+  '浓度预测带用 Delta 方法，是逐点的 95% 预测区间，不是同时置信带，也别和参数均值区间一一对应。';
 
 export default function UncertaintyDisplayPanel() {
   const dataset = useDatasetStore((s) => s.dataset);
@@ -179,7 +178,7 @@ export default function UncertaintyDisplayPanel() {
           dataIndex: 'bootCi',
           key: 'bootCi',
           render: (v: [number, number] | null) =>
-            v === null ? '—（抑制，未伪造）' : fmtCi(v),
+            v === null ? '—（未显示）' : fmtCi(v),
         },
       );
       if (showBca) {
@@ -292,14 +291,13 @@ export default function UncertaintyDisplayPanel() {
                   </Typography.Text>
                   {!bootResult.intervalsReliable && (
                     <Typography.Text type="warning">
-                      Bootstrap 区间标记为不可靠或需谨慎；不得将其当作可无条件信赖的真实参数区间。
+                      Bootstrap 区间已标记为不可靠或需谨慎，别把它当成真实参数的可靠范围。
                     </Typography.Text>
                   )}
                 </Space>
               ) : (
                 <Typography.Text type="secondary">
-                  尚未得到与当前拟合匹配的有效 Bootstrap 结果：Bootstrap 对照列不显示（不伪造）。
-                  可在模型比较页运行 Bootstrap 后返回本页。
+                  还没算 Bootstrap，或者已有结果和这份拟合对不上，所以对照列先空着。到模型比较页跑一次 Bootstrap，再回来看。
                 </Typography.Text>
               )}
             </Space>

@@ -27,11 +27,11 @@ export default function InitialStatePanel({ model }: Props) {
 
   const handleConfirm = () => {
     if (!validation.valid) {
-      messageApi.error('初始状态存在非法输入（空值、负数或非有限数值），请修正后再确认');
+      messageApi.error('初始状态里有空值、负数或非法数字，改好再确认');
       return;
     }
     confirmInitialState();
-    messageApi.success('初始状态已确认，可用于计算');
+    messageApi.success('初始状态已确认，可以开始计算了');
   };
 
   return (
@@ -47,7 +47,7 @@ export default function InitialStatePanel({ model }: Props) {
         type="info"
         showIcon
         style={{ marginBottom: 12 }}
-        title="初始条件必须由用户显式指定并确认；系统不会自动把第一条观测当作 t=0 的精确初始值，也不会把负数或空值自动改为 0。"
+        title="t₀ 和各物种初始浓度由你填写并确认。系统不会拿第一条观测当 t=0 的精确值，也不会把负数或空值悄悄改成 0。"
       />
       <Space orientation="vertical" style={{ width: '100%' }}>
         <Space wrap align="start">
@@ -95,7 +95,7 @@ export default function InitialStatePanel({ model }: Props) {
           </Button>
         </Space>
         <Typography.Text type="secondary">
-          预填只是建议值（首行观测含噪声/误差），确认前不会用于任何计算。非法输入会保留原样并提示错误，不会被静默归零或自动恢复。
+          预填只是参考，第一行观测本身带噪声。确认之前不参与任何计算；填错了会提示修改，不会被自动清零。
         </Typography.Text>
       </Space>
     </Card>
