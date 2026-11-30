@@ -3,6 +3,18 @@
 面向本科化学实验与早期科研的交互式化学动力学工作台（Qoder 高校创造力大赛项目）。
 全部科学计算在浏览器端完成：**无 Python 后端、无云数据库、无外部 AI API**。
 
+![ChemKinetics Studio 宣传图](docs/promo/hero-1920x1080.png)
+
+## 界面预览
+
+| 实验工作台 | 数据分析 |
+| --- | --- |
+| ![实验工作台](docs/screenshots/01-workbench.png) | ![数据分析](docs/screenshots/02-analysis.png) |
+| **模型比较** | **实验设计** |
+| ![模型比较](docs/screenshots/03-comparison.png) | ![实验设计](docs/screenshots/04-design.png) |
+
+![四个页面，一条完整工作流](docs/promo/overview-1920x1500.png)
+
 ## 功能与当前状态
 
 | 页面 | 状态 | 说明 |
@@ -10,8 +22,8 @@
 | 实验工作台 | ✅ P1 已实现 | 预设反应卡片、示例数据、实验概览、**一键模拟实验**（载入数据 → 确认初始状态 → 预览曲线 → 拟合；成功后直达模型比较页，失败时留在本页显示具体错误） |
 | 数据分析 | ✅ P1 已实现 | CSV 导入（全有或全无 + 文件行号错误 + 结构/单位元数据严格校验）、单位换算、初始状态面板（显式确认）、参数设置、DOPRI5 浓度曲线预览、数据表格（P1 只读）、CSV 导出 |
 | 模型比较 | ✅ P2 拟合升级 | A→B 有界 k 拟合（Brent）与 A→B→C 双参数拟合（对数参数化 + 界投影 + 多种子起点 LM）；OLS/WLS 加权（分物种测量 σ）；参数 SE / 95% CI（Student-t）、JᵀWJ 条件数/秩/可辨识性诊断、分物种残差统计（SSE/RMSE/MAE/R²/均值/标准差/lag-1 自相关）、残差-时间图与残差-预测值图、优化器收敛/终止原因展示；结果 JSON 与残差 CSV 导出 |
-| 模型比较 | ⛔ 阶段 2 剩余未实现 | 多模型比较（一致观测集上的 AIC/BIC 对比与模型选择）；入口明确标注，不展示伪造数值 |
-| 实验设计 | ⛔ 阶段 3/4 未实现 | Bootstrap / Profile likelihood 不确定度、Fisher 信息、D-最优采样优化；引擎桩返回 `NOT_IMPLEMENTED`，页面明确标注 |
+| 模型比较 | ✅ P3 已实现 | 多模型比较：在同一数据集、同一已确认初始状态下从零重新拟合，要求共享完全一致的有效观测集，给出 OLS 高斯似然下的 AIC / AICc / BIC 排名（BIC 单列展示、不参与权重）；另有 Bootstrap（Parametric / Residual，Percentile / BCa）与 Profile likelihood 不确定度面板 |
+| 实验设计 | ✅ P3/P4 已实现 | P7 不确定度展示：Wald / Bootstrap / 预测带（Delta 方法，95% 逐点预测区间）；P4 D-最优采样设计：在离散候选网格上最大化 log det F（Fisher 信息行列式），Web Worker 内计算，结果附近似最优说明 |
 
 ## 快速开始
 
@@ -55,7 +67,8 @@ time,A,B
 - **解析解**：A→B 与 A→B→C 均有解析解；A→B→C 对 k₁≈k₂ 一致数值稳定（按 Δ=k₂−k₁ 符号分支 + expm1，无任意阈值），通过相等/近相等/跨数量级/非零 B₀ 测试矩阵。
 - **拟合（P1/P2）**：A→B 单自由参数 k 用 64 点对数粗扫描 + Brent 抛物线/黄金分割最小化；A→B→C（k₁、k₂）用对数参数化 + 界投影 + 多种子起点（默认 seed=42，3 起点）的 Levenberg–Marquardt，Jacobian 优先解析（A→B）、其余中心差分数值回退。均为有界拟合（默认 [1e-6, 1e3] s⁻¹，可修改）；预测由 DOPRI5（rtol=1e-10 / atol=1e-12）从用户确认的初始状态积分得到。`maxEvaluations` 是**总目标函数评估预算**。优化器返回收敛状态、终止原因、迭代数与起点数；**收敛不等同于拟合质量合格**。
 - **加权（P2）**：默认 OLS（等权）；可选 WLS，最小化 SSE_w=Σ[(obs−pred)/σ]²，σ 为**用户声明的测量误差**（须来自仪器规格或先验知识，分物种可不同，引擎校验正且有限）。**不得把拟合残差标准差冒充仪器测量误差**；s²=SSE_w/(n−p) 是噪声尺度估计而非仪器误差本身。
-- **不确定度与诊断（P2，轻量）**：参数标准误 SE 与 95% CI（Student-t 分位数，小样本感知；logScale 参数给对数空间非对称区间），基于局部正态近似与 JᵀWJ；条件数/秩/可辨识性诊断（`identifiable` 要求满秩、κ<1e8 且 n>p）；分物种残差统计与 lag-1 自相关。Bootstrap / Profile likelihood / Fisher 信息 / D-最优设计仅预留接口（桩返回 `NOT_IMPLEMENTED`）。
+- **不确定度与诊断（P2，轻量）**：参数标准误 SE 与 95% CI（Student-t 分位数，小样本感知；logScale 参数给对数空间非对称区间），基于局部正态近似与 JᵀWJ；条件数/秩/可辨识性诊断（`identifiable` 要求满秩、κ<1e8 且 n>p）；分物种残差统计与 lag-1 自相关。
+- **不确定度与实验设计（P3/P4）**：Bootstrap（Parametric / Residual；Percentile 一阶精度 / BCa 偏差与加速度校正）、Profile likelihood、Delta 方法 95% 逐点预测带，以及 D-最优采样设计（离散候选网格上最大化 log det F，Web Worker 计算）。Bootstrap 结果按可靠性分级（reliable / caution / unreliable）并说明原因；干净近纯数据的残差由浮点与优化器容差主导，按相对浓度尺度判定。
 - **可辨识性优先于收敛**：A₀=0、有效观测仅落在 t₀、或目标函数在整个界内平坦（尺度归一化判断）时，显式返回 `FIT_NOT_IDENTIFIABLE` 拒绝拟合；统计层面秩亏/病态/n≤p 时给出警告并将 SE/CI 置空——数值收敛不代表参数可估计。
 - **统计假设**：观测噪声独立；OLS 等权（A 与 B 同权），WLS 按用户声明 σ 加权；AIC/AICc/BIC 基于高斯似然 n·ln(SSE/n)。缺失观测显式计数剔除（`observations.excludedMissing`）。**注意**：内置模拟数据使用*相对*噪声（σ 正比于浓度），与等权最小二乘的同方差*绝对*误差假设不一致；低浓度点因此被相对高权重，参数估计仍一致但非最优加权，RMSE/AIC 的绝对数值解释需谨慎（可用 WLS 声明分物种 σ 改善）。
 - **模拟数据**：固定种子（mulberry32 + Box–Muller）可复现；永远携带 `synthetic=true` 并在 UI 显著标注"模拟数据，非真实实验"。
@@ -70,8 +83,8 @@ src/
     models/        # first-order-decay、consecutive-first-order、注册表
     data/          # 单位换算、校验、CSV 导入、模拟数据生成、导出
     fitting/       # Brent、通用有界 LM、Jacobian、加权、统计指标/残差诊断、SE/CI/条件数、A→B 单参数拟合
-    uncertainty/   # Bootstrap / Profile / Fisher 桩（阶段 3，返回 NOT_IMPLEMENTED）
-    design/        # 采样优化桩（阶段 4，D-最优 criterion 预留）
+    uncertainty/   # Bootstrap（Parametric/Residual）、Profile likelihood、预测带、Fisher 信息
+    design/        # D-最优采样设计（有限候选网格，Worker 计算）
     random/        # 种子随机数
   pages/           # 四个页面：工作台 / 数据分析 / 模型比较 / 实验设计
   components/      # 图表（ECharts）、表格、初始状态/参数面板、布局
@@ -83,7 +96,7 @@ docs/              # PRD 与架构设计（PRD v0.3，含 P0 / P1-R1 审核反�
 
 ## 测试
 
-`npm test` 运行 251 个测试（27 个文件），覆盖：
+`npm test` 运行全量测试（1900+，具体数量随迭代增长，以 CI 为准），覆盖：
 
 - 求解器精度（对解析解 ≤1e-6）、质量守恒（≤1e-9）、k₁≈k₂ 稳定性矩阵、错误路径；
 - **求解器入口校验**：非有限 rtol/atol、负初始浓度拒收；全零浓度无 NaN；极端小步长触发步数上限、极端大步长仍精确落点；
@@ -96,14 +109,14 @@ docs/              # PRD 与架构设计（PRD v0.3，含 P0 / P1-R1 审核反�
 - **P2 拟合升级**：加权校验（正/有限/分物种 σ）与 OLS/WLS 目标值；解析 Jacobian 对中心差分（含近零参数/跨数量级）；通用 LM 多起点恢复 k₁/k₂（无噪声 ≤1e-4、1% 噪声 ≤5%、近边界/退化 k₁≈k₂/非零 B₀C₀）；Brent 与 LM 对 A→B 一致（≤1e-6）；
 - **P2 不确定度**：SE/CI 闭式对照（线性参数与 logScale delta 方法）、精确共线→秩亏/κ=∞/SE 置空、近共线→病态警告、n≤p→不可辨识、20 种子 CI 覆盖率 ≥15/20、SE 随 n 收缩；
 - **P2 验收套件**：n=5/8/10/20/50 小样本恢复（容差随信息量递减）、异方差 OLS vs WLS（WLS 误差显著更小且 s²≈1）、多起点一致性、模型失配（A→B 拟合 A→B→C 数据：R²>0.95 但残差均值/自相关显式告警）、CSV round-trip 精确一致；
-- 阶段 2/3/4 桩必须返回 `NOT_IMPLEMENTED`（防止假结果）。
+- 未实现的接口必须显式返回错误码（禁止伪造数值结果）。
 
 ## 已知限制
 
-- A→B 与 A→B→C 拟合可用；**多模型比较（一致观测集 AIC/BIC 对比）、Bootstrap / Profile likelihood / Fisher 信息、D-最优实验设计未实现**（桩 + 页面标注，不展示任何伪造数值）。TRR 优化器仅预留接口。
+- A→B 与 A→B→C 拟合、多模型比较（一致观测集上的 AIC/AICc/BIC）、Bootstrap / Profile likelihood 不确定度、D-最优采样设计均已实现。TRR 优化器仅预留接口；D-最优结果为**有限候选网格上的近似局部最优**，不是全局最优保证。收敛不等于拟合质量合格：以警告、残差结构与可辨识性诊断为准。
 - **数据表格 P1 为只读**：行编辑/删除延期至阶段 2（PRD FR-2.2），需先设计编辑后预览/拟合结果失效与重算联动，避免静默改数后沿用旧结果。
 - OLS 等权与模拟数据的相对噪声假设不一致（见"科学计算约定"）；P2 已提供 WLS（用户声明分物种测量 σ）改善加权，但 σ 必须由用户给出，系统不从残差反推仪器误差。
-- 计算在主线程执行：A→B 单参数 < 1 s；A→B→C 多种子 LM（每评估一次 DOPRI5 积分）可达数秒，后续计划 Web Worker。
+- 计算负载：Bootstrap、Profile、多模型比较与采样优化通过 Web Worker 执行（仅阶段事件、无逐点进度）；单次 A→B→C 多种子 LM 拟合在 UI 线程，可达数秒。
 - 依赖版本选择生态兼容的稳定主线：TypeScript 5.9 / Vite 7 / ESLint 9 / Vitest 4 / React 19 / antd 6 / ECharts 6（未采用各自的最新大版本）。
 - 生产包已按 react / antd / echarts 分包；antd 体积仍较大，后续可做按需加载。
 - 无用户账户、无持久化存储（刷新后状态清空）；数据仅存在于浏览器内存。
