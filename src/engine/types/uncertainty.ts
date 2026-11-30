@@ -134,6 +134,15 @@ export type BootstrapReliabilityReason =
   | 'suspect-original-fit'
   | 'noise-scale-numerical'
   | 'noise-scale-ambiguous'
+  /**
+   * Residual method only: at least one species' centered residual pool has
+   * fewer than RESIDUAL_POOL_CAUTION_THRESHOLD (10) finite residuals (but is
+   * still >= the hard floor MIN_RESIDUAL_POOL = 5). Results are kept; only the
+   * reliability status is downgraded to 'caution' (never 'unreliable' on this
+   * basis alone), because tail-quantile stability is limited. Does not change
+   * SE/percentile/BCa endpoints or any rejection rule.
+   */
+  | 'residual-pool-small'
   | 'not-executed';
 
 /**

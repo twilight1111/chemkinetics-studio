@@ -21,6 +21,8 @@ import {
   replicateSeed,
   simulateReplicateDataset,
   simulateResidualReplicateDataset,
+  MIN_RESIDUAL_POOL,
+  RESIDUAL_POOL_CAUTION_THRESHOLD,
   type NoiseModel,
   type NoiseScaleAssessment,
 } from './resample';
@@ -74,8 +76,12 @@ const RESIDUAL_ASSUMPTIONS =
   '残差 Bootstrap（残差重采样，第一版）：以原始拟合为均值中心，按物种分组对拟合残差 e_ij 中心化得到 e_ij^c=e_ij−ē_j，' +
   '并以有放回方式逐观测从同一物种的残差池抽取 e*_i，构造 y*_i=f̂(t_i;θ̂)+e*_i 后重新拟合。' +
   '物种残差池绝不混合：每个模拟观测只使用其自身物种的残差分布。' +
+  '跨物种独立性假设：不同物种的残差以相互独立方式抽样，本方法据此假定不同物种的测量误差相互独立。' +
+  '若数据存在共同仪器漂移、共同稀释/进样误差或其他跨物种相关误差（如共享内标、同一批次系统偏差、同一检测器漂移），' +
+  '本方法不保留该跨物种相关结构，重采样会破坏该相关性，所得区间宽度可能被失真（通常低估相关误差带来的真实不确定度）。' +
   '仅支持 OLS（同方差）：残差被假定为可交换（独立同分布）的测量误差经验样本；WLS 被明确拒绝（不静默降级为参数化方法），请改用 Parametric。' +
   '每个物种必须有至少 5 个有限残差，否则拒绝执行；任一残差非有限同样拒绝。' +
+  '残差池小于软阈值 10（但不少于 5）时给出小样本警告并将可靠性降级为 caution，不改变区间计算或 completed 状态。' +
   '保留原始时间点、物种、缺失掩码、观测顺序与显示单位，模拟负浓度不截断（高斯/经验噪声下负值是合法抽样）。' +
   'Bootstrap 标准误为经验分布的样本标准差，置信区间取百分位数。' +
   '残差法不依赖参数化高斯噪声模型，但依赖残差可交换性与原拟合预测值作为真实均值；' +
@@ -165,6 +171,10 @@ export function runBootstrap(
   let noiseAssessment: NoiseScaleAssessment;
   let simulateReplicate: (seed: number) => ExperimentDataset;
   let residualPoolSizes: Record<string, number> | undefined;
+  // Residual-only soft caveat: species whose pool is in [MIN, THRESHOLD) keep
+  // running but are flagged via a 'caution' reliability downgrade + warning.
+  let smallResidualPool = false;
+  const smallPoolSpecies: string[] = [];
 
   if (isResidual) {
     if (fit.weightMode === 'wls') {
@@ -176,7 +186,15 @@ export function runBootstrap(
     }
     const residualPools = built.pools;
     residualPoolSizes = {};
-    for (const [sp, pool] of residualPools.bySpecies) residualPoolSizes[sp] = pool.length;
+    for (const [sp, pool] of residualPools.bySpecies) {
+      residualPoolSizes[sp] = pool.length;
+      // buildResidualPools accepted only pools >= MIN_RESIDUAL_POOL; flag the
+      // ones below the soft advisory threshold for a caution downgrade.
+      if (pool.length < RESIDUAL_POOL_CAUTION_THRESHOLD) {
+        smallPoolSpecies.push(`${sp}(${pool.length})`);
+      }
+    }
+    smallResidualPool = smallPoolSpecies.length > 0;
     let scale = 0;
     for (const r of fit.residuals) scale = Math.max(scale, Math.abs(r.predicted), Math.abs(r.observed));
     // Empirical residual widths are not a residual-estimated sigma, so the
@@ -305,6 +323,7 @@ export function runBootstrap(
     samplingAdequate,
     boundHitRisk,
     suspectOriginalFit,
+    smallResidualPool,
     noiseScaleProvenance: noiseAssessment.provenance,
     nSuccessful,
     minSuccessful,
@@ -321,6 +340,15 @@ export function runBootstrap(
     parameters,
     failureCounts,
   });
+  if (smallResidualPool) {
+    warnings.push(
+      `残差池偏小：物种 ${smallPoolSpecies.join('、')} 的有限残差数少于软阈值 ` +
+        `${RESIDUAL_POOL_CAUTION_THRESHOLD}（硬下限仍为 ${MIN_RESIDUAL_POOL}）。经验残差分布样本较小，` +
+        '尾部（尤其高分位数端点）稳定性有限，Bootstrap 区间可能欠/过度反映真实不确定度。' +
+        '该警告不改变区间计算、completed 状态或任何既有统计拒绝规则；样本量达到阈值也不保证统计可靠性，' +
+        '仅提示此局限。可靠性状态据此降级为 caution。',
+    );
+  }
   if (suspectOriginalFit) {
     warnings.push(
       '原始拟合科学质量为 suspect：Bootstrap 以该拟合的预测值为真值均值，区间继承原拟合的科学疑虑' +
@@ -567,14 +595,22 @@ function buildReliability(opts: {
   samplingAdequate: boolean;
   boundHitRisk: boolean;
   suspectOriginalFit: boolean;
+  /** Residual only: some species pool < RESIDUAL_POOL_CAUTION_THRESHOLD. */
+  smallResidualPool?: boolean;
   noiseScaleProvenance: BootstrapReliability['noiseScaleProvenance'];
   nSuccessful: number;
   minSuccessful: number;
   successRate: number;
   warnSuccessRate: number;
 }): BootstrapReliability {
-  const { executed, samplingAdequate, boundHitRisk, suspectOriginalFit, noiseScaleProvenance } =
-    opts;
+  const {
+    executed,
+    samplingAdequate,
+    boundHitRisk,
+    suspectOriginalFit,
+    smallResidualPool = false,
+    noiseScaleProvenance,
+  } = opts;
   const reasons: BootstrapReliabilityReason[] = [];
   if (!executed) {
     return {
@@ -590,14 +626,18 @@ function buildReliability(opts: {
   else if (opts.successRate < opts.warnSuccessRate) reasons.push('low-success-rate');
   if (boundHitRisk) reasons.push('bound-hit-risk');
   if (suspectOriginalFit) reasons.push('suspect-original-fit');
+  if (smallResidualPool) reasons.push('residual-pool-small');
   const numericalNoise = noiseScaleProvenance === 'residual-numerical';
   const ambiguousNoise = noiseScaleProvenance === 'residual-ambiguous';
   if (numericalNoise) reasons.push('noise-scale-numerical');
   if (ambiguousNoise) reasons.push('noise-scale-ambiguous');
+  // A small residual pool is a tail-stability caveat, not a rejection: it must
+  // NOT flip intervalsReliable (which stays sampling/validity driven), only the
+  // reported status, exactly like the ambiguous-noise band.
   const intervalsReliable = samplingAdequate && !boundHitRisk && !numericalNoise;
   const status: BootstrapReliability['status'] = !intervalsReliable
     ? 'unreliable'
-    : suspectOriginalFit || ambiguousNoise
+    : suspectOriginalFit || ambiguousNoise || smallResidualPool
       ? 'caution'
       : 'reliable';
   return {
