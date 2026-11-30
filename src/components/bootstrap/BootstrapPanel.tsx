@@ -61,6 +61,7 @@ export default function BootstrapPanel() {
   const status = useBootstrapStore((s) => s.status);
   const progress = useBootstrapStore((s) => s.progress);
   const result = useBootstrapStore((s) => s.result);
+  const source = useBootstrapStore((s) => s.source);
   const error = useBootstrapStore((s) => s.error);
   const config = useBootstrapStore((s) => s.config);
   const setConfig = useBootstrapStore((s) => s.setConfig);
@@ -104,6 +105,15 @@ export default function BootstrapPanel() {
   const residualBlockedByWls = config.method === 'residual' && weightMode === 'wls';
   const canStart =
     Boolean(dataset) && Boolean(fitResult) && status !== 'running' && !residualBlockedByWls;
+  // Render-time validity (not effect-timed): the stored result belongs to
+  // `source`; if the live dataset/fit/config no longer match it, the completed
+  // result must not be shown even for the first frame after remount, before the
+  // invalidation effect runs. Reuses the exact source-currency comparator.
+  const resultCurrent = isBootstrapSourceCurrent(source, {
+    dataset,
+    fit: fitResult,
+    configKey,
+  });
   const assumptionText = config.method === 'residual' ? RESIDUAL_SUMMARY : PARAMETRIC_SUMMARY;
   const bcaDisclosure =
     config.method === 'residual' ? RESIDUAL_BCA_DISCLOSURE : BCA_DISCLOSURE;
@@ -260,7 +270,16 @@ export default function BootstrapPanel() {
           <Alert type="error" showIcon title="Bootstrap 计算失败" description={describeError(error)} />
         )}
 
-        {status === 'completed' && result && (
+        {status === 'completed' && result && !resultCurrent && (
+          <Alert
+            type="warning"
+            showIcon
+            title="旧 Bootstrap 结果与当前数据/拟合不再匹配，已隐藏"
+            description="数据集、拟合结果或拟合配置已改变，先前的 Bootstrap 结果（标准误、百分位/BCa 置信区间、可靠性判定、分布图）不属于当前状态，因此不显示，以免数据不一致。请基于当前数据重新运行 Bootstrap。"
+          />
+        )}
+
+        {status === 'completed' && result && resultCurrent && (
           <>
             <BootstrapResults result={result} />
             {fitResult && <MethodComparison fit={fitResult} result={result} />}

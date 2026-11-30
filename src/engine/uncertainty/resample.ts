@@ -180,6 +180,18 @@ export function simulateReplicateDataset(
  */
 export const MIN_RESIDUAL_POOL = 5;
 
+/**
+ * Soft advisory threshold for residual pool size. A pool in [MIN_RESIDUAL_POOL,
+ * RESIDUAL_POOL_CAUTION_THRESHOLD) still runs normally, but its empirical
+ * residual distribution is small: the high-percentile tails that define the CI
+ * endpoints are estimated from few order statistics. Such runs get a
+ * small-sample warning and a 'caution' reliability downgrade — WITHOUT changing
+ * the completed status, the SE, the percentile/BCa intervals, or any existing
+ * statistical rejection rule. Reaching this count is NOT a guarantee of
+ * reliability; it only marks the point below which we stop *adding* the caveat.
+ */
+export const RESIDUAL_POOL_CAUTION_THRESHOLD = 10;
+
 /** Per-species centered residual pools; species are NEVER mixed. */
 export interface ResidualPools {
   bySpecies: Map<string, number[]>;

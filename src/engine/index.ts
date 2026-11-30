@@ -85,6 +85,7 @@ export {
   buildResidualPools,
   simulateResidualReplicateDataset,
   MIN_RESIDUAL_POOL,
+  RESIDUAL_POOL_CAUTION_THRESHOLD,
   NUMERICAL_DOMINATED_REL,
   AMBIGUOUS_NOISE_REL,
   type NoiseModel,

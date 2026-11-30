@@ -135,6 +135,15 @@ describe('computePredictionBand — OLS Delta-method band', () => {
     const b = computePredictionBand(fit, 'B');
     expect(a).toEqual(b);
   });
+
+  it('discloses the shared Student-t quantile and the s² source', () => {
+    const fit = olsFit();
+    const band = computePredictionBand(fit, 'A');
+    if (!band.ok) throw new Error(band.message);
+    expect(band.criticalValue).toBe(tQuantile975(band.degreesOfFreedom));
+    expect(band.assumptions).toContain('Student-t');
+    expect(band.assumptions).toContain('SSE/(n−p)');
+  });
 });
 
 describe('computePredictionBand — WLS uses declared σ, not residual variance', () => {
@@ -154,6 +163,20 @@ describe('computePredictionBand — WLS uses declared σ, not residual variance'
     const band = computePredictionBand(fit, 'A');
     expect(band.ok).toBe(false);
     if (!band.ok) expect(band.reason).toBe('no-noise-scale');
+  });
+
+  it('discloses that it uses Student-t (not z) and is not strict known-σ exact inference', () => {
+    const fit = wlsFit();
+    const band = computePredictionBand(fit, 'A');
+    if (!band.ok) throw new Error(band.message);
+    // Implementation really uses the shared Student-t quantile, not z=1.96.
+    expect(band.criticalValue).toBe(tQuantile975(band.degreesOfFreedom));
+    // The disclosure must state the same thing, so UI text cannot drift from code.
+    expect(band.assumptions).toContain('用户声明');
+    expect(band.assumptions).toContain('Student-t');
+    expect(band.assumptions).toContain('z₁₋α/₂=1.96');
+    expect(band.assumptions).toContain('已知-σ');
+    expect(band.assumptions).toContain('不得被表述为严格已知-σ');
   });
 });
 

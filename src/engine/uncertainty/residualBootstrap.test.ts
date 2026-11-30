@@ -17,6 +17,8 @@ import {
   buildResidualPools,
   replicateSeed,
   simulateResidualReplicateDataset,
+  MIN_RESIDUAL_POOL,
+  RESIDUAL_POOL_CAUTION_THRESHOLD,
   type BootstrapConfig,
   type BootstrapResult,
   type ExperimentDataset,
@@ -357,5 +359,85 @@ describe('export provenance records the residual method', () => {
     const parsed = JSON.parse(bootstrapResultToJson(r, f, ds, config));
     expect(parsed.bca.method).toBe('residual-bca');
     expect(parsed.bca.assumptions).toContain('Residual BCa');
+  });
+});
+
+describe('cross-species independence disclosure (F2)', () => {
+  it('residual assumptions state per-species pools, independent sampling, and the correlated-error caveat', () => {
+    const ds = data();
+    const f = fit(ds);
+    const r = run(ds, f, residualConfig({ nResamples: 20 }));
+    expect(r.assumptions).toContain('跨物种独立性假设');
+    expect(r.assumptions).toContain('相互独立方式抽样');
+    expect(r.assumptions).toContain('共同仪器漂移');
+    expect(r.assumptions).toContain('不保留该跨物种相关结构');
+    // Synced to export: the '# assumptions=' provenance line carries the same text.
+    const assumptionLine = bootstrapParamsToCsv(r, f, ds)
+      .split('\n')
+      .find((l) => l.startsWith('# assumptions=')) as string;
+    expect(assumptionLine).toBeDefined();
+    expect(assumptionLine).toContain('跨物种独立性假设');
+  });
+
+  it('parametric assumptions do NOT carry the residual cross-species caveat', () => {
+    const ds = data();
+    const f = fit(ds);
+    const r = run(ds, f, { method: 'parametric', nResamples: 20, seed: 2026, confidence: 0.9 });
+    expect(r.assumptions).not.toContain('跨物种独立性假设');
+  });
+});
+
+describe('residual small-pool caution (F3): soft threshold 10, hard floor 5 unchanged', () => {
+  // minSuccessful/warnSuccessRate lowered only to isolate the small-pool cue
+  // from sampling-adequacy noise; the small-pool path itself must not depend on them.
+  const config = (over: Partial<BootstrapConfig> = {}): BootstrapConfig =>
+    residualConfig({ nResamples: 40, minSuccessful: 5, warnSuccessRate: 0.5, ...over });
+
+  it('threshold constants are the documented hard floor 5 and soft caution 10', () => {
+    expect(MIN_RESIDUAL_POOL).toBe(5);
+    expect(RESIDUAL_POOL_CAUTION_THRESHOLD).toBe(10);
+  });
+
+  it.each([5, 9])(
+    'pool of %i residuals keeps running but downgrades to caution without changing intervals',
+    (n) => {
+      const ds = data(0.01, 11, n);
+      const f = fit(ds);
+      const r = run(ds, f, config());
+      expect(r.status).toBe('completed');
+      expect(r.nAttempted).toBe(40);
+      expect(r.residualPoolSizes).toEqual({ A: n, B: n, C: n });
+      expect(r.reliability.reasons).toContain('residual-pool-small');
+      expect(r.reliability.status).toBe('caution');
+      // Soft caution must NOT suppress or alter the statistics.
+      expect(r.intervalsReliable).toBe(true);
+      for (const p of r.parameters) {
+        expect(p.standardError).not.toBeNull();
+        expect(p.ci).not.toBeNull();
+      }
+      const w = r.warnings.join('\n');
+      expect(w).toContain(`A(${n})`);
+      expect(w).toContain('软阈值');
+      expect(w).toContain('不保证统计可靠性');
+    },
+  );
+
+  it('pool of 10 residuals runs normally with no small-pool caution', () => {
+    const ds = data(0.01, 11, 10);
+    const f = fit(ds);
+    const r = run(ds, f, config());
+    expect(r.status).toBe('completed');
+    expect(r.residualPoolSizes).toEqual({ A: 10, B: 10, C: 10 });
+    expect(r.reliability.reasons).not.toContain('residual-pool-small');
+    expect(r.reliability.status).toBe('reliable');
+    expect(r.warnings.join('\n')).not.toContain('软阈值');
+  });
+
+  it('pool of 4 residuals is still refused by the unchanged hard floor', () => {
+    const ds = data(0.01, 11, 4);
+    const f = fit(ds);
+    const r = run(ds, f, config());
+    expect(r.status).toBe('not-executed');
+    expect(r.notExecutedReason).toBe('insufficient-residual-pool');
   });
 });
