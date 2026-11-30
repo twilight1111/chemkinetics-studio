@@ -155,17 +155,16 @@ export default function Analysis() {
             />
           </Space>
           <Typography.Text type="secondary">
-            单位选择仅作用于新导入的 CSV，导入后统一换算为 s / mol/L。若文件含 # time_unit / #
-            concentration_unit 元数据，必须与所选单位一致，否则拒绝导入（不做静默换算）。CSV 需含
-            time 列与至少一个物种列（如 A,B），每行字段数必须与表头一致，支持 #
-            注释行，缺失值留空。导入为全有或全无：任何非法行都会拒绝整个文件并给出行号，
-            不会静默删除、补齐或修改数据。
+            单位只影响下一次导入；文件进系统后统一换算成 s 和 mol/L。文件头如果写了 # time_unit 或 #
+            concentration_unit，需要和这里选的一致，对不上会直接拒收，不会替你换算。CSV 至少要有
+            time 列和一个物种列，每行字段数与表头一致；# 开头是注释，空单元格按缺失值处理。只要有一行
+            不合法，整份文件都不会被接收，并告诉你行号；你原来的数据不会被改动。
           </Typography.Text>
           {importError && (
             <Alert
               type="error"
               showIcon
-              title="导入失败（文件未被接受，原数据未改动）"
+              title="导入失败：整份文件未接收，原数据没有被改动"
               description={describeError(importError)}
             />
           )}
@@ -187,7 +186,7 @@ export default function Analysis() {
               type="warning"
               showIcon
               style={{ marginBottom: 12 }}
-              title="当前为模拟示例数据（synthetic=true），仅用于演示与验证，非真实实验测量。"
+              title="这是程序生成的示例数据（synthetic=true），用来演示和自检，不是真实实验测量。"
             />
           )}
           {unitSelectionDiffers && (
@@ -195,8 +194,8 @@ export default function Analysis() {
               type="info"
               showIcon
               style={{ marginBottom: 12 }}
-              title="导入单位选择已更改，但不会重新解释已载入的数据"
-              description={`当前选择为 ${timeUnit} / ${concUnit}，已载入数据声明单位为 ${dataset.units.time} / ${dataset.units.concentration}（内部已统一为 s / mol/L）。单位选择仅对下一次导入生效；如需按新单位导入，请重新选择 CSV 文件。`}
+              title="导入单位改过了，但已载入的数据不会被重新解释"
+              description={`当前选的是 ${timeUnit} / ${concUnit}，已载入数据记录的是 ${dataset.units.time} / ${dataset.units.concentration}，内部已经换算成 s / mol/L。新单位只对下一次导入生效；想按新单位重读，请重新选择 CSV 文件。`}
             />
           )}
           <Descriptions
@@ -309,8 +308,7 @@ export default function Analysis() {
             <ConcentrationChart dataset={dataset} overlay={overlay} />
             {preview && (
               <Typography.Text type="secondary">
-                数值解 DOPRI5 · {preview.steps} 步 · rtol=1e-8 / atol=1e-10 ·
-                曲线来自上方参数设置与已确认初始状态，不是拟合结果。
+                数值解 DOPRI5 · {preview.steps} 步 · rtol=1e-8 / atol=1e-10。曲线用的是上方参数和已确认的初始状态，不是拟合结果。
               </Typography.Text>
             )}
           </Space>

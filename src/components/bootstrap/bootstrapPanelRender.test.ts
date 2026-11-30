@@ -59,7 +59,7 @@ const IC: InitialState = { t0: 0, values: { A: 1, B: 0 } };
 const RESULT_MARKER = '统计假设与局限'; // BootstrapResults-only card title
 const RELIABILITY_MARKER = 'Reliability';
 const SE_COLUMN_MARKER = 'Bootstrap SE'; // BootstrapResults table column
-const STALE_MARKER = '旧 Bootstrap 结果与当前数据/拟合不再匹配，已隐藏';
+const STALE_MARKER = '旧的 Bootstrap 结果和当前数据/拟合对不上';
 
 let dsOld: ExperimentDataset;
 let fitOld: FitResult;
