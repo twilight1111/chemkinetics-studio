@@ -39,6 +39,8 @@ const REASON_LABEL: Record<BootstrapReliabilityReason, string> = {
     '噪声尺度处于数值精度水平（相对浓度尺度 ≤1e-8）：区间宽度反映浮点/积分/优化容差误差，不是测量不确定度',
   'noise-scale-ambiguous':
     '噪声尺度接近数值精度（相对浓度尺度 1e-8–1e-6）：无法可靠区分测量噪声与数值残差，来源与局限见警告',
+  'residual-pool-small':
+    '至少一个物种的残差池小于软阈值 10（仍 ≥ 硬下限 5）：经验残差分布较小，尾部分位数稳定性有限，区间可能欠/过度反映真实不确定度（区间照常计算，仅提示局限）',
   'not-executed': '预检拒绝执行，未产生任何抽样',
 };
 
@@ -49,6 +51,10 @@ const NOT_EXECUTED_LABEL: Record<BootstrapNotExecutedReason, string> = {
   'fit-invalid-quality': '原始拟合科学质量 invalid（科学检查未通过），不得产生可信 Bootstrap CI',
   'noise-scale-degenerate': '噪声尺度处处为零：重采样将退化为点质量，无统计意义',
   'noise-scale-invalid': '噪声尺度非有限或为负（如 WLS 权重为零/无效）',
+  'wls-not-supported':
+    '残差 Bootstrap 仅支持 OLS；当前拟合为 WLS，残差不可交换。已拒绝（不静默降级），请改用 Parametric',
+  'insufficient-residual-pool': '至少一个物种的有限残差数不足最小要求（5），经验残差分布样本过小',
+  'residual-nonfinite': '拟合残差包含非有限值，残差池不可用',
 };
 
 const FAILURE_LABEL: Record<string, string> = {
@@ -103,10 +109,18 @@ export default function BootstrapResults({ result }: Props) {
 
   const failureEntries = Object.entries(result.failureCounts);
   const jk = result.jackknife;
-  const bcaRequested = result.bcaMethod === 'parametric-bca';
+  const isResidual = result.method === 'residual';
+  const methodLabel = isResidual
+    ? 'Residual Bootstrap（残差重采样）'
+    : 'Parametric Bootstrap（参数化）';
+  const bcaMethodLabel = isResidual
+    ? 'Residual BCa（经验残差复制 + 原始数据 Jackknife）'
+    : 'Parametric BCa（参数化复制 + 原始数据 Jackknife）';
+  const bcaRequested = result.bcaMethod !== undefined;
   const bcaRejected = bcaRequested && hasRejectedBca(result);
   const rejectionReasons = collectRejectionReasons(result);
   const jkFailureEntries = Object.entries(jk?.failureCounts ?? {});
+  const poolEntries = Object.entries(result.residualPoolSizes ?? {});
 
   return (
     <Space orientation="vertical" size={12} style={{ width: '100%' }}>
@@ -140,7 +154,28 @@ export default function BootstrapResults({ result }: Props) {
             size="small"
             column={{ xs: 1, sm: 2, lg: 3 }}
             items={[
-              { key: 'method', label: '方法', children: 'Parametric Bootstrap（参数化）' },
+              {
+                key: 'method',
+                label: '方法',
+                children: methodLabel,
+              },
+              ...(poolEntries.length > 0
+                ? [
+                    {
+                      key: 'residual-pools',
+                      label: '残差池（按物种，绝不混合）',
+                      children: (
+                        <Space wrap size={4}>
+                          {poolEntries.map(([sp, n]) => (
+                            <Tag color="blue" key={sp}>
+                              {sp}: {n} 残差
+                            </Tag>
+                          ))}
+                        </Space>
+                      ),
+                    },
+                  ]
+                : []),
               { key: 'seed', label: '随机种子', children: String(result.seed) },
               { key: 'confidence', label: 'CI 置信水平', children: ciPct },
               { key: 'requested', label: '请求抽样次数', children: result.nResamples },
@@ -186,7 +221,7 @@ export default function BootstrapResults({ result }: Props) {
                     {
                       key: 'bca-method',
                       label: 'BCa 方法',
-                      children: 'Parametric BCa（参数化复制 + 原始数据 Jackknife）',
+                      children: bcaMethodLabel,
                     },
                     {
                       key: 'jk-unit',
@@ -263,7 +298,7 @@ export default function BootstrapResults({ result }: Props) {
             <Alert
               type="success"
               showIcon
-              title="Parametric BCa 计算成功：所有参数的 BCa 区间均可用"
+              title={`${isResidual ? 'Residual' : 'Parametric'} BCa 计算成功：所有参数的 BCa 区间均可用`}
             />
           )}
 

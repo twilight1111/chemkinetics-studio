@@ -21,6 +21,16 @@ export const BCA_DISCLOSURE: readonly string[] = [
   '本方法不是经典非参数 BCa，BCa 区间不是不依赖模型假设的置信区间。',
 ];
 
+/** BCa disclosure for the residual bootstrap (empirical residual replication). */
+export const RESIDUAL_BCA_DISCLOSURE: readonly string[] = [
+  'Bootstrap 复制分布来自残差重采样（按物种分组对拟合残差中心化后，以拟合预测值为均值逐观测有放回抽取）。',
+  '偏差校正 z₀ 由成功的残差 Bootstrap 复制分布计算（θ* < θ̂ 的比例经 Φ⁻¹ 变换）。',
+  '加速度 acceleration 由原始数据逐标量观测 Jackknife 计算（不是从 Bootstrap 复制分布获得）。',
+  'Jackknife 删除单位为单个 (t, species) 标量观测：保留完整时间网格与其余观测，每条观测删除一次。',
+  'BCa 对模型结构和残差可交换性假设敏感（任一次删除重拟合失败、未收敛或触界都会拒绝 BCa）。',
+  '本方法不是经典非参数 BCa，BCa 区间不是不依赖模型假设的置信区间。',
+];
+
 export const BCA_REJECTION_LABEL: Record<BcaRejectionReason, string> = {
   'insufficient-successful': '成功复制数低于最低要求',
   'non-finite-bootstrap': '估计或复制值非有限',

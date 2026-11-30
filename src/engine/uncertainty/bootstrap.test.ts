@@ -428,14 +428,17 @@ describe('parametric bootstrap: configuration validation', () => {
     if (!res.ok) expect(res.error.code).toBe('FIT_CONFIG_INVALID');
   });
 
-  it('reserves the residual method as NOT_IMPLEMENTED', () => {
+  it('the residual method is implemented (phase 7) and no longer returns NOT_IMPLEMENTED', () => {
     const res = bootstrapUncertainty({
       dataset: ds,
       fit: f,
       config: { method: 'residual', nResamples: 10, seed: 1 },
     });
-    expect(res.ok).toBe(false);
-    if (!res.ok) expect(res.error.code).toBe('NOT_IMPLEMENTED');
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    expect(res.value.status).toBe('completed');
+    expect(res.value.method).toBe('residual');
+    expect(res.value.nAttempted).toBe(10);
   });
 });
 

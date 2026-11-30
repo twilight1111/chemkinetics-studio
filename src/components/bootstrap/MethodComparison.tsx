@@ -32,7 +32,9 @@ interface Props {
  */
 export default function MethodComparison({ fit, result }: Props) {
   const executed = result.status === 'completed';
-  const bcaRequested = result.bcaMethod === 'parametric-bca';
+  const isResidual = result.method === 'residual';
+  const bcaRequested = result.bcaMethod !== undefined;
+  const bcaLabel = isResidual ? 'Residual BCa' : 'Parametric BCa';
   const p3Pct = `${(result.confidence * 100).toFixed(0)}%`;
   const levelsDiffer = result.confidence !== 0.95;
   const rows = buildMethodRows(fit, result);
@@ -67,7 +69,7 @@ export default function MethodComparison({ fit, result }: Props) {
       },
     },
     {
-      title: `Parametric BCa CI（P3，${p3Pct}）`,
+      title: `${bcaLabel} CI（P3，${p3Pct}）`,
       dataIndex: 'bcaCi',
       key: 'bcaCi',
       render: (_v: [number, number] | null, r) => {
@@ -126,9 +128,10 @@ export default function MethodComparison({ fit, result }: Props) {
         description={
           <>
             Wald 是 P2 局部正态近似：由最优点处 JᵀWJ 信息矩阵推导 SE，CI 用 Student-t
-            分布，固定 95%，假设模型正确且误差近似高斯。Percentile 是 P3 全局参数化
-            Bootstrap：以拟合预测为真值重采样噪声并重复拟合，端点取成功复制的百分位数。
-            Parametric BCa 在 Percentile 基础上用同一参数化复制分布估计偏差校正 z₀，并用原始数据逐
+            分布，固定 95%，假设模型正确且误差近似高斯。Percentile 是 P3 全局
+            {isResidual ? '残差' : '参数化'} Bootstrap：以拟合预测值为均值
+            {isResidual ? '按物种重采样中心化残差' : '按噪声模型重采样噪声'}并重复拟合，端点取成功复制的百分位数。
+            {bcaLabel} 在 Percentile 基础上用同一复制分布估计偏差校正 z₀，并用原始数据逐
             (t, species) 观测 Jackknife 估计加速度 a，属混合方法；它不是经典非参数 BCa。
             BCa 被拒绝时仅表示该方法不可用，Percentile 区间照常保留。
             {levelsDiffer && (

@@ -49,6 +49,7 @@ export {
   numericalJacobian,
   computeFitUncertainty,
   uncertaintyWarnings,
+  tQuantile975,
   type JacobianFn,
   type BrentOptions,
   type BrentResult,
@@ -57,6 +58,7 @@ export {
   bootstrapUncertainty,
   runBootstrap,
   PARAMETRIC_BCA_ASSUMPTIONS,
+  RESIDUAL_BCA_ASSUMPTIONS,
   type RefitFn,
 } from './uncertainty/bootstrap';
 export {
@@ -80,10 +82,16 @@ export {
   estimateNoiseScale,
   assessNoiseScale,
   simulateReplicateDataset,
+  buildResidualPools,
+  simulateResidualReplicateDataset,
+  MIN_RESIDUAL_POOL,
+  RESIDUAL_POOL_CAUTION_THRESHOLD,
   NUMERICAL_DOMINATED_REL,
   AMBIGUOUS_NOISE_REL,
   type NoiseModel,
   type NoiseScaleAssessment,
+  type ResidualPools,
+  type ResidualPoolBuildResult,
 } from './uncertainty/resample';
 export { profileLikelihood } from './uncertainty/profile';
 export { fisherInformation } from './uncertainty/fisher';
