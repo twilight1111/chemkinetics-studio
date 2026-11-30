@@ -37,17 +37,17 @@ import MethodComparison from './MethodComparison';
 import { BCA_DISCLOSURE, RESIDUAL_BCA_DISCLOSURE } from './bcaDisplay';
 
 const PARAMETRIC_SUMMARY =
-  '参数化 Bootstrap：以原始拟合预测值为真值均值，按噪声模型重采样高斯噪声并重复拟合，得到参数的经验分布。' +
-  'OLS 假设同方差，噪声尺度 s=√(SSE/(n−p)) 由残差估计；WLS 使用用户声明的测量 σ（不由残差估计）。' +
-  '纯净/近纯净数据的残差由浮点与求解器/优化器容差主导：按相对浓度尺度判定（无绝对浓度阈值），数值精度主导时区间降级为 unreliable，灰区降级为 caution 并说明来源与局限。' +
-  '局限：百分位区间为一阶精度，对偏态/有偏分布可能失准；参数触界会截断区间；失败抽样若非随机会使区间有偏；' +
-  '这是全局重采样诊断，与 P2 的局部正态近似（JᵀWJ）本质不同。Bootstrap 区间不是无条件可靠的真实参数区间。';
+  '参数化 Bootstrap：把原始拟合的预测值当作真值，按噪声模型重新抽样、再拟合，得到参数的经验分布。' +
+  'OLS 假设同方差，噪声尺度 s=√(SSE/(n−p)) 从残差估；WLS 用你声明的测量 σ，不从残差估。' +
+  '数据干净到接近纯曲线时，残差主要来自浮点和求解器/优化器容差。这种情况按相对浓度尺度判断，不设绝对阈值：数值精度主导时区间降为 unreliable，处于灰区则降为 caution，并说明原因。' +
+  '局限：百分位区间是一阶精度，分布偏斜或有偏时可能不准；参数碰到边界会把区间截断；失败的抽样如果不是随机的，会让区间有偏。' +
+  '这是全局重采样诊断，和 P2 的局部正态近似（JᵀWJ）不是一回事。Bootstrap 区间也不是无条件可靠的真实参数区间。';
 
 const RESIDUAL_SUMMARY =
-  '残差 Bootstrap：以原始拟合为均值中心，按物种分组对拟合残差中心化后以有放回方式重采样，构造模拟数据并重复拟合。' +
-  '物种残差池绝不混合；每个物种至少需 5 个有限残差。仅支持 OLS（残差可交换、同方差）；WLS 会被明确拒绝，请改用 Parametric。' +
-  '保留时间点、缺失掩码与顺序，模拟负浓度不截断。局限：依赖残差可交换性与原拟合预测值；若残差存在时间相关、异方差或系统性失配，经验分布可能低估/高估不确定度。' +
-  '百分位区间为一阶精度；参数触界会截断区间；这是全局重采样诊断，与 P2 的局部正态近似（JᵀWJ）本质不同。';
+  '残差 Bootstrap：围绕原始拟合的预测值，按物种分组把残差中心化后有放回重采样，造出模拟数据再重复拟合。' +
+  '不同物种的残差池绝不混合；每个物种至少要有 5 个有限残差。只支持 OLS（残差可交换、同方差）；WLS 会被明确拒绝，请改用 Parametric。' +
+  '时间点、缺失掩码和顺序都保留，模拟出的负浓度不截断。局限：依赖残差可交换性和原拟合的预测值；如果残差存在时间相关、异方差或系统性失配，经验分布可能低估或高估不确定度。' +
+  '百分位区间是一阶精度；参数触界会截断区间；这同样是全局重采样诊断，和 P2 的局部正态近似（JᵀWJ）不是一回事。';
 
 export default function BootstrapPanel() {
   const dataset = useDatasetStore((s) => s.dataset);
@@ -202,7 +202,7 @@ export default function BootstrapPanel() {
             type="warning"
             showIcon
             title="残差 Bootstrap 不支持 WLS：请改用 Parametric，或以 OLS 重新拟合"
-            description="残差 Bootstrap 要求残差可交换（同方差、独立）；WLS 的残差按测量 σ 加权后不同方差，直接重采样会破坏统计假设。本方法不会被静默降级为参数化方法，而是被明确拒绝。"
+            description="残差 Bootstrap 要求残差可交换，也就是同方差、相互独立。WLS 的残差按测量 σ 加权后方差各不相同，直接重采样会破坏这个前提，所以这里直接拒绝，不会悄悄换成参数化方法。"
           />
         )}
 
@@ -219,7 +219,7 @@ export default function BootstrapPanel() {
                   ))}
                 </ul>
                 <Typography.Text strong>
-                  BCa 区间不是不依赖模型假设的置信区间；任一删除重拟合失败即拒绝 BCa，Percentile
+                  BCa 区间仍然依赖模型假设；只要有一次删除重拟合失败，BCa 就会被拒绝，Percentile
                   区间不受影响。
                 </Typography.Text>
               </>
@@ -257,10 +257,10 @@ export default function BootstrapPanel() {
           <Alert
             type="warning"
             showIcon
-            title="已取消：计算 Worker 已被终止，未产生任何 Bootstrap 结果"
+            title="已取消：计算线程已终止，没有产出任何 Bootstrap 结果"
             description={
               progress
-                ? `取消前已完成 ${progress.completed} / ${progress.total} 次抽样。该进度仅为过程记录，不构成完整结果，也不计入抽样失败统计。`
+                ? `取消前完成了 ${progress.completed} / ${progress.total} 次抽样。这只是过程记录，不是完整结果，也不计入抽样失败统计。`
                 : '任务在产生进度前即被取消。'
             }
           />
@@ -274,8 +274,8 @@ export default function BootstrapPanel() {
           <Alert
             type="warning"
             showIcon
-            title="旧 Bootstrap 结果与当前数据/拟合不再匹配，已隐藏"
-            description="数据集、拟合结果或拟合配置已改变，先前的 Bootstrap 结果（标准误、百分位/BCa 置信区间、可靠性判定、分布图）不属于当前状态，因此不显示，以免数据不一致。请基于当前数据重新运行 Bootstrap。"
+            title="旧的 Bootstrap 结果和当前数据/拟合对不上，先藏起来了"
+            description="数据集、拟合结果或拟合配置改过之后，之前那套标准误、区间和分布图已经不属于当前状态，继续显示只会误导。请基于现在的数据重新跑一次。"
           />
         )}
 

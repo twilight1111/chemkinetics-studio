@@ -1,6 +1,7 @@
-import { useState } from 'react';
-import { Alert, Button, Card, Col, Descriptions, Empty, Row, Space, Tag, Typography } from 'antd';
+import { useRef, useState } from 'react';
+import { Alert, Button, Card, Col, Descriptions, Row, Space, Tag, Typography } from 'antd';
 import { useNavigate } from 'react-router-dom';
+import { RocketIcon, type RocketIconHandle } from 'lucide-animated';
 import { getModel, type EngineError } from '@/engine';
 import { describeError } from '@/lib/errorMessages';
 import { DEMO_DATASET, PRESET_DATASETS, type PresetDataset } from '@/presets/datasets';
@@ -8,6 +9,7 @@ import { loadPreset, runOneClickDemo } from '@/stores/actions';
 import { useDatasetStore } from '@/stores/datasetStore';
 import { useModelStore } from '@/stores/modelStore';
 import { useResultsStore } from '@/stores/resultsStore';
+import EmptyState from '@/components/ui/EmptyState';
 
 export default function Workbench() {
   const navigate = useNavigate();
@@ -16,6 +18,7 @@ export default function Workbench() {
   const confirmed = useModelStore((s) => s.initialState.confirmed);
   const preview = useResultsStore((s) => s.preview);
   const [demoError, setDemoError] = useState<EngineError | null>(null);
+  const demoIcon = useRef<RocketIconHandle>(null);
 
   const modelRes = getModel(selectedModelId);
   const modelName = modelRes.ok ? modelRes.value.name : selectedModelId;
@@ -35,8 +38,8 @@ export default function Workbench() {
       <Alert
         type="info"
         showIcon
-        title="P1 阶段：数据导入、浓度曲线预览、A→B 单参数拟合与导出已可用。"
-        description="所有示例数据均为模拟数据（synthetic=true），仅用于演示与数值验证，不是真实实验测量。"
+        title="现在整条流程都能用了：导入数据、预览曲线、拟合、不确定度分析、多模型比较和 D-最优采样设计。"
+        description="下面的示例数据是程序生成的（synthetic=true），拿来熟悉流程和验算用，不是真实实验记录。"
       />
 
       {demoError && (
@@ -45,7 +48,7 @@ export default function Workbench() {
           showIcon
           closable
           onClose={() => setDemoError(null)}
-          title="一键模拟实验失败（未跳转，数据与错误详情如下）"
+          title="这次演示没跑通：页面没有跳转，数据也没有被改动。原因在下面。"
           description={describeError(demoError)}
         />
       )}
@@ -67,7 +70,13 @@ export default function Workbench() {
               </Typography.Paragraph>
               <Space wrap>
                 {preset.id === DEMO_DATASET.id && (
-                  <Button type="primary" onClick={handleDemo}>
+                  <Button
+                    type="primary"
+                    icon={<RocketIcon ref={demoIcon} size={15} animateOnHover={false} />}
+                    onMouseEnter={() => demoIcon.current?.startAnimation()}
+                    onMouseLeave={() => demoIcon.current?.stopAnimation()}
+                    onClick={handleDemo}
+                  >
                     一键模拟实验
                   </Button>
                 )}
@@ -125,7 +134,7 @@ export default function Workbench() {
             ]}
           />
         ) : (
-          <Empty description="尚未载入数据：选择上方示例数据，或前往「数据分析」导入 CSV" />
+          <EmptyState description="尚未载入数据：选择上方示例数据，或前往「数据分析」导入 CSV" />
         )}
         <Space style={{ marginTop: 12 }} wrap>
           <Button type="primary" onClick={() => navigate('/analysis')}>

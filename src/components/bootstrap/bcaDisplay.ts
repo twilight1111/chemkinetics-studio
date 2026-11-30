@@ -13,22 +13,22 @@ import type {
  */
 
 export const BCA_DISCLOSURE: readonly string[] = [
-  'Bootstrap 复制分布来自参数化重采样（以原始拟合预测值为真值均值，按噪声模型重新抽样）。',
-  '偏差校正 z₀ 由成功的参数化 Bootstrap 复制分布计算（θ* < θ̂ 的比例经 Φ⁻¹ 变换）。',
-  '加速度 acceleration 由原始数据逐标量观测 Jackknife 计算（不是从 Bootstrap 复制分布获得）。',
-  'Jackknife 删除单位为单个 (t, species) 标量观测：保留完整时间网格与其余观测，每条观测删除一次。',
-  'BCa 对模型结构和噪声假设敏感（任一次删除重拟合失败、未收敛或触界都会拒绝 BCa）。',
-  '本方法不是经典非参数 BCa，BCa 区间不是不依赖模型假设的置信区间。',
+  'Bootstrap 复制分布来自参数化重采样：把原始拟合的预测值当作真值，按噪声模型重新抽样。',
+  '偏差校正 z₀ 用成功的复制分布来算：统计 θ* < θ̂ 的比例，再做 Φ⁻¹ 变换。',
+  'acceleration（加速度）由原始数据上的逐点 Jackknife 算出，不从 Bootstrap 复制分布里取。',
+  'Jackknife 每次只删一个 (t, species) 标量观测，完整时间网格和其余观测保留，每条观测各删一次。',
+  'BCa 依赖模型结构和噪声假设：任何一次删除重拟合失败、没收敛或碰到边界，整个 BCa 都会被拒绝。',
+  '本方法不是经典非参数 BCa，BCa 区间也不是不依赖模型假设的置信区间。',
 ];
 
 /** BCa disclosure for the residual bootstrap (empirical residual replication). */
 export const RESIDUAL_BCA_DISCLOSURE: readonly string[] = [
-  'Bootstrap 复制分布来自残差重采样（按物种分组对拟合残差中心化后，以拟合预测值为均值逐观测有放回抽取）。',
-  '偏差校正 z₀ 由成功的残差 Bootstrap 复制分布计算（θ* < θ̂ 的比例经 Φ⁻¹ 变换）。',
-  '加速度 acceleration 由原始数据逐标量观测 Jackknife 计算（不是从 Bootstrap 复制分布获得）。',
-  'Jackknife 删除单位为单个 (t, species) 标量观测：保留完整时间网格与其余观测，每条观测删除一次。',
-  'BCa 对模型结构和残差可交换性假设敏感（任一次删除重拟合失败、未收敛或触界都会拒绝 BCa）。',
-  '本方法不是经典非参数 BCa，BCa 区间不是不依赖模型假设的置信区间。',
+  'Bootstrap 复制分布来自残差重采样：按物种分组把残差中心化，再以拟合预测值为均值逐点有放回抽取。',
+  '偏差校正 z₀ 用成功的残差复制分布来算：统计 θ* < θ̂ 的比例，再做 Φ⁻¹ 变换。',
+  'acceleration（加速度）由原始数据上的逐点 Jackknife 算出，不从 Bootstrap 复制分布里取。',
+  'Jackknife 每次只删一个 (t, species) 标量观测，完整时间网格和其余观测保留，每条观测各删一次。',
+  'BCa 依赖模型结构和残差可交换性：任何一次删除重拟合失败、没收敛或碰到边界，整个 BCa 都会被拒绝。',
+  '本方法不是经典非参数 BCa，BCa 区间也不是不依赖模型假设的置信区间。',
 ];
 
 export const BCA_REJECTION_LABEL: Record<BcaRejectionReason, string> = {
