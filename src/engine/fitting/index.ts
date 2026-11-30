@@ -37,6 +37,7 @@ export { modelJacobian, numericalJacobian, type JacobianFn } from './jacobian';
 export {
   computeFitUncertainty,
   uncertaintyWarnings,
+  tQuantile975,
   type UncertaintyInput,
   type UncertaintyObservation,
 } from './uncertainty';

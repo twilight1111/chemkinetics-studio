@@ -21,7 +21,12 @@ const T_TABLE = [
   2.08, 2.074, 2.069, 2.064, 2.06, 2.056, 2.052, 2.048, 2.045, 2.042,
 ];
 
-function tQuantile975(nu: number): number {
+/**
+ * Student-t 0.975 quantile used by every CI in this codebase (Wald, BCa
+ * small-sample, and the pointwise prediction band). Exported so the prediction
+ * band shares the exact same critical-value model instead of re-deriving it.
+ */
+export function tQuantile975(nu: number): number {
   if (nu <= 0) return Number.POSITIVE_INFINITY;
   if (nu <= 30) return T_TABLE[Math.max(1, Math.round(nu)) - 1];
   // Cornish-Fisher expansion around z = 1.96; accurate to <0.2% for nu > 30.

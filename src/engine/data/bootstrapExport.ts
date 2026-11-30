@@ -1,27 +1,32 @@
 import type { ExperimentDataset } from '../types/data';
 import type { FitResult } from '../types/fitting';
 import type { BootstrapConfig, BootstrapResult } from '../types/uncertainty';
-import { PARAMETRIC_BCA_ASSUMPTIONS } from '../uncertainty/bootstrap';
+import { PARAMETRIC_BCA_ASSUMPTIONS, RESIDUAL_BCA_ASSUMPTIONS } from '../uncertainty/bootstrap';
 
 /**
  * Bootstrap export serializers. Provenance convention matches export.ts:
  * '#' metadata comments + header + rows, canonical units (s, mol/L).
  * BootstrapResult carries no model id, so the originating fit is required.
  *
- * Boundary note: parametric-bootstrap replicate datasets are INTERNAL
- * synthetic simulations (synthetic=true, meta.bootstrapMethod/bootstrapSeed);
- * Gaussian noise can make simulated observations negative. They are never
- * real measurements and are NOT exported here — only the per-replicate refit
+ * Boundary note: bootstrap replicate datasets are INTERNAL synthetic
+ * simulations (synthetic=true, meta.bootstrapMethod/bootstrapSeed): parametric
+ * replicates add Gaussian noise, residual replicates add resampled empirical
+ * residuals; either can produce negative concentrations. They are never real
+ * measurements and are NOT exported here — only the per-replicate refit
  * outcomes (parameters, convergence, failure classification) are recorded.
  */
 const SIMULATED_OBSERVATIONS_NOTE =
-  '内部重采样观测为合成模拟数据（synthetic=true，高斯噪声可产生负浓度），不是真实测量，未随本文件导出；导出仅含每次重拟合的结果记录。';
+  '内部重采样观测为合成模拟数据（synthetic=true；参数化法为高斯噪声、残差法为经验残差重采样，均可产生负浓度），不是真实测量，未随本文件导出；导出仅含每次重拟合的结果记录。';
+
+function bcaAssumptions(method: BootstrapResult['bcaMethod']): string {
+  return method === 'residual-bca' ? RESIDUAL_BCA_ASSUMPTIONS : PARAMETRIC_BCA_ASSUMPTIONS;
+}
 
 function bcaMeta(result: BootstrapResult): string[] {
-  if (result.bcaMethod !== 'parametric-bca') return [];
+  if (result.bcaMethod === undefined) return [];
   const jk = result.jackknife;
   return [
-    '# bca_method=parametric-bca',
+    `# bca_method=${result.bcaMethod}`,
     ...(jk
       ? [
           `# bca_jackknife_deletion_unit=${jk.deletionUnit}`,
@@ -45,7 +50,7 @@ function bcaMeta(result: BootstrapResult): string[] {
               : []),
           ],
     ),
-    `# bca_assumptions=${PARAMETRIC_BCA_ASSUMPTIONS}`,
+    `# bca_assumptions=${bcaAssumptions(result.bcaMethod)}`,
   ];
 }
 
@@ -66,6 +71,18 @@ function provenanceMeta(
     `# declared_concentration_unit=${dataset.units.concentration}`,
     `# model=${fit.modelId}`,
     `# method=${result.method}`,
+    `# interval_method=percentile`,
+    ...(result.bcaMethod !== undefined
+      ? [`# interval_method=${result.bcaMethod === 'residual-bca' ? 'bca-residual' : 'bca-parametric'}`]
+      : []),
+    ...(result.residualPoolSizes !== undefined
+      ? [
+          '# residual_grouping=species',
+          ...Object.entries(result.residualPoolSizes).map(
+            ([sp, n]) => `# residual_pool_size_${sp}=${n}`,
+          ),
+        ]
+      : []),
     `# seed=${result.seed}`,
     `# confidence=${result.confidence}`,
     `# n_requested=${result.nResamples}`,
@@ -127,11 +144,11 @@ export function bootstrapResultToJson(
       config,
       result,
       // §8.5: a percentile-only run must not add bca/jackknife keys at all.
-      ...(result.bcaMethod === 'parametric-bca'
+      ...(result.bcaMethod !== undefined
         ? {
             bca: {
               method: result.bcaMethod,
-              assumptions: PARAMETRIC_BCA_ASSUMPTIONS,
+              assumptions: bcaAssumptions(result.bcaMethod),
               deletionUnit: result.jackknife?.deletionUnit ?? null,
               jackknife:
                 result.jackknife === undefined

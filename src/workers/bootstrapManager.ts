@@ -77,7 +77,7 @@ export function startBootstrap(factory?: WorkerFactory): StartBootstrapResult {
     dataset,
     fit,
     config: {
-      method: 'parametric',
+      method: ui.method,
       nResamples: ui.nResamples,
       seed: ui.seed,
       confidence: ui.confidence,

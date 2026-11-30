@@ -171,3 +171,138 @@ export function simulateReplicateDataset(
     meta: { ...dataset.meta, bootstrapSeed: seed, bootstrapMethod: 'parametric' },
   };
 }
+
+/**
+ * Minimum number of finite residuals a species must contribute before its
+ * empirical residual distribution can be resampled. Below this the pool is too
+ * small to represent the noise (and the percentile CI could not be estimated
+ * stably); the residual bootstrap refuses rather than fabricating values.
+ */
+export const MIN_RESIDUAL_POOL = 5;
+
+/**
+ * Soft advisory threshold for residual pool size. A pool in [MIN_RESIDUAL_POOL,
+ * RESIDUAL_POOL_CAUTION_THRESHOLD) still runs normally, but its empirical
+ * residual distribution is small: the high-percentile tails that define the CI
+ * endpoints are estimated from few order statistics. Such runs get a
+ * small-sample warning and a 'caution' reliability downgrade — WITHOUT changing
+ * the completed status, the SE, the percentile/BCa intervals, or any existing
+ * statistical rejection rule. Reaching this count is NOT a guarantee of
+ * reliability; it only marks the point below which we stop *adding* the caveat.
+ */
+export const RESIDUAL_POOL_CAUTION_THRESHOLD = 10;
+
+/** Per-species centered residual pools; species are NEVER mixed. */
+export interface ResidualPools {
+  bySpecies: Map<string, number[]>;
+}
+
+export type ResidualPoolBuildResult =
+  | { ok: true; pools: ResidualPools }
+  | {
+      ok: false;
+      reason: 'residual-nonfinite' | 'insufficient-residual-pool';
+      /** Species that failed the check (empty for a structural non-finite). */
+      species: string[];
+      detail: string;
+    };
+
+/**
+ * Build per-species centered residual pools e_ij^c = e_ij − ē_j from
+ * fit.residuals. Residuals are grouped strictly by species (never pooled across
+ * species). A non-finite residual makes the pool unusable; a species with fewer
+ * than MIN_RESIDUAL_POOL finite residuals is refused.
+ */
+export function buildResidualPools(fit: FitResult): ResidualPoolBuildResult {
+  const grouped = new Map<string, number[]>();
+  for (const r of fit.residuals) {
+    const arr = grouped.get(r.species) ?? [];
+    arr.push(r.residual);
+    grouped.set(r.species, arr);
+  }
+  const bySpecies = new Map<string, number[]>();
+  const nonFinite: string[] = [];
+  const tooSmall: string[] = [];
+  for (const [sp, values] of grouped) {
+    if (values.some((v) => !Number.isFinite(v))) {
+      nonFinite.push(sp);
+      continue;
+    }
+    if (values.length < MIN_RESIDUAL_POOL) {
+      tooSmall.push(`${sp}(${values.length})`);
+      continue;
+    }
+    let sum = 0;
+    for (const v of values) sum += v;
+    const mean = sum / values.length;
+    bySpecies.set(
+      sp,
+      values.map((v) => v - mean),
+    );
+  }
+  if (nonFinite.length > 0) {
+    return {
+      ok: false,
+      reason: 'residual-nonfinite',
+      species: nonFinite,
+      detail: `物种 ${nonFinite.join(', ')} 的拟合残差包含非有限值，无法构造残差池`,
+    };
+  }
+  if (tooSmall.length > 0) {
+    return {
+      ok: false,
+      reason: 'insufficient-residual-pool',
+      species: tooSmall,
+      detail: `物种残差数不足 ${MIN_RESIDUAL_POOL} 个：${tooSmall.join(', ')}`,
+    };
+  }
+  return { ok: true, pools: { bySpecies } };
+}
+
+/**
+ * One RESIDUAL-bootstrap replicate dataset. For every used observation the
+ * original fitted prediction is kept as the mean and a centered residual is
+ * drawn WITH REPLACEMENT from that observation's own species pool:
+ * y*_i = f̂(t_i;θ̂) + e*_species(i). Species pools are never mixed, so the
+ * replicate preserves each species' residual distribution. The original time
+ * points, species missing mask, ordering and display units are preserved
+ * exactly; simulated concentrations are NOT clamped at zero.
+ *
+ * Draws are consumed in fit.residuals order, so a replicate depends only on
+ * (seed, fit/pools) and never on chunking or point-iteration order. Accepts
+ * negative simulated values by the same internal-simulation boundary as the
+ * parametric path (marked synthetic: true, meta.bootstrapMethod = 'residual').
+ */
+export function simulateResidualReplicateDataset(
+  dataset: ExperimentDataset,
+  fit: FitResult,
+  pools: ResidualPools,
+  seed: number,
+): ExperimentDataset {
+  const rng = mulberry32(seed);
+  const byKey = new Map<string, number>();
+  fit.residuals.forEach((r) => {
+    const pool = pools.bySpecies.get(r.species);
+    // The pool is guaranteed non-empty by buildResidualPools; guard defensively
+    // so a structural mismatch never silently produces NaN.
+    const draw = pool && pool.length > 0 ? pool[Math.floor(rng() * pool.length) % pool.length] : 0;
+    byKey.set(`${r.t}|${r.species}`, r.predicted + draw);
+  });
+
+  const points: DataPoint[] = dataset.points.map((pt) => {
+    const concentrations: DataPoint['concentrations'] = {};
+    for (const sp of Object.keys(pt.concentrations)) {
+      const simulated = byKey.get(`${pt.t}|${sp}`);
+      concentrations[sp] = simulated === undefined ? pt.concentrations[sp] : simulated;
+    }
+    return { t: pt.t, concentrations };
+  });
+
+  return {
+    ...dataset,
+    id: `${dataset.id}-boot-${seed}`,
+    synthetic: true,
+    points,
+    meta: { ...dataset.meta, bootstrapSeed: seed, bootstrapMethod: 'residual' },
+  };
+}

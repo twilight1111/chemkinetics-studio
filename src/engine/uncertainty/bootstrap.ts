@@ -16,9 +16,15 @@ import type {
 } from '../types/uncertainty';
 import {
   assessNoiseScale,
+  buildResidualPools,
   estimateNoiseScale,
   replicateSeed,
   simulateReplicateDataset,
+  simulateResidualReplicateDataset,
+  MIN_RESIDUAL_POOL,
+  RESIDUAL_POOL_CAUTION_THRESHOLD,
+  type NoiseModel,
+  type NoiseScaleAssessment,
 } from './resample';
 import { mean, pearsonCorrelation, quantileSorted, sampleSd } from './bootstrapStats';
 import { computeBcaInterval, type BcaResult } from './bca';
@@ -65,6 +71,32 @@ export const PARAMETRIC_BCA_ASSUMPTIONS =
   '对模型/噪声误设敏感，不等同于经典非参数 BCa。Jackknife 任一次删除重拟合失败/未收敛/触界即拒绝 BCa（D8），' +
   '百分位区间不受影响、照常保留。';
 
+/** Assumptions of the residual bootstrap (empirical residual resampling). */
+const RESIDUAL_ASSUMPTIONS =
+  '残差 Bootstrap（残差重采样，第一版）：以原始拟合为均值中心，按物种分组对拟合残差 e_ij 中心化得到 e_ij^c=e_ij−ē_j，' +
+  '并以有放回方式逐观测从同一物种的残差池抽取 e*_i，构造 y*_i=f̂(t_i;θ̂)+e*_i 后重新拟合。' +
+  '物种残差池绝不混合：每个模拟观测只使用其自身物种的残差分布。' +
+  '跨物种独立性假设：不同物种的残差以相互独立方式抽样，本方法据此假定不同物种的测量误差相互独立。' +
+  '若数据存在共同仪器漂移、共同稀释/进样误差或其他跨物种相关误差（如共享内标、同一批次系统偏差、同一检测器漂移），' +
+  '本方法不保留该跨物种相关结构，重采样会破坏该相关性，所得区间宽度可能被失真（通常低估相关误差带来的真实不确定度）。' +
+  '仅支持 OLS（同方差）：残差被假定为可交换（独立同分布）的测量误差经验样本；WLS 被明确拒绝（不静默降级为参数化方法），请改用 Parametric。' +
+  '每个物种必须有至少 5 个有限残差，否则拒绝执行；任一残差非有限同样拒绝。' +
+  '残差池小于软阈值 10（但不少于 5）时给出小样本警告并将可靠性降级为 caution，不改变区间计算或 completed 状态。' +
+  '保留原始时间点、物种、缺失掩码、观测顺序与显示单位，模拟负浓度不截断（高斯/经验噪声下负值是合法抽样）。' +
+  'Bootstrap 标准误为经验分布的样本标准差，置信区间取百分位数。' +
+  '残差法不依赖参数化高斯噪声模型，但依赖残差可交换性与原拟合预测值作为真实均值；' +
+  '若残差存在时间相关、异方差或模型系统性失配，经验残差分布可能低估/高估不确定度。' +
+  '这是全局重采样诊断，与 P2 的局部正态近似（JᵀWJ）SE/CI 本质不同。参数触界会截断区间；失败抽样若非随机会使区间有偏。' +
+  '预检拒绝执行的情形（dataset 与 fit 不一致、未收敛、质量 invalid、不可辨识、WLS、残差池不足/非有限）为“未执行”，区别于抽样“失败”。' +
+  '原拟合质量为 suspect 时区间继承其科学疑虑，可靠性降级为 caution。残差法不对噪声尺度做数值精度归属判定（区间宽度直接来自经验残差）。' +
+  'Bootstrap 区间不是无条件可靠的真实参数区间。';
+
+export const RESIDUAL_BCA_ASSUMPTIONS =
+  'Residual BCa（附加区间，不替代百分位）：偏差校正 z₀ 由残差 Bootstrap 成功复制中 θ*<θ̂ 的比例经 Φ⁻¹ 得到；' +
+  '加速度 a 由原始数据逐标量观测删除 Jackknife 得到；调整分位数按标准 BCa 公式计算。' +
+  '复制分布来自经验残差重采样（非参数化高斯），加速度来自原始数据 Jackknife，属混合方法；' +
+  'Jackknife 任一次删除重拟合失败/未收敛/触界即拒绝 BCa（D8），百分位区间不受影响、照常保留。';
+
 interface ResolvedConfig {
   confidence: number;
   minSuccessful: number;
@@ -105,13 +137,6 @@ export function runBootstrap(
   const { confidence, minSuccessful, warnSuccessRate, boundHitWarnRate, multiStart, includeBca } =
     resolved.value;
 
-  if (config.method === 'residual') {
-    return err(
-      'NOT_IMPLEMENTED',
-      'Residual bootstrap is reserved; phase 3 v1 implements the parametric bootstrap',
-    );
-  }
-
   const modelRes = getModel(fit.modelId);
   if (!modelRes.ok) return modelRes;
   const logScale = new Map<string, boolean>();
@@ -138,25 +163,70 @@ export function runBootstrap(
   }
   const suspectOriginalFit = fit.quality.status === 'suspect';
 
-  // Pre-check 3: noise scale must be estimable, finite and non-degenerate.
-  const noise = estimateNoiseScale(fit);
-  if (noise === null) {
-    return ok(notExecuted(config, confidence, 'noise-scale-unavailable', fit, start));
-  }
-  if (noise.sigma.some((s) => !Number.isFinite(s) || s < 0)) {
-    return ok(notExecuted(config, confidence, 'noise-scale-invalid', fit, start));
-  }
-  if (noise.sigma.every((s) => s === 0)) {
-    return ok(notExecuted(config, confidence, 'noise-scale-degenerate', fit, start));
-  }
+  // Pre-check 3/4: build the replicate generator. The residual method is
+  // OLS-only and resamples per-species centered residuals; the parametric
+  // method needs an estimable, finite, non-degenerate Gaussian noise scale.
+  const isResidual = config.method === 'residual';
+  let noise: NoiseModel | null = null;
+  let noiseAssessment: NoiseScaleAssessment;
+  let simulateReplicate: (seed: number) => ExperimentDataset;
+  let residualPoolSizes: Record<string, number> | undefined;
+  // Residual-only soft caveat: species whose pool is in [MIN, THRESHOLD) keep
+  // running but are flagged via a 'caution' reliability downgrade + warning.
+  let smallResidualPool = false;
+  const smallPoolSpecies: string[] = [];
 
-  // Pre-check 4: noise-scale provenance. A tiny-but-nonzero OLS residual scale
-  // is not automatically measurement noise: on pure/near-pure data it reflects
-  // roundoff and solver/optimizer tolerance. Classify RELATIVE to the
-  // concentration scale (no absolute concentration threshold). Numerical-
-  // dominated scales downgrade intervals to unreliable; the ambiguous band
-  // keeps results but downgrades to caution with explicit disclosure.
-  const noiseAssessment = assessNoiseScale(fit, noise);
+  if (isResidual) {
+    if (fit.weightMode === 'wls') {
+      return ok(notExecuted(config, confidence, 'wls-not-supported', fit, start));
+    }
+    const built = buildResidualPools(fit);
+    if (!built.ok) {
+      return ok(notExecuted(config, confidence, built.reason, fit, start, built.detail));
+    }
+    const residualPools = built.pools;
+    residualPoolSizes = {};
+    for (const [sp, pool] of residualPools.bySpecies) {
+      residualPoolSizes[sp] = pool.length;
+      // buildResidualPools accepted only pools >= MIN_RESIDUAL_POOL; flag the
+      // ones below the soft advisory threshold for a caution downgrade.
+      if (pool.length < RESIDUAL_POOL_CAUTION_THRESHOLD) {
+        smallPoolSpecies.push(`${sp}(${pool.length})`);
+      }
+    }
+    smallResidualPool = smallPoolSpecies.length > 0;
+    let scale = 0;
+    for (const r of fit.residuals) scale = Math.max(scale, Math.abs(r.predicted), Math.abs(r.observed));
+    // Empirical residual widths are not a residual-estimated sigma, so the
+    // numerical-precision provenance assessment does not apply.
+    noiseAssessment = {
+      provenance: 'residual-empirical',
+      relativeNoise: null,
+      concentrationScale: scale,
+    };
+    simulateReplicate = (seed) => simulateResidualReplicateDataset(dataset, fit, residualPools, seed);
+  } else {
+    noise = estimateNoiseScale(fit);
+    if (noise === null) {
+      return ok(notExecuted(config, confidence, 'noise-scale-unavailable', fit, start));
+    }
+    if (noise.sigma.some((s) => !Number.isFinite(s) || s < 0)) {
+      return ok(notExecuted(config, confidence, 'noise-scale-invalid', fit, start));
+    }
+    if (noise.sigma.every((s) => s === 0)) {
+      return ok(notExecuted(config, confidence, 'noise-scale-degenerate', fit, start));
+    }
+    // Noise-scale provenance. A tiny-but-nonzero OLS residual scale is not
+    // automatically measurement noise: on pure/near-pure data it reflects
+    // roundoff and solver/optimizer tolerance. Classify RELATIVE to the
+    // concentration scale (no absolute concentration threshold). Numerical-
+    // dominated scales downgrade intervals to unreliable; the ambiguous band
+    // keeps results but downgrades to caution with explicit disclosure.
+    noiseAssessment = assessNoiseScale(fit, noise);
+    const parametricNoise = noise;
+    simulateReplicate = (seed) =>
+      simulateReplicateDataset(dataset, fit, parametricNoise, seed);
+  }
   const numericalNoise = noiseAssessment.provenance === 'residual-numerical';
   const ambiguousNoise = noiseAssessment.provenance === 'residual-ambiguous';
 
@@ -188,7 +258,7 @@ export function runBootstrap(
   const replicates: BootstrapReplicate[] = [];
   for (let b = 0; b < config.nResamples; b++) {
     const seed = replicateSeed(config.seed, b);
-    const simDataset = simulateReplicateDataset(dataset, fit, noise, seed);
+    const simDataset = simulateReplicate(seed);
     const refitConfig: FitConfig = {
       ...baseConfig,
       optimizer: { ...baseConfig.optimizer, seed },
@@ -253,6 +323,7 @@ export function runBootstrap(
     samplingAdequate,
     boundHitRisk,
     suspectOriginalFit,
+    smallResidualPool,
     noiseScaleProvenance: noiseAssessment.provenance,
     nSuccessful,
     minSuccessful,
@@ -269,6 +340,15 @@ export function runBootstrap(
     parameters,
     failureCounts,
   });
+  if (smallResidualPool) {
+    warnings.push(
+      `残差池偏小：物种 ${smallPoolSpecies.join('、')} 的有限残差数少于软阈值 ` +
+        `${RESIDUAL_POOL_CAUTION_THRESHOLD}（硬下限仍为 ${MIN_RESIDUAL_POOL}）。经验残差分布样本较小，` +
+        '尾部（尤其高分位数端点）稳定性有限，Bootstrap 区间可能欠/过度反映真实不确定度。' +
+        '该警告不改变区间计算、completed 状态或任何既有统计拒绝规则；样本量达到阈值也不保证统计可靠性，' +
+        '仅提示此局限。可靠性状态据此降级为 caution。',
+    );
+  }
   if (suspectOriginalFit) {
     warnings.push(
       '原始拟合科学质量为 suspect：Bootstrap 以该拟合的预测值为真值均值，区间继承原拟合的科学疑虑' +
@@ -277,13 +357,13 @@ export function runBootstrap(
   }
   if (numericalNoise) {
     warnings.push(
-      `OLS 噪声尺度 s=${noise.olsSigma?.toPrecision(3)} mol/L 仅为浓度尺度 ${noiseAssessment.concentrationScale.toPrecision(3)} mol/L 的 ` +
+      `OLS 噪声尺度 s=${noise?.olsSigma?.toPrecision(3)} mol/L 仅为浓度尺度 ${noiseAssessment.concentrationScale.toPrecision(3)} mol/L 的 ` +
         `${noiseAssessment.relativeNoise?.toPrecision(3)}（≤1e-8，处于求解器/优化器自身相对精度水平）：残差由浮点舍入与数值积分/优化容差主导，` +
         '不是有效测量噪声。Bootstrap SE/CI 宽度反映的是数值误差而非测量不确定度，不得作为可信参数区间。可靠性降级为 unreliable。',
     );
   } else if (ambiguousNoise) {
     warnings.push(
-      `OLS 噪声尺度 s=${noise.olsSigma?.toPrecision(3)} mol/L 相对浓度尺度为 ${noiseAssessment.relativeNoise?.toPrecision(3)}` +
+      `OLS 噪声尺度 s=${noise?.olsSigma?.toPrecision(3)} mol/L 相对浓度尺度为 ${noiseAssessment.relativeNoise?.toPrecision(3)}` +
         '（介于 1e-8 与 1e-6 之间）：无法可靠区分真实测量噪声与数值积分/舍入残差（求解器默认 rtol=1e-8）。' +
         '噪声尺度来源为拟合残差估计 s=√(SSE/(n−p))，其测量噪声解释在此水平不成立或无法验证；结果保留，但可靠性降级为 caution，区间解读须谨慎。',
     );
@@ -314,9 +394,11 @@ export function runBootstrap(
     }
   }
 
+  const bcaMethod: BootstrapResult['bcaMethod'] = isResidual ? 'residual-bca' : 'parametric-bca';
+
   return ok({
     status: 'completed',
-    method: 'parametric',
+    method: config.method,
     confidence,
     seed: config.seed,
     nResamples: config.nResamples,
@@ -330,11 +412,16 @@ export function runBootstrap(
     correlation,
     intervalsReliable,
     reliability,
-    assumptions: includeBca ? ASSUMPTIONS + PARAMETRIC_BCA_ASSUMPTIONS : ASSUMPTIONS,
+    assumptions: isResidual
+      ? includeBca
+        ? RESIDUAL_ASSUMPTIONS + RESIDUAL_BCA_ASSUMPTIONS
+        : RESIDUAL_ASSUMPTIONS
+      : includeBca
+        ? ASSUMPTIONS + PARAMETRIC_BCA_ASSUMPTIONS
+        : ASSUMPTIONS,
     warnings,
-    ...(jackknife !== undefined
-      ? { jackknife, bcaMethod: 'parametric-bca' as const }
-      : {}),
+    ...(jackknife !== undefined ? { jackknife, bcaMethod } : {}),
+    ...(residualPoolSizes !== undefined ? { residualPoolSizes } : {}),
     elapsedMs: Date.now() - start,
   });
 }
@@ -508,14 +595,22 @@ function buildReliability(opts: {
   samplingAdequate: boolean;
   boundHitRisk: boolean;
   suspectOriginalFit: boolean;
+  /** Residual only: some species pool < RESIDUAL_POOL_CAUTION_THRESHOLD. */
+  smallResidualPool?: boolean;
   noiseScaleProvenance: BootstrapReliability['noiseScaleProvenance'];
   nSuccessful: number;
   minSuccessful: number;
   successRate: number;
   warnSuccessRate: number;
 }): BootstrapReliability {
-  const { executed, samplingAdequate, boundHitRisk, suspectOriginalFit, noiseScaleProvenance } =
-    opts;
+  const {
+    executed,
+    samplingAdequate,
+    boundHitRisk,
+    suspectOriginalFit,
+    smallResidualPool = false,
+    noiseScaleProvenance,
+  } = opts;
   const reasons: BootstrapReliabilityReason[] = [];
   if (!executed) {
     return {
@@ -531,14 +626,18 @@ function buildReliability(opts: {
   else if (opts.successRate < opts.warnSuccessRate) reasons.push('low-success-rate');
   if (boundHitRisk) reasons.push('bound-hit-risk');
   if (suspectOriginalFit) reasons.push('suspect-original-fit');
+  if (smallResidualPool) reasons.push('residual-pool-small');
   const numericalNoise = noiseScaleProvenance === 'residual-numerical';
   const ambiguousNoise = noiseScaleProvenance === 'residual-ambiguous';
   if (numericalNoise) reasons.push('noise-scale-numerical');
   if (ambiguousNoise) reasons.push('noise-scale-ambiguous');
+  // A small residual pool is a tail-stability caveat, not a rejection: it must
+  // NOT flip intervalsReliable (which stays sampling/validity driven), only the
+  // reported status, exactly like the ambiguous-noise band.
   const intervalsReliable = samplingAdequate && !boundHitRisk && !numericalNoise;
   const status: BootstrapReliability['status'] = !intervalsReliable
     ? 'unreliable'
-    : suspectOriginalFit || ambiguousNoise
+    : suspectOriginalFit || ambiguousNoise || smallResidualPool
       ? 'caution'
       : 'reliable';
   return {
@@ -783,6 +882,7 @@ function notExecuted(
   reason: BootstrapNotExecutedReason,
   fit: FitResult,
   start: number,
+  detail?: string,
 ): BootstrapResult {
   const refusal = 'Bootstrap 预检拒绝执行，不输出任何参数置信区间。此为“未执行”，区别于抽样“失败”。';
   const warnings: string[] = [];
@@ -815,11 +915,27 @@ function notExecuted(
         `存在非有限或负的噪声尺度（如 WLS 权重为 0/非法导致 σ=1/√w 非有限）：无法生成合法的高斯重采样。${refusal}`,
       );
       break;
+    case 'wls-not-supported':
+      warnings.push(
+        `残差 Bootstrap 仅支持 OLS（同方差、残差可交换）；当前拟合为 WLS，残差按测量 σ 加权后不同方差，不可直接重采样。` +
+          `本方法已被拒绝，不会静默降级为参数化方法：请改用 Parametric Bootstrap，或改以 OLS 重新拟合后再运行残差法。${refusal}`,
+      );
+      break;
+    case 'insufficient-residual-pool':
+      warnings.push(
+        `至少一个物种的有限残差数不足最小要求（${detail ?? '见物种明细'}）：经验残差分布样本过小，无法稳定代表噪声。${refusal}`,
+      );
+      break;
+    case 'residual-nonfinite':
+      warnings.push(
+        `拟合残差包含非有限值（${detail ?? '见物种明细'}）：残差池不可用，无法进行残差重采样。${refusal}`,
+      );
+      break;
   }
   return {
     status: 'not-executed',
     notExecutedReason: reason,
-    method: 'parametric',
+    method: config.method,
     confidence,
     seed: config.seed,
     nResamples: config.nResamples,
@@ -843,7 +959,7 @@ function notExecuted(
       successRate: 0,
       warnSuccessRate: 0,
     }),
-    assumptions: ASSUMPTIONS,
+    assumptions: config.method === 'residual' ? RESIDUAL_ASSUMPTIONS : ASSUMPTIONS,
     warnings,
     elapsedMs: Date.now() - start,
   };
