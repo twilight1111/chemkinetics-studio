@@ -12,3 +12,7 @@ artifacts/p6-4/raw
 # Packaged disaster-recovery archive of the raw data (binary, ~6.4 MB) stays out
 # of Git; its SHA-256 and custody status live in P6-4_Raw_Archive_Manifest.json.
 P6-4_Raw_Archive_*.tar.gz
+
+# Windows installer artifacts (large binaries) stay out of Git; publish via a
+# separate download channel and record size/SHA-256 in documentation instead.
+release/
