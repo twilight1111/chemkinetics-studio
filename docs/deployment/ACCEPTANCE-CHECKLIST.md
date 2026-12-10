@@ -1,6 +1,6 @@
 # 验收清单（候选方案，I2-R）
 
-状态：本地 Windows 可执行部分已完成；Linux 原生层、服务器与 GitHub 侧项目**未执行**。本文件不构成任何部署成功声明。
+状态：本地 Windows 可执行部分已完成；Linux 原生层、服务器侧未执行；GitHub Actions 仅 build job 成功，deploy job skipped（未部署）。本文件不构成任何部署成功声明。
 
 图例：PASS = 本轮实际运行并观察到结果；NOT RUN = 未执行（不得记为通过）；SKIP = 环境缺少依赖而跳过；N/A = 不适用。
 
@@ -26,7 +26,7 @@
 | 每环境独立部署账户 + 750 目录 + 脚本内属主/登录账户校验 | PASS（代码）/ NOT RUN（服务器） | init-server/lib/deploy/rollback/prune（F5）；真实账户需服务器验收 |
 | 凭据泄漏静态扫描（私钥/密码/token 模式） | PASS | 候选包无命中（见报告 C 节） |
 | Nginx 配置语法（`nginx -t`） | NOT RUN（Windows） | 无 nginx 二进制；由 Linux 自测 workflow 覆盖 |
-| GitHub Actions 实际运行 | NOT RUN | 未推送 workflow；需正式入库后运行 |
+| GitHub Actions 实际运行 | PASS（build）/ SKIP（deploy） | Deploy Production：Build and verify job 成功；Deploy to production server job skipped；未观察到实际生产部署 |
 
 ## B. 部署与可靠性模拟（本地 Windows，真实服务器脚本 + 静态服务器近似 Nginx）
 
@@ -91,7 +91,7 @@
 | 项目 | 状态 | 说明 |
 | --- | --- | --- |
 | 本机运行 Linux 层 | NOT RUN | 当前为 Windows；无 `flock`/`nginx`；按规则不得以 shim 冒充 |
-| GitHub 托管 Ubuntu runner 运行 | NOT RUN | workflow 未推送，正式入库后由 `infra-deploy-selftest` 执行 |
+| GitHub 托管 Ubuntu runner 运行 | NOT RUN | workflow 已入库，尚未配置/运行；配置后由 `infra-deploy-selftest` 执行 |
 | 原生 `ln -s` / `mv -Tf` 原子切换 | 代码已覆盖 | 300 次切换期间读取 current 不得出现空窗 |
 | 原生 `flock` 串行化（deploy/deploy、deploy/rollback、deploy/prune） | 代码已覆盖 | 并发进程均需退出 0 且状态一致 |
 | `nginx -t` + 真实 HTTP 契约 | 代码已覆盖 | 候选配置仅重写临时路径/回环端口/htpasswd 路径 |
@@ -100,10 +100,10 @@
 | 公网冒烟失败恢复事务（F4） | 代码已覆盖 | 并发已推进 → NOT_APPLICABLE；上一版存在 → 恢复；上一版已 prune → 回退到其它成功版；首次部署 → 锁内丢弃；与并发部署竞态 |
 | 失败注入（smoke 失败、FIFO、符号链接、dangling current、history 目录） | 代码已覆盖 | 与 B 节语义一致 |
 
-执行计划（正式入库后）：
+执行计划（配置完成后）：
 
-1. 推送白名单文件（含 `deploy/tests/linux-integration.sh` 与 `.github/workflows/infra-deploy-selftest.yml`）；
-2. GitHub Actions 运行 `Infra deploy self-test (Linux)`，runner 内安装/使用 nginx，`REQUIRE_NGINX=1` 强制 HTTP 层；
+1. 确认白名单文件已入库（含 `deploy/tests/linux-integration.sh` 与 `.github/workflows/infra-deploy-selftest.yml`）；
+2. 在 GitHub 配置 Environment/Secrets 后运行 `Infra deploy self-test (Linux)`，runner 内安装/使用 nginx，`REQUIRE_NGINX=1` 强制 HTTP 层；
 3. 把 workflow 日志与 `[linux][PASS]` 汇总回填本表；
 4. 若失败，按日志修复候选包后重跑，不得跳步。
 
@@ -129,4 +129,4 @@
 
 - 本地 Windows 可执行部分：A/B/C 全部 PASS；Linux 层与服务器层全部 NOT RUN。
 - Windows shim 结果只用于快速反馈，**不得**作为 Linux 原子切换、flock 或 Nginx 的验收证据。
-- 下一步：正式入库后先跑 `infra-deploy-selftest` 取得 Linux 证据，再在授权服务器上按 SERVER-OPERATIONS.md 执行并逐项回填 E/F 节。
+- 下一步：配置 Environment/Secrets 后先跑 `infra-deploy-selftest` 取得 Linux 证据，再在授权服务器上按 SERVER-OPERATIONS.md 执行并逐项回填 E/F 节。

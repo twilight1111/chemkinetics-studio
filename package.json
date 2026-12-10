@@ -83,5 +83,13 @@
       "uninstallDisplayName": "ChemKinetics Studio ${version}",
       "deleteAppDataOnUninstall": false
     }
+  },
+  "overrides": {
+    "tar@^7.5.7": "8.1.5",
+    "tar@^7.5.4": "8.1.5",
+    "node-gyp@^12.2.0": "13.2.0",
+    "@electron/asar": "4.3.4",
+    "minimatch@^9.0.3": "11.0.12",
+    "minimatch@^10.2.5": "11.0.12"
   }
 }

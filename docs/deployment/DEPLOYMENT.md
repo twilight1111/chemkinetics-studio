@@ -1,6 +1,6 @@
 # ChemKinetics Studio 双环境部署工程（候选方案，I2-R 修订）
 
-状态：**候选文件，未部署、未接入仓库**。本目录位于仓库外，未修改任何 P5-1 冻结文件；本轮只修改候选包与验证工具。
+状态：**候选方案；部署工作流已纳入仓库，但尚未完成环境变量和 GitHub Environment 配置。SEC-Final-1 实测：Deploy Production 的 Build and verify job 成功，Deploy to production server job skipped；未观察到实际生产部署，本文件不构成部署成功声明。** 本目录已随仓库跟踪；未修改任何 P5-1 冻结文件。
 
 ## 1. 目标与边界
 
