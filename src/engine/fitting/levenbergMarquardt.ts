@@ -6,7 +6,7 @@ import type { ExperimentDataset } from '../types/data';
 import type { FitConfig, FitResult, OptimizationInfo, ResidualPoint } from '../types/fitting';
 import { computeMetrics } from './metrics';
 import { buildObservationWeights, resolveWeights } from './weights';
-import { buildFitCautions } from './cautions';
+import { boundCautions, buildFitCautions } from './cautions';
 import { computeDiagnostics } from './diagnostics';
 import { computeFitUncertainty, uncertaintyWarnings } from './uncertainty';
 import { modelJacobian } from './jacobian';
@@ -522,6 +522,23 @@ export function fitMultiParameterLM(
     boundsUsed[spec.id] = bounds[j];
   });
   warnings.push(...uncertaintyWarnings(uncertainty, params));
+  warnings.push(
+    ...boundCautions({
+      model,
+      t0: ic.t0,
+      y0,
+      params: fitted.params,
+      freeIdx,
+      bounds,
+      observations: observations.map((ob, i) => ({
+        t: ob.t,
+        col: ob.col,
+        weight: obsWeights[i].weight,
+        observed: ob.observed,
+        residual: residuals[i].residual,
+      })),
+    }),
+  );
 
   return ok({
     modelId: model.id,

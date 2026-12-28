@@ -7,7 +7,7 @@ import type { FitConfig, FitResult, ResidualPoint } from '../types/fitting';
 import { minimizeBrent } from './brent';
 import { computeMetrics } from './metrics';
 import { buildObservationWeights, resolveWeights } from './weights';
-import { buildFitCautions } from './cautions';
+import { boundCautions, buildFitCautions } from './cautions';
 import { computeDiagnostics } from './diagnostics';
 import { computeFitUncertainty, uncertaintyWarnings } from './uncertainty';
 import { assessFitQuality } from './fitQuality';
@@ -235,6 +235,23 @@ export function fitFirstOrderDecay(
     weightedSse: objectiveValue,
   });
   warnings.push(...uncertaintyWarnings(uncertainty, { [spec.id]: kBest }));
+  warnings.push(
+    ...boundCautions({
+      model,
+      t0: ic.t0,
+      y0,
+      params: [kBest],
+      freeIdx: [0],
+      bounds: [[lo, hi]],
+      observations: observations.map((ob, i) => ({
+        t: ob.t,
+        col: ob.col,
+        weight: obsWeights[i].weight,
+        observed: ob.observed,
+        residual: residuals[i].residual,
+      })),
+    }),
+  );
 
   // Scientific quality is assessed independently of optimizer convergence,
   // sharing the relative criteria with the LM path (see fitQuality.ts).
