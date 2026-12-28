@@ -265,3 +265,19 @@ describe('determinism with the real optimizer', () => {
     expect(loo?.some((v) => v !== baseFit.params.k1)).toBe(true);
   });
 });
+
+describe('deleting an observation that carries no information', () => {
+  // At t = t0 the prediction does not depend on the parameters, so removing
+  // that observation leaves the optimum where the warm start already is.
+  it('does not count the refit as a failure', () => {
+    for (let seed = 1; seed <= 20; seed++) {
+      const data = dataset(0.01, seed);
+      const fit = fitModel(data, { modelId: 'consecutive-first-order', initialState: ic });
+      if (!fit.ok) throw new Error(fit.error.message);
+      const res = runJackknife(data, fit.value, (d, c) => fitModel(d, c));
+      if (!res.ok) throw new Error(res.error.message);
+      expect(res.value.failureCounts).toEqual({});
+      expect(res.value.valid).toBe(true);
+    }
+  });
+});

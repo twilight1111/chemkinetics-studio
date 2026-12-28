@@ -262,3 +262,39 @@ describe('fitMultiParameterLM: identifiability and validation', () => {
     if (!early.ok) expect(early.error.code).toBe('DATA_TIME_BEFORE_T0');
   });
 });
+
+describe('fitMultiParameterLM: starting at the optimum is convergence', () => {
+  // A warm start at the optimum leaves no step that lowers the objective. It
+  // used to be reported as 'stalled', i.e. not converged.
+  it('re-fitting from the fitted parameters converges to the same point', () => {
+    for (let seed = 1; seed <= 20; seed++) {
+      const ds = makeDataset(0.1, 0.05, 0.02, seed);
+      const first = fitMultiParameterLM(ds, config({ optimizer: { multiStart: 1 } }));
+      if (!first.ok) throw new Error(first.error.message);
+      const again = fitMultiParameterLM(
+        ds,
+        config({ optimizer: { initialParams: first.value.params, multiStart: 1 } }),
+      );
+      if (!again.ok) throw new Error(again.error.message);
+      expect(again.value.optimization.termination).toBe('converged');
+      for (const id of ['k1', 'k2']) {
+        const se = first.value.uncertainty.params[id].standardError ?? Number.NaN;
+        expect(Math.abs(again.value.params[id] - first.value.params[id])).toBeLessThan(1e-4 * se);
+      }
+    }
+  });
+
+  it('a fit held by a bound is still not reported as converged', () => {
+    const ds = makeDataset(0.1, 0.05, 0.02, 3);
+    const res = fitMultiParameterLM(
+      ds,
+      config({
+        bounds: { k2: [1e-6, 0.03] },
+        optimizer: { initialParams: { k1: 0.1, k2: 0.03 }, multiStart: 1 },
+      }),
+    );
+    if (!res.ok) throw new Error(res.error.message);
+    expect(res.value.params.k2).toBeCloseTo(0.03, 6);
+    expect(res.value.converged).toBe(false);
+  });
+});
