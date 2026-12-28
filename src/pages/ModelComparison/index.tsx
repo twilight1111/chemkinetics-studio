@@ -34,6 +34,7 @@ import ProfileLikelihoodPanel from '@/components/profile/ProfileLikelihoodPanel'
 import MultiModelComparisonPanel from '@/components/comparison/MultiModelComparisonPanel';
 import { describeError } from '@/lib/errorMessages';
 import { downloadTextFile } from '@/lib/download';
+import { initialStateIsFirstObservation } from '@/lib/initialStateSource';
 import { runFit } from '@/stores/actions';
 import { useDatasetStore } from '@/stores/datasetStore';
 import { DEFAULT_SIGMA, useModelStore } from '@/stores/modelStore';
@@ -510,6 +511,15 @@ export default function ModelComparison() {
               </Card>
 
               <Card size="small" title="参数估计与不确定度">
+                {initialStateIsFirstObservation(fitResult) && (
+                  <Alert
+                    type="warning"
+                    showIcon
+                    style={{ marginBottom: 12 }}
+                    title="初始状态和首行观测完全相同，置信区间可能偏窄"
+                    description="拟合把初始状态当作精确值，首行测量的误差没有算进标准误和置信区间，也会使参数估计产生偏差。如果初始浓度是由配制或称量得到的，可以忽略这条提示；如果是直接取自首行测量，请换成更可靠的数值再拟合。"
+                  />
+                )}
                 <Table<ParamRow>
                   size="small"
                   rowKey="id"
