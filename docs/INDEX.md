@@ -19,6 +19,7 @@
 | [README](../README.md) | 项目定位、功能、演示、架构、算法、运行与测试、P1–P7 历史、AI 协作与局限 | 当前入口 |
 | [项目摘要](PROJECT_SUMMARY.md) | 2–4 页技术摘要：问题、方法、验证、局限 | 当前 |
 | [P1–P7 开发报告](../ChemKinetics_Studio_P1-P7_Development_Report.md) | 按阶段记录能力演进、关键文件、测试台账、PR 编年与桌面交付 | 当前（位于 `main`；使用仓库相对链接） |
+| [教师评审后修订记录](Post_Review_Revision_Record.md) | PR #17/#18 变更、按原配置重跑的旧新对照、门控重判与未解决项 | 当前（2027-01-02） |
 | [PRD](PRD.md) | 产品需求、功能编号、验收口径 | 历史基线（v0.3，2026-11-13，P1 时点冻结） |
 | [架构设计](ARCHITECTURE.md) | 分层规则、引擎契约、错误体系、测试策略 | 历史基线（v0.2，2026-11-13）；最终实现以源码与 P1–P7 报告为准 |
 | [部署工程](deployment/DEPLOYMENT.md) | 双环境静态站点候选方案（Production / Preview） | **候选方案；Deploy Production 构建 job 成功、deploy job skipped；Environment/Secrets 未配置，未观察到实际生产部署** |

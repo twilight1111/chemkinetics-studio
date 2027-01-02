@@ -33,7 +33,7 @@ npm run dev
 | 完整开发过程（P1–P7） | [P1–P7 开发报告](ChemKinetics_Studio_P1-P7_Development_Report.md) | 按阶段记录能力演进、关键文件、测试台账与 PR 编年 |
 | 架构与核心算法 | 本页「技术架构」「核心算法与数据结构」 | 每条算法给出已核对的源码路径 |
 | 独立安装、运行与测试 | 本页「快速开始」「测试与验证」 | `npm ci` → `test` → `lint` → `build` |
-| 科学边界与未验证项 | 本页「已知局限与科学边界」 | 保留 G4 FAIL、G8 不可验证、Profile 全局最优性未验证 |
+| 科学边界与未验证项 | 本页「已知局限与科学边界」 | G4 历史 FAIL 记录保留、教师评审后按原配置重跑改判为通过；G8 仍不可验证；Profile 全局最优性未验证 |
 | 课程完整报告与验证附件 | 随课程提交包提供（未收入本仓库） | 仓库内不提供指向仓库外文件的链接，避免失效路径 |
 
 ## 界面预览
@@ -234,9 +234,11 @@ npm run preview  # 预览生产构建
 | 类型与构建 | `npm run build`（内含 `tsc --noEmit`） | 退出码 0 |
 | 变更检查 | `git diff --check` | 无输出 |
 | 定向算法验证 | 解析解对照、参数恢复、Profile 验收、CSV round-trip 等 | 见测试源码与 P1–P7 报告 |
-| 统计研究 | P6-4 Monte Carlo 覆盖率（16,100 trials） | SEC-Final-3 未重跑；失败结论原样保留 |
+| 统计研究 | P6-4 Monte Carlo 覆盖率（16,100 trials） | SEC-Final-3 未重跑；失败结论原样保留（教师评审后已按原配置完整重跑，见修订记录） |
 
 门控测试（`*.gated.test.ts`）默认跳过，由环境变量开启；跳过是设计行为，不是失败。SEC-Final-3 未运行 npm 测试、Monte Carlo 或门控昂贵实验。
+
+教师评审后（PR #17/#18 已由维护者合并入 `main`；本交付线以 cherry-pick 集成同一 head 提交，未推送 `main`）在 Node 24 上重跑：`npm test` 136 个文件（124 通过 / 12 跳过）、1928 个用例（**1908 通过 / 20 跳过 / 0 失败**，163.91 s，退出码 0），`npm run lint` 与 `npm run build` 退出码 0；P6-4 的 16 臂 16,100 trial 按原配置完整重跑，旧新对照与门控重判见 [docs/Post_Review_Revision_Record.md](docs/Post_Review_Revision_Record.md)。上表为清理前的既有记录，不因本次重跑而改写。
 
 代表结果：
 
@@ -285,8 +287,9 @@ npm run preview  # 预览生产构建
 - **收敛不等于模型正确**：质量标记 `ok` 只表示未触发无效规则；失配需人工查看残差。
 - **没有自动失配检测器**：无残差正态性/独立性检验、交叉验证或拟合优度检验。
 - **单次区间覆盖真值不构成 95% 覆盖率验证**：覆盖率结论以 P6-4 Monte Carlo 研究为准。
-- **P6-4 G4 FAIL**：BCa 可用率不足，冻结的 D8 规则未放宽。
-- **P6-4 G8 不可验证**：端点统计量未固定，复合结论不可验证。
+- **P6-4 G4**：原判 FAIL（BCa 可用率不足）作为历史记录保留；教师评审修复收敛误判后按原配置重跑、按原标准改判为通过（S1 可用率 0.998、S4 1.000），冻结的 D8 规则未放宽。
+- **P6-4 G8 不可验证**：端点统计量未固定，复合结论不可验证（教师评审后重跑仍为不可验证）。
+- **初始浓度不确定性未解决**：以首行观测作为初始浓度会使区间偏窄、覆盖率下降；PR #18 仅增加界面风险提示（不改变拟合数值与质量判定），未实现初始浓度联合拟合。
 - **Profile likelihood 全局最优性 NOT VERIFIED**：实现为局部重优化，不保证 nuisance 参数全局最优；弱可辨识下大量区间不可用。
 - **Wald 依赖局部二次近似**：弱可辨识或权重错设时可能过覆盖或欠覆盖。
 - **模拟噪声与 OLS 假设不完全一致**：预置数据使用相对噪声，OLS 假设同方差绝对误差；可用 WLS 声明分物种 σ，但 σ 必须来自仪器规格或先验知识。
@@ -306,6 +309,7 @@ npm run preview  # 预览生产构建
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | 分层架构与引擎契约（历史基线，2026-11-13；最终实现以源码为准） |
 | [docs/deployment/](docs/deployment/) | 双环境部署候选方案；Deploy Production 的 Build and verify 构建 job 成功，Deploy to production server job skipped；Environment/Secrets 未配置，未观察到实际生产部署 |
 | [P1–P7 开发报告](ChemKinetics_Studio_P1-P7_Development_Report.md) | 完整开发历程 |
+| [docs/Post_Review_Revision_Record.md](docs/Post_Review_Revision_Record.md) | 教师评审后修订记录：PR #17/#18 变更、按原配置重跑的旧新对照与门控重判 |
 
 外部框架与库（React、Vite、Vitest、antd、ECharts 等）按各自许可证使用。仓库当前没有 LICENSE 文件；如公开分发，需先确认许可方式。
 
