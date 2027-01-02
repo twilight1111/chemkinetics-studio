@@ -21,6 +21,8 @@ const DEFAULT_TOLERANCE = 1e-12;
 const LAMBDA_INIT = 1e-3;
 const LAMBDA_MAX = 1e12;
 const MAX_REJECTIONS = 30;
+/** Scaled-gradient limit for accepting a point that no step can improve. */
+const GRADIENT_TOL = 1e-8;
 
 interface Observation {
   t: number;
@@ -403,18 +405,19 @@ export function fitMultiParameterLM(
       }
       if (termination === 'converged') break;
       if (!accepted) {
-        // At a profile point the nuisance objective can be locally flat by
-        // construction. Only this internal path may accept a small normalized
-        // gradient as convergence; ordinary fits retain the original guard.
+        // No step lowers the objective. That is also what a start AT the optimum
+        // looks like (warm-started bootstrap/jackknife refits, or a last step
+        // whose gain is below solver noise), so first-order optimality decides:
+        // each term is the projection of the residual vector on one normalized
+        // sensitivity column. A fit held by a bound keeps a large gradient and
+        // stays 'stalled'.
         const scaledGradient = Math.max(
           ...g.map((value, u) =>
             Math.abs(value) /
             Math.max(Math.sqrt(Math.max(a[u][u], 0) * Math.max(f, obsScale)), 1e-30),
           ),
         );
-        termination = internal.allowProfileFlatness && scaledGradient <= 1e-8
-          ? 'converged'
-          : 'stalled';
+        termination = scaledGradient <= GRADIENT_TOL ? 'converged' : 'stalled';
         break;
       }
     }

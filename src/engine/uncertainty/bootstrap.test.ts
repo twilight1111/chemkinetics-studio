@@ -708,11 +708,11 @@ describe('parametric bootstrap: noise-scale degenerate/invalid gates', () => {
     expectRefusal(ds, bad, 'noise-scale-invalid');
   });
 
-  it('noiseless data: tiny positive scale, stalled refits recorded, CIs suppressed honestly', () => {
+  it('noiseless data: tiny positive scale, refits converge, intervals flagged unreliable', () => {
     // noiseSd = 0 gives residuals at roundoff level (sigma ~ 1e-16 > 0), so the
-    // degenerate gate does NOT fire. Many warm-start refits then stall on the
-    // numerically flat objective; every failure is recorded and the
-    // success-count rule suppresses the CI instead of fabricating certainty.
+    // degenerate gate does NOT fire. The refits start at the optimum and
+    // converge; what makes the intervals meaningless is the noise scale, so the
+    // numerical-noise rule must be the one that flags them.
     const res = generateSyntheticDataset(consecutiveFirstOrder, ic, [K1, K2], {
       name: 'noiseless',
       tGrid,
@@ -726,18 +726,11 @@ describe('parametric bootstrap: noise-scale degenerate/invalid gates', () => {
     const b = run(exact, ef, { method: 'parametric', nResamples: 40, seed: 421 });
     expect(b.status).toBe('completed');
     expect(b.nAttempted).toBe(40);
-    expect(b.nFailed).toBeGreaterThan(0);
-    expect(b.failureCounts['not-converged']).toBeGreaterThan(0);
-    expect(b.nSuccessful).toBeLessThan(30);
-    for (const p of b.parameters) {
-      expect(p.ci).toBeNull();
-      if (p.mean !== null) expect(Number.isFinite(p.mean)).toBe(true);
-      if (p.standardError !== null) expect(Number.isFinite(p.standardError)).toBe(true);
-    }
+    expect(b.failureCounts).toEqual({});
     expect(b.intervalsReliable).toBe(false);
     expect(b.reliability.status).toBe('unreliable');
-    expect(b.reliability.reasons).toContain('insufficient-successful');
-    expect(b.warnings.some((w) => w.includes('未静默丢弃'))).toBe(true);
+    expect(b.reliability.noiseScaleProvenance).toBe('residual-numerical');
+    expect(b.reliability.reasons).toContain('noise-scale-numerical');
   });
 });
 
